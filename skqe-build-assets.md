@@ -1,0 +1,173 @@
+# skqe build-assets
+
+Every asset file (loose in Data, in your mod manager's staging folders, MO2, and packed in BSAs) as one SQLite
+database, with header facts per file type and the copy the game loads.
+
+## What it does
+
+`skqe build-assets --out <assets.db> --data <Data folder> [options]` catalogues every file in the Data folder, in
+mod staging folders and packed in their BSAs, reads header facts for textures, meshes, sounds, scripts, animations
+and tri files, and works out which copy of each path the game loads (the **winner**). ATTACH it to a plugin
+database and join on `paths.path` and plugin names ([[SQL Cookbook|SQL-Cookbook#both-databases-together]]).
+
+Files are only read: Data and staging folders are never written. The database is built as `<file.db>.building`
+and moved over `<file.db>` when the build succeeds.
+
+## Quick examples
+
+```powershell
+skqe build-assets --out "<assets.db>" --data "<Data folder>" --load-order "<plugins.txt>"
+```
+
+```powershell
+skqe build-assets --out D:\skqe-work\assets.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"
+skqe build-assets --out D:\skqe-work\assets_staging.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --staging auto
+```
+
+```text
+[  3.65s] reading 583093 files (829 archives) with 16 threads
+[ 33.73s]   679506 file rows, 168/583093 work items started
+...
+```
+
+## Options
+
+| Option | Meaning |
+|---|---|
+| `--out <file.db>` | the database to write. A folder, or no `--out` (`output.dir`): a standard name ([[Snapshots and Settings|Snapshots-and-Settings]]) |
+| `--data <folder>` | the game's Data folder; always scanned. Default: the `build.data` setting |
+| `--staging <root>` | a mod staging root (any manager): each immediate subfolder is one mod. A Vortex staging folder is recognised. `--staging auto` finds Vortex's or MO2's for this Data folder ([[skqe staging|skqe-staging]]) |
+| `--manager vortex\|mo2` | with `--staging auto`: which manager to look for |
+| `--mo2 <instance> --profile <name>` | an MO2 instance (the folder with `ModOrganizer.ini`): every mod folder, enabled flags and priority from the profile's `modlist.txt`, overwrite highest, the profile's plugins.txt and inis. With nothing deployed in Data, winners come from the virtual Data |
+| `--load-order <file>` | plugins.txt (its active plugins, after the base masters and `Skyrim.ccc`): which plugin BSAs load. Default: the MO2 profile's, else every plugin in Data |
+| `--hash` | SHA-256 of every file (packed: of its unpacked bytes). Off by default: it reads everything |
+| `--skip e1,e2` | leave out extras: `nif_textures`, and the indexes `files_path`, `files_root`, `files_archive`, `paths_kind` |
+| `--threads <n>` | read threads. Default: the `build.threads` setting, else logical cores - 1 |
+| `--quiet` | no progress output |
+| `--desc`, `--stamp`, `--diagnostic`, `--no-diagnostic`, `--comment` | snapshot names and the stats file, as in build-db ([[Snapshots and Settings|Snapshots-and-Settings]]) |
+| `--settings <file>`, `--patterns <file>` | as on every command |
+
+Settings supply defaults (a flag wins): `build.data`, `build.load_order`, `build.staging`, `build.mo2`,
+`build.profile`, `build.manager`. `build.staging` and `build.mo2` are not used when `--staging` or `--mo2` is on the
+command line.
+
+## Winners
+
+- `in_data = 1`: the game sees this copy in Data. A staging file that is the same physical file as the Data file at
+  its path (a hardlink) is stored once, with its staging root. A Data file no staging folder holds keeps the Data root.
+  A staging copy that differs from Data has `in_data = 0`. Packed files take their archive's.
+- `is_winner = 1`: the copy the game loads. A loose `in_data` copy wins. Otherwise the copy in the loaded archive with
+  the highest `load_rank` wins: archives in the ini lists (`sResourceArchiveList`, `sResourceArchiveList2` of
+  `Skyrim.ini` / `SkyrimCustom.ini` in `Documents\My Games\Skyrim Special Edition`; the vanilla list when neither
+  sets one) load first, then `<Plugin>.bsa` and `<Plugin> - Textures.bsa` of active plugins, in load order. Paths the
+  game does not see have no winner.
+
+## What is in it (schema version 6)
+
+| Table / view | What it holds |
+|---|---|
+| `roots` | where files come from: `kind` (data / staging / overwrite), `name`, `path`, `manager`, `enabled`, `priority`, `file_count`, `total_size`, `max_mtime` |
+| `paths` | every normalized relative path once (lower case, backslashes, relative to Data): `dir`, `name`, `ext`, `kind` (texture, mesh, audio, voice, script, animation, plugin, archive, strings, interface, facegen, bodyslide, other) |
+| `files` | every copy of every file: `path_id`, `root_id`, `archive_id` (the BSA it is packed in; NULL = loose), `size` (packed: unpacked), `packed_size`, `mtime`, `in_data`, `is_winner`, `hash`, `error` |
+| `archives` | per BSA: `version`, `flags`, `file_flags`, `file_count`, `compressed`, `loaded_by` (ini / plugin / NULL), `plugin`, `load_rank` |
+| `dds`, `tga`, `nif`, `audio`, `pex`, `hkx`, `tri`, `tri_morphs` | header facts by type, keyed by `files.file_id`, loose and packed alike. `nif.game`: `se`, `le` (strips: SE cannot use them), `both`, `unknown` (Cathedral Assets Optimizer's rule, not the BS version) |
+| `voice` | `Sound\Voice\<plugin>\<voicetype>\...`: `plugin`, `voice_type`, `object_id` (the INFO), `response` |
+| `facegen` | `FaceGenData\FaceGeom\|FaceTint\<plugin>\<formid>`: `kind`, `plugin`, `object_id` |
+| `winning_files` | view: the copy of each path the game loads (`path`, `kind`, `root`, `archive`, `size`, ...) |
+| `conflicts` | view: paths with more than one copy, the winner marked |
+| `nif_textures` | (extra) every texture path a mesh expects; `path_id` NULL when no such file exists anywhere |
+| `skqe_meta`, `st_tables`, `st_columns` | settings and counts; the dictionary |
+
+## More examples
+
+### A Vortex staging folder named explicitly
+
+```powershell
+skqe build-assets --out D:\skqe-work\assets_staging.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --staging "<staging folder>" --manager vortex
+```
+
+### Mod Organizer 2
+
+```powershell
+skqe build-assets --out D:\skqe-work\assets.db --data "<Data folder>" --mo2 "<MO2 instance>" --profile Default
+```
+
+### With file hashes
+
+```powershell
+skqe build-assets --out D:\skqe-work\assets_hash.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --hash
+```
+
+`--hash` reads every byte of every file, loose and packed: much slower than a normal build.
+
+### Smaller and quieter
+
+```powershell
+skqe build-assets --out D:\skqe-work\assets_small.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --skip nif_textures --threads 8 --quiet
+```
+
+## Keep it up to date: `skqe assets sync`
+
+```text
+skqe assets sync --db <assets.db> [--data <folder>] [--staging <root>|auto | --mo2 <instance> --profile <name>]
+                 [--load-order <file>] [--threads <n>] [--dry-run] [--no-rebuild] [--quiet]
+```
+
+Brings an asset database up to date in place: the result equals a fresh build-assets of the same inputs, apart from
+row ids, timestamps and statistics. It walks every root as the build does and compares each loose file with its row
+by path, size, mtime, NTFS file ID and write time; only new and changed files are read (a changed BSA has every packed
+file read again); gone files are deleted with their detail rows. Hardlinks, the archive load plan, winners,
+`nif_textures.path_id`, roots and counts are recomputed. One transaction: a failure leaves the database as it was.
+
+It builds fresh (into the same file) instead, saying why, when that is faster (more than half the reads), when the
+database has another schema version, or when an older skqe built it without file stamps. Defaults are what it was
+built from; the hash setting and skipped extras are always the ones it was built with.
+
+```powershell
+skqe assets sync --db D:\skqe-work\assets.db --dry-run
+skqe assets sync --db D:\skqe-work\assets.db
+skqe assets sync --db D:\skqe-work\assets.db --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --no-rebuild
+```
+
+| Option | Meaning |
+|---|---|
+| `--db <assets.db>` | the database to update |
+| `--data`, `--staging` (or `auto`), `--mo2 --profile`, `--load-order` | other inputs (default: what it was built from) |
+| `--threads <n>` | read threads (default: logical cores - 1) |
+| `--dry-run` | say what would change (or why it would rebuild); change nothing |
+| `--no-rebuild` | fail instead of falling back to a fresh build |
+| `--quiet` | no progress output |
+
+## Compare two asset databases: `skqe assets compare`
+
+Whether two asset databases hold the same: every table, ids mapped to what they stand for (a file to its root, path
+and archive), row order, build / edit times and statistics ignored. Exit code 0 when equal; otherwise the differing
+rows are listed.
+
+```powershell
+skqe assets compare D:\skqe-work\assets.db D:\skqe-work\assets_small.db
+```
+
+```text
+...
+table skqe_meta: 19 vs 19 rows, 1 only in the first, 1 only in the second
+  < key='modules_not_built'	value=''
+  > key='modules_not_built'	value='nif_textures'
+```
+
+(`assets_small.db` skipped `nif_textures`, so this lists that table as different and exits 1.)
+
+## Query it
+
+```sql
+SELECT path, root, archive FROM winning_files WHERE path LIKE 'meshes\armor\iron\%';
+```
+
+More recipes, and joins with the plugin database: [[SQL Cookbook|SQL-Cookbook#asset-database]]. In plain English:
+[[skqe dbq|skqe-dbq]] ("which meshes use femalehead.dds").
+
+## See also
+- [[skqe search|skqe-search]] — find a file without building anything
+- [[skqe staging|skqe-staging]] — where your mod manager keeps its mods
+- [[skqe db|skqe-db]] — `db build` builds this and the plugin database in one step; `db watch` keeps both current
+- [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

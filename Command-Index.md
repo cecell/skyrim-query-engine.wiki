@@ -1,0 +1,270 @@
+# Command Index
+
+Every command and option of skqe 0.97 and skqeedit 0.97, one line each, with the page that explains it.
+
+## What it does
+
+The tables follow the help texts (`skqe help <command>`, `skqeedit help`, `skqeedit ops`). Where a page has the
+details, the command links to it. Tasks instead of commands: [[I want to ...|I-Want-To]].
+
+## skqe
+
+| Command | Does | Page |
+|---|---|---|
+| `skqe info <plugin>` | header, masters, record counts by type | [[skqe-info]] |
+| `skqe fields <plugin> <TYPE>` | the fields a record type has | [[skqe-fields]] |
+| `skqe export <plugin> ...` | chosen fields of chosen records; several plugins; across a load order | [[skqe-export]], [[Conflicts-and-Winners]] |
+| `skqe diff <copy> <copy>...` | what differs between copies of a plugin | [[skqe-diff]] |
+| `skqe bash-tags <input>` / `skqe --bash-tags` | Wrye Bash tags as BashTags.csv | [[skqe-bash-tags]] |
+| `skqe invalid-refs [plugin..]` | references to forms that don't exist | [[skqe-invalid-refs]] |
+| `skqe settings [list\|get\|set\|unset]` | saved settings | [[Snapshots-and-Settings]] |
+| `skqe build-db` | a whole load order as SQLite | [[skqe-build-db]] |
+| `skqe db build\|use\|add\|drop\|sync\|watch\|compare` | build both databases, remember them, add modules, keep current, compare | [[skqe-db]] |
+| `skqe dbq ["question"]` | ask a database in plain English | [[skqe-dbq]], [[dbq-Questions]] |
+| `skqe build-assets` | every asset file as SQLite | [[skqe-build-assets]] |
+| `skqe assets sync\|compare` | update / compare an asset database | [[skqe-build-assets]] |
+| `skqe search <text>` | files by name in Data, BSAs, staging | [[skqe-search]] |
+| `skqe staging` | where the mod manager keeps the mods | [[skqe-staging]] |
+| `skqe help [command]`, `skqe <command> --help` | the help texts | [[Installation]] |
+| `skqe --version` | version and which data files are in use | [[Installation]] |
+
+**On every command:** `--patterns <file>` (another pattern catalog), `--settings <file>` (another settings file).
+**Environment variables:** `SKQE_DATA` (folder of the data files), `SKQE_SETTINGS_DIR` (folder of settings.json),
+`SKQE_DBQ_STATE` (dbq's state folder), `SKQE_BUILD_STAMP` (snapshot stamp).
+
+### skqe info
+
+| Option | Meaning |
+|---|---|
+| `--json` | one JSON object |
+| `--out <file>` | write to a file |
+
+### skqe fields
+
+| Option | Meaning |
+|---|---|
+| `--names` | xEdit's name for each field |
+
+(Its help mentions `--fields` only as `skqe export --fields`.)
+
+### skqe export
+
+| Option | Meaning |
+|---|---|
+| `--form F,..` | only these forms (stored FormID or `Owner:ObjectID`) |
+| `--type T,..` | only these record types |
+| `--fields P,..` | only these field paths |
+| `--request <file\|->` | plugins and forms from a file |
+| `--data <folder>` | where plugins named alone are found |
+| `--limit N`, `--random`, `--seed S` | at most N records per plugin; at random; repeatably |
+| `--json`, `--csv`, `--psv` | output format |
+| `--labels` | names beside coded values |
+| `--display` | values as the Creation Kit shows them |
+| `--out <file>` | write to a file |
+| `--load-order <file>`, `--plugins a,b` | every copy across a load order |
+| `--form-file <file\|->` | forms for a load order from a file |
+| `--conflicts`, `--conflict-summary` | only what differs |
+| `--active-only`, `--all-plugins` | active plugins (default), or every listed plugin |
+
+### skqe diff
+
+| Option | Meaning |
+|---|---|
+| `--name X.esp --in <folder>` | every copy of a name below folders |
+| `--type`, `--form`, `--form-file`, `--fields` | what to compare |
+| `--summary` | field names only |
+| `--raw` | the bytes too |
+| `--include-unknown` | unknown and unused fields too |
+| `--out <file>` | write to a file |
+
+(Its help mentions `export --conflicts` for comparison.)
+
+### skqe bash-tags
+
+| Option | Meaning |
+|---|---|
+| `--data <folder>` | the Data folder |
+| `--load-order <file>` | plugins.txt for picking the overridden copy |
+| `--out <file>` | the CSV file (never in Data or the game folder) |
+| `--tags-compat analyzer` | the earlier analyzer's rules |
+| `--all-plugins` | every plugin a `.txt` lists |
+| `--threads N`, `--pending-mb N` | threads; memory bound |
+| `--include-bethesda` | scan the Bethesda plugins too |
+| `--patterns <file>` | pattern catalog |
+
+(Its help mentions `skqeedit profile --bash-tags-csv`, the same engine.)
+
+### skqe invalid-refs
+
+| Option | Meaning |
+|---|---|
+| `[plugin..]`, `--plugin a.esp;b.esp` | only these plugins' references |
+| `--db <file>` | the database to read |
+| `--json`, `--csv`, `--summary` | output |
+| `--used-only` | only references held by used records |
+| `--include-engine-ids` | keep Skyrim.esm IDs below 000800 |
+| `--out <file>` | write to a file |
+
+### skqe settings
+
+| Command / key | Meaning |
+|---|---|
+| `skqe settings` / `list`, `get <key>`, `set <key> <v>`, `unset <key>` | list / read / change / remove |
+| `output.dir`, `output.max_gb`, `diagnostic` | output folder, its size limit, the stats file |
+| `build.data`, `build.load_order`, `build.threads`, `build.staging`, `build.mo2`, `build.profile`, `build.manager` | defaults for `--data`, `--load-order`, `--threads`, `--staging`, `--mo2`, `--profile`, `--manager` of build-db / build-assets |
+| `watch.mode` | db watch: auto or ask |
+| `data`, `staging` | the folders `skqe staging --set-data` / `--set-staging` saved |
+
+(Its help also names `--settings`, `--diagnostic` / `--no-diagnostic`, `db build --in`, `--plugins`, `--out`.)
+
+### skqe build-db
+
+| Option | Meaning |
+|---|---|
+| `--out <file.db\|folder>` | the database (a folder or none: a standard name) |
+| `--data <folder>` | the Data folder |
+| `--load-order <file>`, `--plugins a,b` | the load order |
+| `--mo2 <instance> --profile <name>` | an MO2 setup |
+| `--language <name>` | strings language |
+| `--with m1,m2`, `--skip e1,e2` | optional modules; leave out extras |
+| `--threads <n>`, `--quiet` | threads; no progress |
+| `--early`, `--no-early`, `--early-only` | the early database |
+| `--desc`, `--stamp` | snapshot name |
+| `--diagnostic`, `--no-diagnostic`, `--comment` | the stats file |
+
+(Its help also names `--display`, `--db` from other commands.)
+
+### skqe db
+
+| Subcommand / option | Meaning |
+|---|---|
+| `db build [--in data\|local\|<folder>] [--threads n] [--plugins-only\|--assets-only]` | both databases for your game |
+| `db use <file.db>.. [--only] [--clear]` | remember databases for dbq |
+| `db add <module>,.. --db <file> [--threads n] [--quiet]` | add a module or extra |
+| `db drop <extra>,.. --db <file>` | drop an extra |
+| `db sync --db <file> [--data] [--load-order\|--plugins] [--dry-run] [--no-rebuild] [--max-share pct] [--analyze] [--json] [--threads n] [--quiet]` | bring up to date |
+| `db watch --db <file>.. [--auto\|--ask] [--quiet-ms n] [--once] [--for seconds]`, `--set-mode auto\|ask` | keep current |
+| `db compare <a.db> <b.db>` | same rows? |
+
+(Its help also names `--mo2`, `--set-data`, `--skip` in passing.)
+
+### skqe dbq
+
+| Option | Meaning |
+|---|---|
+| `"question"`, none = console | ask |
+| `--next`, `--prev`, `--page N`, `--all` | page |
+| `<number>` | pick a choice |
+| `--list [word]`, `--what <word>` | what it knows |
+| `--db <file>` | a database for this question |
+| `--limit N` | rows per page |
+| `--json`, `--csv` | for scripts |
+| `--sql`, `--new`, `--ascii`, `--selftest` | show SQL; not a follow-up; plain lines; self-test |
+
+(Its help also names `db build --in`.)
+
+### skqe build-assets and skqe assets
+
+| Option | Meaning |
+|---|---|
+| `--out <file.db\|folder>` | the database |
+| `--data <folder>` | the Data folder |
+| `--staging <root>\|auto`, `--manager vortex\|mo2` | staging folder |
+| `--mo2 <instance> --profile <name>` | MO2 |
+| `--load-order <file>` | plugins.txt |
+| `--hash` | SHA-256 of every file |
+| `--skip e1,e2` | leave out extras |
+| `--threads <n>`, `--quiet` | threads; no progress |
+| `--desc`, `--stamp`, `--diagnostic`, `--no-diagnostic`, `--comment` | snapshot name, stats file |
+| `assets sync --db <file> [--data] [--staging\|--mo2 --profile] [--load-order] [--threads] [--dry-run] [--no-rebuild] [--quiet]` | update in place |
+| `assets compare <a.db> <b.db>` | same contents? |
+
+### skqe search
+
+| Option | Meaning |
+|---|---|
+| `--regex` | a regular expression |
+| `--all`, `--staging <folder>`, `--manager` | the staging folder too |
+| `--winner`, `--load-order <f>` | the copy the game uses |
+| `--anywhere`, `--bsa-only` | ignore the filters; only packed files |
+| `--data <folder>` | the Data folder |
+| `--limit N`, `--json`, `--threads n` | limit; JSON; threads |
+| `--show-filters` | the filter file in use |
+
+### skqe staging
+
+| Option | Meaning |
+|---|---|
+| `--data <folder>`, `--manager vortex\|mo2`, `--json` | detect |
+| `--set-data <folder>`, `--set-staging <folder>`, `--clear`, `--show` | saved folders |
+
+(Its help mentions `--staging` on other commands.)
+
+## skqeedit
+
+| Command | Does | Page |
+|---|---|---|
+| `skqeedit <op> <plugin> --key value ...` | one op from flags | [[skqeedit-Overview]], [[skqeedit-Ops]] |
+| `skqeedit apply <plugin> --ops ops.json` | a list of ops | [[skqeedit-Overview]] |
+| `skqeedit ops` | every op with its arguments | [[skqeedit-Ops]] |
+| `skqeedit check <plugin\|folder>...` | scan and advise | [[skqeedit-check]] |
+| `skqeedit check <plugin> --fix [CODE,..]` | fix findings | [[skqeedit-Cleaning]] |
+| `skqeedit rules [--all] [--json]` | the validation rules | [[skqeedit-check]] |
+| `skqeedit show <plugin> [--form F]` | bytes and offsets | [[skqeedit-Inspect]] |
+| `skqeedit describe <plugin> --form F [--field P] [--json] [--full]`, `describe --type T --field P` | what a value takes | [[skqeedit-Inspect]] |
+| `skqeedit why <plugin> --form F` | why a reference must be persistent | [[skqeedit-Inspect]] |
+| `skqeedit edit <plugin> --form F` | a terminal menu over one record | [[skqeedit-Inspect]] |
+| `skqeedit tree <plugin>` | groups and records in file order | [[skqeedit-Inspect]] |
+| `skqeedit nif inspect <mesh>`, `skqeedit nif version` | a mesh's facts | [[skqeedit-Inspect]] |
+| `skqeedit new-plugin <file>` | a new empty plugin | [[skqeedit-Masters-and-Records]] |
+| `skqeedit list-dependents <plugin> --load-order ...` | plugins that have it as a master | [[skqeedit-Masters-and-Records]] |
+| `skqeedit eslify plan\|plan-check\|run\|verify\|scan\|patch\|check-headers` | ESLify workflow | [[skqeedit-Renumber-and-ESL]] |
+| `skqeedit navmesh-report`, `skqeedit navmesh-world` | navmesh reports | [[skqeedit-Navmesh]] |
+| `skqeedit profile`, `patch-decisions`, `bashed-patch compare`, `generate-seq`, `rebuild`, `mastercheck`, `selfcheck`, `roundtrip`, `placement-proof` | research tools | [[skqeedit-Analysis]] |
+| `skqeedit --version` | version and NIF library | [[Installation]] |
+
+### Options of the ops and apply
+
+| Option | Meaning |
+|---|---|
+| `--out <file>`, `--dry-run`, `--overwrite` | write / report / replace an existing output |
+| `--data <folder>`, `--load-order <file>` | the masters' files; the order of independent masters |
+| `--key value` | any op key (`--form`, `--field`, `--value`, `--type`, `--sig`, `--name`, `--item`, ...); every op has this flag form |
+| `--condition '{...}'` | a nested value as JSON text (add-condition; likewise a property `--value` of the vmad ops) |
+| `--text T` | a value that is text even if it looks like a number |
+| `--confirm KIND,..` | answer a question (cell_crossing, unknown_area, persistence_needed, make_persistent) |
+| `--force` | pass a refusal that says force |
+| `--ops <file>` | (apply) the op list |
+| `--map <file>`, `--map-doc <file>`, `--no-map-doc`, `--target-file <file>`, `--force-identity`, `--force-possible` | apply-map |
+| `--dependents`, `--allow-missing`, `--accept-injections <patch>` | update dependents (apply-map, compact-light, renumber) |
+| `--esl` | (compact-light) set the ESL flag |
+| `--start <hex>` | (renumber) the first new ID |
+
+### Options of the read-only commands
+
+| Option | Of | Meaning |
+|---|---|---|
+| `--json`, `--csv <file>`, `--summary` | check | output |
+| `--validation error\|warning\|info\|off`, `--no-validation`, `--rule ID,..`, `--strict` | check | validation rules |
+| `--cycles-only`, `--fix` | check | cycles only; fix |
+| `--all` | rules, patch-decisions, navmesh-world | everything |
+| `--form F`, `--field P`, `--type T`, `--full` | show, describe | which record, which value |
+| `--db <x.db>` | why, edit, patch-decisions, rebuild | a database |
+| `--keep-going`, `--ascii`, `--no-color` | edit | script input; plain lines |
+| `--what <sections>`, `--game-winner` | nif inspect | sections; the copy the game loads |
+| `--version <1.70>`, `--master X`, `--esm`, `--esl`, `--localized`, `--author T`, `--description T` | new-plugin | the new header |
+| `--plugin X.esp`, `--all-plugins`, `--overlay <folder>`, `--out-plan <dir>`, `--compacted <folder>`, `--report <file>`, `--pex <exe>`, `--no-scripts`, `--replace-catalog-map`, `--mod <folder>` | eslify | see [[skqeedit-Renumber-and-ESL]] |
+| `--list <file>`, `--shard i/n`, `--no-overlap`, `--no-rules`, `--cap N` | navmesh-report | |
+| `--plugins <list>`, `--member N`, `--mirrors`, `--flip` | navmesh-world | |
+| `--bash-tags-csv <file>`, `--tag-lists`, `--tags-compat analyzer`, `--base-copy`, `--include-bethesda`, `--pending-mb`, `--no-itm`, `--no-tags`, `--tags <csv>`, `--itm-masters`, `--evidence N`, `--ccc <file>`, `--threads N` | profile | |
+| `--csv-dir`, `--slice`, `--max-value-bytes`, `--append` | patch-decisions | |
+| `--input <config.json>`, `--patch <file>`, `--winner-only`, `--no-carry-compression`, `--mergers 315\|dev` | bashed-patch compare | |
+| `--out-dir <folder>` | generate-seq, rebuild | |
+| `--name P`, `--smallest N`, `--offset N`, `--keep-all`, `--no-compare`, `--patterns` | rebuild | |
+| `--recompress` | roundtrip | |
+
+(`skqeedit help` also names `build-db --with rebuild`.)
+
+## See also
+- [[I want to ...|I-Want-To]] — by task
+- [[Glossary]]

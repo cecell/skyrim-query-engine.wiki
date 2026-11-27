@@ -1,0 +1,134 @@
+# skqeedit Overview
+
+skqeedit writes and edits Skyrim SE plugins: change values, add and remove subrecords and records, manage masters,
+copy records between plugins, clean ITMs and deleted references, renumber and ESL-flag, check a plugin for errors.
+
+> **skqeedit is not in the release zip yet.** Build it from source ([[Building from Source|Building-from-Source]]).
+> The pages here match skqeedit 0.97.
+
+## What it does
+
+**Safety rules.** skqeedit never writes into a game Data folder (any `...\Data` beside `SkyrimSE.exe`, and below
+it) or into the game's folder itself, never replaces its input, and leaves every byte it was not asked to change as
+it was. The same rule covers every file it writes: string tables, FormID map documents, CSV reports. Every op is
+all or nothing.
+
+**Two ways to run ops:**
+
+- **One op from flags:** `skqeedit <op> <plugin> --key value ... (--out <file> | --dry-run)`. Each `--key value`
+  becomes the op's `"key": value`; values parse as JSON (numbers, lists, objects), else text. `form`, `field`, `sig`
+  and similar keys are always text; `--text T` gives a value that is text even if it looks like a number.
+- **A list of ops from a file:** `skqeedit apply <plugin> --ops ops.json (--out <file> | --dry-run)`. The first
+  failure stops it and nothing is saved.
+
+**`--out` or `--dry-run`**, always one of them. `--out` refuses an existing file unless `--overwrite`. `--data`
+names the folder with the masters' files (needed to place a new master, copy a master's record, name a master's
+cell...). `--load-order` orders masters that don't depend on one another as in that plugins.txt.
+
+The ops: [[Ops Reference|skqeedit-Ops]]. Task pages: [[Masters and Records|skqeedit-Masters-and-Records]],
+[[Renumber and ESL|skqeedit-Renumber-and-ESL]], [[Cleaning|skqeedit-Cleaning]], [[Navmesh|skqeedit-Navmesh]].
+Read-only commands: [[check|skqeedit-check]], [[Inspect a record|skqeedit-Inspect]],
+[[Analysis tools|skqeedit-Analysis]].
+
+## Quick examples
+
+```powershell
+skqeedit set "<plugin>" --form MyMod.esp:000800 --field DATA.damage --value 9 --out "<out folder>\MyMod.esp"
+```
+
+```powershell
+skqeedit help
+skqeedit ops
+```
+
+```powershell
+skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --out D:\skqe-work\MyMod.esp
+skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run
+skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field EDID --text 1234 --out D:\skqe-work\MyMod.esp
+```
+
+```json
+{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.damage","before":"17","after":"9"}]}],"ok":true,"saved":"D:\\skqe-work\\MyMod.esp","ms":69}
+```
+
+```json
+{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"EDID","before":"\"DwarvenAetSword\"","after":"\"1234\""}]}],"ok":true,"ms":76}
+```
+
+(The second is the dry-run form of the third: without `--text`, `1234` would be a number, which EDID does not take.)
+
+## Ops in a file: `apply`
+
+`ops.json`, a JSON list of ops:
+
+```json
+[
+  {"op":"set","form":"MyMod.esp:000800","field":"DATA.damage","value":9},
+  {"op":"set","form":"MyMod.esp:000800","field":"DATA.value","value":3000},
+  {"op":"add-master","name":"Dragonborn.esm"}
+]
+```
+
+```powershell
+skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops.json --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+```
+
+```json
+{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.damage","before":"17","after":"9"}]},{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.value","before":"2750","after":"3000"}]},{"ok":true,"changes":[{"form":"MyMod.esp","what":"add-master","field":"Dragonborn.esm","after":"3"}]}],"ok":true,"ms":498}
+```
+
+```powershell
+skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops.json --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyMod.esp
+skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops.json --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out D:\skqe-work\MyMod.esp --overwrite
+```
+
+Without `--data` the `add-master` op is refused (`needs_data`: it needs the masters' files to place the new master by the
+load order rules) and, since the first failure stops the list, nothing is saved:
+
+```powershell
+skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops.json --dry-run
+```
+
+## The result
+
+Every op prints one JSON object on stdout:
+
+| Key | Meaning |
+|---|---|
+| `plugin` | the input |
+| `results` | one entry per op: `ok`, `changes` (each with `form`, `what`, `field`, `before`, `after`), `warnings`, `counts`, or on a refusal `code` and `message` |
+| `ok` | true when every op passed (and the file was saved) |
+| `saved` | the file written (with `--out`) |
+| `save_error` | why the file could not be written (an existing `--out` without `--overwrite`, a Data folder...) |
+| `ms` | time taken |
+
+## Refusals, `force` and questions
+
+- A refusal has a `code` ([[Ops Reference|skqeedit-Ops#error-codes]]) and a `message` that says what to do.
+- `force: true` (`--force true`) lets an op past a refusal whose message says "force"; it then writes a warning.
+- A refusal that is a **question** carries `"confirm": KIND`. The same op with `"confirm": ["KIND"]` (on the command
+  line `--confirm KIND[,KIND]`) is written, with a warning. Kinds: `cell_crossing` (an exterior reference moved 2 or
+  more cells; an adjoining cell is not asked: the reference goes into it), `unknown_area` (to a position with no land),
+  `persistence_needed` (clearing Persistent on a reference that has a reason; `force` does not pass it),
+  `make_persistent` (a field now points at a temporary reference: written with a warning).
+
+```powershell
+skqeedit move-ref "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --position '[1024,2048,0]' --confirm cell_crossing --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+```
+
+```json
+{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"Skyrim.esm:01EE7A","what":"copy-as-override","field":"CELL"},{"form":"MyMod.esp:000801","what":"move-ref","field":"cell","before":"Skyrim.esm:023774","after":"Skyrim.esm:01EE7A"},{"form":"MyMod.esp:000801","what":"set","field":"DATA.position","before":"[13055.4, -7163.12, 2394.73]","after":"[1024, 2048, 0]"}]}],"ok":true,"ms":759}
+```
+
+A list on the command line (`'[1024,2048,0]'`) has no inner quotes, so it needs no special quoting. JSON objects with
+quoted names do in Command Prompt and Windows PowerShell 5.1: [[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqeedit]].
+
+## Exit codes
+
+0 done; 1 an op or check failed; 2 bad usage or unreadable input.
+
+## See also
+- [[Ops Reference|skqeedit-Ops]] — every op
+- [[Inspect a record|skqeedit-Inspect]] — `describe` tells you what a field takes before you set it
+- [[Scripting with JSON|Scripting-with-JSON]] — reading the results from a script
+- [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]
