@@ -28,8 +28,8 @@ skqeedit check "<Data folder>\MyMod.esp" --data "<Data folder>"
 ```
 
 ```powershell
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --json
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data"
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --json
 ```
 
 ```text
@@ -64,8 +64,8 @@ MyMod.esp: 417 records, 0 error(s), 0 warning(s), 2 note(s)
 ### Several plugins, or a folder, with a summary
 
 ```powershell
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyPatch.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --summary
-skqeedit check D:\skqe-work\plugins --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --csv D:\skqe-work\check.csv --summary
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --data "C:\...\Skyrim Special Edition\Data" --summary
+skqeedit check C:\skqe-work\plugins --data "C:\...\Skyrim Special Edition\Data" --csv C:\skqe-work\check.csv --summary
 ```
 
 ```text
@@ -78,10 +78,10 @@ plugins: 2   without findings: ...
 ### Validation level and chosen rules
 
 ```powershell
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --validation info
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --no-validation
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --rule P-*,X-LVLI-CYCLE
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --strict
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --validation info
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --no-validation
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --rule P-*,X-LVLI-CYCLE
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --strict
 ```
 
 With `--rule P-*`, stderr says which named rules are below the severity filter:
@@ -90,7 +90,7 @@ With `--rule P-*`, stderr says which named rules are below the severity filter:
 In Git Bash quote a pattern with `*` so the shell leaves it alone (PowerShell passes `P-*` as written):
 
 ```bash
-skqeedit check 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp' --data 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data' --rule 'P-*,X-LVLI-CYCLE'
+skqeedit check 'C:\...\Skyrim Special Edition\Data\MyMod.esp' --data 'C:\...\Skyrim Special Edition\Data' --rule 'P-*,X-LVLI-CYCLE'
 ```
 
 ### Cycles
@@ -107,14 +107,14 @@ that closes through plugins that are not masters of one another is found; each f
 make it. Without it a plugin is judged with its own masters only. The edit ops refuse to create a cycle (`cycle`).
 
 ```powershell
-skqeedit check --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --cycles-only
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
+skqeedit check --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --cycles-only
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data"
 ```
 
 ### Fix
 
 ```powershell
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --fix --out D:\skqe-work\MyMod.esp
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix --out C:\skqe-work\MyMod.esp
 ```
 
 ## The validation rules: `skqeedit rules`
@@ -142,6 +142,32 @@ rules: 1340   code 125   expr 1148   expr (by member id) 26   off 41
 The rule families: `A-...` value rules per record type, `P-001` .. `P-091` persistence
 ([[Inspect a record|skqeedit-Inspect#why-a-reference-must-be-persistent]]), `X-...-CYCLE` cycles, `C-NAVM-018` ..
 `C-NAVM-055` navmesh integrity ([[Navmesh|skqeedit-Navmesh]]).
+
+## Findings added in 0.98
+
+| Code | Severity | Reports |
+|---|---|---|
+| `COUNT_MISMATCH` | the matching validation rule's: an error where the game reads the list through the count or crashes on a wrong one (`KSIZ`, `COCT` above its entries, `PRKZ`, `CITC`, `XRMR`) | every record, changed or not, whose structural count (`KSIZ`, `COCT`, `SPCT`, `LLCT`, `CITC`, `PRKZ`, `IDLC`, `DEST.count`, `XRMR`...) disagrees with its list, naming both numbers, once (the validation rules that said the same are left out) |
+| `SUBRECORD_UNDECODABLE` | warning | a subrecord that does not decode with the catalog, or has bytes left past its layout: names the subrecord and the bytes left over |
+| `SUBRECORD_UNKNOWN_LAYOUT` | warning | a subrecord that only decodes through a raw fallback of the catalog (a size or value union whose default is raw bytes): names the subrecord, its size and the cases the catalog knows |
+| `MEMBER_OUTSIDE_ITEM` | | alias and perk entry fields outside their item |
+| `ITEM_NOT_CLOSED` | | an item that never closes |
+
+A COED Global that no record holds is reported as a broken reference, and the next object ID must pass it, as
+`refresh-header` does.
+
+**`check --fix`** sets a wrong count to its list's length, each fix on its own op: one that is refused is listed as
+not fixed and the other fixes are still saved. A list longer than its count can hold (a one-byte `LLCT` over 255
+entries) and a missing count are listed as not fixed. The edit ops themselves never save a count that disagrees with
+its list:
+
+```powershell
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field KSIZ --value 9 --force true --out C:\skqe-work\bad\MyMod.esp
+```
+
+```text
+"save_error":"refused: 1 count(s) do not match their lists, nothing was written: MyMod.esp:000800 WEAP: KSIZ is 9, the record holds 5 KWDA"
+```
 
 ## Exit codes
 

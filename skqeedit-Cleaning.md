@@ -24,9 +24,9 @@ skqeedit clean "<Data folder>\MyMod.esp" --data "<Data folder>" --out "<out fold
 ```
 
 ```powershell
-skqeedit clean "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
-skqeedit clean "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyMod.esp
-skqeedit clean "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyDirtyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqeedit clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqeedit clean "C:\...\Skyrim Special Edition\Data\MyDirtyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 A plugin with 55 deleted references and 125 ITMs (the `counts` of the third line):
@@ -59,11 +59,11 @@ positives): children first, a parent only once no record is left under it, empty
 INCC and ONAM follow; masters stay. Refused while a master is missing.
 
 ```powershell
-skqeedit clean-itm "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyMod.esp
+skqeedit clean-itm "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"counts":{"itm_detections":1,"itm_kept":0,"itm_overrides_examined":12,"itm_removed":0}}],"ok":true, ...}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"counts":{"itm_detections":1,"itm_kept":0,"itm_overrides_examined":12,"itm_removed":0}}],"ok":true, ...}
 ```
 
 ## Only deleted references: `undelete-refs`
@@ -74,7 +74,7 @@ as the latest master version that is not deleted, **initially disabled**, with t
 form that does not exist, the plugin's own references. Deleted NAVM, LAND and other records are counted, never touched.
 
 ```powershell
-skqeedit undelete-refs "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyMod.esp
+skqeedit undelete-refs "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 A restored reference keeps the position of its master copy. When that position lies 2 or more cells from the cell the
@@ -94,8 +94,8 @@ can't be fixed safely is listed as not fixed (Skyrim.esm is never removed, HEDR 
 no check has is refused (exit code 2, nothing done). Exit code 1 when errors are left in the saved result.
 
 ```powershell
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --fix --out D:\skqe-work\MyMod.esp
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --fix HEDR_170 --dry-run
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix --out C:\skqe-work\MyMod.esp
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix HEDR_170 --dry-run
 ```
 
 ```text
@@ -110,7 +110,7 @@ fix: {"ok":true,"changes":[{"form":"MyMod.esp","what":"set-header","field":"vers
 `--fix` alone fixes errors only (here there are none: "nothing to fix"); naming a code fixes it at any severity.
 
 ```powershell
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --fix NOPE --dry-run
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix NOPE --dry-run
 ```
 
 ```text

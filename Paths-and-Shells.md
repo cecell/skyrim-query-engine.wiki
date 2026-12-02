@@ -6,21 +6,22 @@ How the examples in this wiki write paths, and what changes between PowerShell, 
 
 This page sets the conventions every other page follows:
 
-- **One author's setup, written out in full.** Examples use the folders of one real setup, so that every example on
-  this wiki could be run and its output shown. Those folders are called `play-Skyrim Special Edition`:
-  - Data: `D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data`
-  - plugins.txt: `$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt`
-  - output and scratch files: `D:\skqe-work\...`
+- **Example folders.** Examples write the game folder as `C:\...\Skyrim Special Edition`. Put your own
+  game folder there: Steam keeps it under `steamapps\common\Skyrim Special Edition` in a Steam library,
+  GOG where you installed it. The examples use:
+  - Data: `C:\...\Skyrim Special Edition\Data` (next to `SkyrimSE.exe`)
+  - plugins.txt: `$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt` (the GOG version: `Skyrim Special Edition GOG`)
+  - output and scratch files: `C:\skqe-work\...` (any folder you like)
 
-  **Use your own folders.** Your plugins.txt is usually `%LOCALAPPDATA%\Skyrim Special Edition\plugins.txt`
-  (PowerShell: `$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt`). Your Data folder is next to `SkyrimSE.exe`.
+  In Command Prompt plugins.txt is `%LOCALAPPDATA%\Skyrim Special Edition\plugins.txt`. MO2 keeps a plugins.txt
+  per profile; Vortex uses the game's.
 - **A generic form first.** The first block of a page shows placeholders: `"<Data folder>"`, `"<plugins.txt>"`,
   `<plugin>`, `"<out folder>"`, `<file.db>`, `<assets.db>`, `"<staging folder>"`, `"<MO2 instance>"`, `<profile>`,
   `<TYPE>`, `<field path>`, and forms as `Owner.esm:XXXXXX`.
 - **Example plugins.** Vanilla plugins and forms where the output matters (`Skyrim.esm:012EB7` is IronSword). A mod
   is always `MyMod.esp` (a second one `MyPatch.esp`, a master `MyMaster.esm`), its own forms
   `MyMod.esp:000800`, `MyMod.esp:000801`... Put your plugin's name there.
-- **Never write into Data.** Files skqeedit and skqe write go to `D:\skqe-work` in the examples. skqeedit refuses to
+- **Never write into Data.** Files skqeedit and skqe write go to `C:\skqe-work` in the examples. skqeedit refuses to
   write into a Data folder or the game folder anyway.
 - **PowerShell 7 first.** Every example is written for **PowerShell 7** (`pwsh`; install it with
   `winget install Microsoft.PowerShell`), which we recommend. Most examples work unchanged in Windows PowerShell 5.1
@@ -39,7 +40,7 @@ skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" 
 ```
 
 ```powershell
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --fields EDID,PNAM
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --fields EDID,PNAM
 ```
 
 ```json
@@ -52,7 +53,7 @@ skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.
 Tired of typing the paths? Put them in variables for the session:
 
 ```powershell
-$D = "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"; $LO = "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"; skqe export --load-order $LO --data $D --form Skyrim.esm:013BB9 --fields EDID
+$D = "C:\...\Skyrim Special Edition\Data"; $LO = "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"; skqe export --load-order $LO --data $D --form Skyrim.esm:013BB9 --fields EDID
 ```
 
 ## Environment variables
@@ -67,7 +68,7 @@ The help texts (`skqe help ...`) use the cmd form, `%LOCALAPPDATA%`. In PowerShe
 `$env:LOCALAPPDATA` instead.
 
 ```bash
-skqe export --load-order "$LOCALAPPDATA/play-Skyrim Special Edition/plugins.txt" --data 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data' --form Skyrim.esm:013BB9 --fields EDID,PNAM
+skqe export --load-order "$LOCALAPPDATA/Skyrim Special Edition/plugins.txt" --data 'C:\...\Skyrim Special Edition\Data' --form Skyrim.esm:013BB9 --fields EDID,PNAM
 ```
 
 ## Paths in Git Bash
@@ -76,8 +77,8 @@ In Git Bash write a Windows path in **single quotes**, or with forward slashes. 
 before `$`, `` ` ``, `"` or `\` is eaten.
 
 ```bash
-skqe info 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Update.esm'
-skqe info "/d/SteamLibrary/steamapps/common/play-Skyrim Special Edition/Data/Update.esm"
+skqe info 'C:\...\Skyrim Special Edition\Data\Update.esm'
+skqe info "/c/.../Skyrim Special Edition/Data/Update.esm"
 ```
 
 `;` inside a quoted argument (`"a.esp;b.esp"`) is safe in both shells.
@@ -88,11 +89,11 @@ skqeedit takes JSON values on the command line. In **PowerShell 7** (7.3 and lat
 in single quotes, as written:
 
 ```powershell
-skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMaster.esm" --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --dry-run
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --dry-run
 ```
 
 ```bash
-skqeedit set 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMaster.esm' --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --out /d/skqe-work/MyMaster_fixed.esm
+skqeedit set 'C:\...\Skyrim Special Edition\Data\MyMaster.esm' --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --out /c/skqe-work/MyMaster_fixed.esm
 ```
 
 | Shell | The value `{"remove":["Is CharGen Face Preset"]}` |
@@ -124,9 +125,9 @@ The PowerShell examples work in Command Prompt with these changes:
 In a `.bat` / `.cmd` file write `%%` for a literal `%` (for example in `sqlite3 ... "printf('%%06X', ...)"`).
 
 ```bat
-skqe export --load-order "%LOCALAPPDATA%\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --fields EDID,PNAM
-skqe export --load-order "%LOCALAPPDATA%\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form-file - --fields EDID < D:\skqe-work\forms.txt
-skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMaster.esm" --type NPC_ --field ACBS.flags --value "{\"remove\":[\"Is CharGen Face Preset\"]}" --dry-run
+skqe export --load-order "%LOCALAPPDATA%\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --fields EDID,PNAM
+skqe export --load-order "%LOCALAPPDATA%\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form-file - --fields EDID < C:\skqe-work\forms.txt
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --type NPC_ --field ACBS.flags --value "{\"remove\":[\"Is CharGen Face Preset\"]}" --dry-run
 skqe dbq "NPC_ with the flag \"Unique\""
 ```
 
@@ -138,11 +139,11 @@ A command line run through a `.cmd` file (such as a `skqe.cmd` wrapper) stops at
 `--request -` (skqe export) and `--form-file -` read from standard input:
 
 ```powershell
-Get-Content D:\skqe-work\forms.txt | skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form-file - --fields EDID
+Get-Content C:\skqe-work\forms.txt | skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form-file - --fields EDID
 ```
 
 ```bash
-skqe export --load-order "$LOCALAPPDATA/play-Skyrim Special Edition/plugins.txt" --data 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data' --form-file - --fields EDID < /d/skqe-work/forms.txt
+skqe export --load-order "$LOCALAPPDATA/Skyrim Special Edition/plugins.txt" --data 'C:\...\Skyrim Special Edition\Data' --form-file - --fields EDID < /c/skqe-work/forms.txt
 ```
 
 `forms.txt` holds forms separated by commas, spaces or lines:
@@ -159,7 +160,7 @@ A Windows command line stops at 32,767 characters, and at 8,191 when a program i
 For long lists of forms use a file: `--form-file` with `--load-order`, `--request` for several plugins at once.
 
 ```powershell
-skqe export --request D:\skqe-work\req.txt --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --fields EDID,PNAM --out D:\skqe-work\headparts.json
+skqe export --request C:\skqe-work\req.txt --data "C:\...\Skyrim Special Edition\Data" --fields EDID,PNAM --out C:\skqe-work\headparts.json
 ```
 
 `req.txt`: a `[plugin]` line (a name found in `--data`, or a path), then its forms; a plugin with no forms means all
@@ -169,7 +170,7 @@ of its forms.
 [Skyrim.esm]
 Skyrim.esm:0132AA, Skyrim.esm:01367B
 # comments are fine; a list can span lines
-[D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp]
+[C:\...\Skyrim Special Edition\Data\MyMod.esp]
 MyMod.esp:000800 Skyrim.esm:0AF227
 ```
 

@@ -21,8 +21,8 @@ skqe info "<Data folder>\Update.esm"
 ```
 
 ```powershell
-skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Update.esm"
-skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Update.esm" --json
+skqe info "C:\...\Skyrim Special Edition\Data\Update.esm"
+skqe info "C:\...\Skyrim Special Edition\Data\Update.esm" --json
 ```
 
 ```text
@@ -87,7 +87,7 @@ The JSON object (`--json`), trimmed:
 ### A mod plugin
 
 ```powershell
-skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp"
+skqe info "C:\...\Skyrim Special Edition\Data\MyMod.esp"
 ```
 
 ```text
@@ -113,14 +113,14 @@ records: 417
 ### The header as a JSON file
 
 ```powershell
-skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Dawnguard.esm" --json --out D:\skqe-work\dawnguard_info.json
+skqe info "C:\...\Skyrim Special Edition\Data\Dawnguard.esm" --json --out C:\skqe-work\dawnguard_info.json
 ```
 
 ### Masters and record counts in PowerShell
 
 ```powershell
-(skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Dawnguard.esm" --json | ConvertFrom-Json).masters
-(skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --json | ConvertFrom-Json).records_by_type
+(skqe info "C:\...\Skyrim Special Edition\Data\Dawnguard.esm" --json | ConvertFrom-Json).masters
+(skqe info "C:\...\Skyrim Special Edition\Data\MyMod.esp" --json | ConvertFrom-Json).records_by_type
 ```
 
 ```text
@@ -140,7 +140,7 @@ WRLD : 1
 ### Is it ESM, ESL or localized?
 
 ```powershell
-skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyPatch.esp" --json | ConvertFrom-Json | Select-Object plugin, flag_names, loads_as_master, loads_light, localized
+skqe info "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --json | ConvertFrom-Json | Select-Object plugin, flag_names, loads_as_master, loads_light, localized
 ```
 
 ## Exit codes

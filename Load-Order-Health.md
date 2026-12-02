@@ -60,23 +60,23 @@ An ITM (identical to master) record is an override that changes nothing; it can 
 that record. ITM detection is an extra that is off by default: build with `--with itm`, or add it:
 
 ```powershell
-skqe db add itm --db D:\skqe-work\lo_small.db
+skqe db add itm --db C:\skqe-work\lo_small.db
 ```
 
 ```powershell
 skqe dbq "dirty plugins"
-skqe dbq "itms in MyMod.esp" --db D:\skqe-work\lo_itm.db
+skqe dbq "itms in MyMod.esp" --db C:\skqe-work\lo_itm.db
 ```
 
 To remove them from a plugin: `skqeedit clean-itm` ([[Cleaning|skqeedit-Cleaning]]). A dry run reports what it
 would do:
 
 ```powershell
-skqeedit clean "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"counts":{"deleted_land":0,"deleted_navm":0,"deleted_other":0,"itm_detections":1,"itm_kept":0,"itm_overrides_examined":12,"itm_removed":0,"udr_skipped":0,"udr_undeleted":0}}],"ok":true,"ms":465}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"counts":{"deleted_land":0,"deleted_navm":0,"deleted_other":0,"itm_detections":1,"itm_kept":0,"itm_overrides_examined":12,"itm_removed":0,"udr_skipped":0,"udr_undeleted":0}}],"ok":true,"ms":465}
 ```
 
 ## Deleted references and navmeshes
@@ -112,7 +112,7 @@ when the plugin could not be read. To compact one and
 update every plugin that depends on it:
 
 ```powershell
-skqeedit eslify plan --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out-plan D:\skqe-work\plan-mymod
+skqeedit eslify plan --data "C:\...\Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out-plan C:\skqe-work\plan-mymod
 ```
 
 ```text
@@ -138,15 +138,15 @@ A plugin with HEDR below 1.71 reads every object ID below 0x800 as a Skyrim.esm 
 FormID carries. `eslify check-headers` lists the values that are affected:
 
 ```powershell
-skqeedit eslify check-headers --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --csv D:\skqe-work\headers.csv
+skqeedit eslify check-headers --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --csv C:\skqe-work\headers.csv
 ```
 
 ```text
-check-headers  D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data
+check-headers  C:\...\Skyrim Special Edition\Data
   2769 plugins read, 1965 of them with a header older than 1.71 (active plugins only), 11.7 s
 
 0 plugin(s) hold such values; 0 with BROKEN references (0 value(s))
-CSV: D:\skqe-work\headers.csv
+CSV: C:\skqe-work\headers.csv
 ```
 
 An LE plugin (HEDR 0.94) is converted with `skqeedit upgrade-le` ([[Ops Reference|skqeedit-Ops]]).
@@ -157,7 +157,7 @@ A leveled list that contains itself, an NPC template chain that loops, a world, 
 comes back to its start: the game recurses or loops. Checked across the whole load order, each form's winning copy:
 
 ```powershell
-skqeedit check --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --cycles-only
+skqeedit check --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --cycles-only
 ```
 
 ```text
@@ -172,7 +172,7 @@ its members. [[check and rules|skqeedit-check#cycles]].
 ## Scan a plugin for errors
 
 ```powershell
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --summary
+skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --summary
 ```
 
 ```text

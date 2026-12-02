@@ -24,8 +24,8 @@ skqe db sync --db "<file.db>"
 ```
 
 ```powershell
-skqe db sync --db D:\skqe-work\lo.db --dry-run
-skqe db sync --db D:\skqe-work\lo.db
+skqe db sync --db C:\skqe-work\lo.db --dry-run
+skqe db sync --db C:\skqe-work\lo.db
 ```
 
 ```text
@@ -46,7 +46,7 @@ there is no database.
 ```powershell
 skqe db build
 skqe db build --in local
-skqe db build --in "D:\skqe-work\dbs" --threads 8
+skqe db build --in "C:\skqe-work\dbs" --threads 8
 skqe db build --plugins-only
 ```
 
@@ -65,9 +65,9 @@ database replaces only the remembered one of its own kind (`skqe db use new_asse
 Each question uses the one it needs, or both. A `--db` on a dbq command overrides them for that question.
 
 ```powershell
-skqe db use D:\skqe-work\lo.db D:\skqe-work\assets.db
+skqe db use C:\skqe-work\lo.db C:\skqe-work\assets.db
 skqe db use
-skqe db use D:\skqe-work\lo.db --only
+skqe db use C:\skqe-work\lo.db --only
 skqe db use --clear
 ```
 
@@ -98,10 +98,10 @@ module that is already built.
 | `idx_persistent_type`, `idx_ref_base` | indexes off by default (see `db drop`) |
 
 ```powershell
-skqe db add navmesh --db D:\skqe-work\lo.db
-skqe db add landscape,wrld_large_refs --db D:\skqe-work\lo.db
-skqe db add itm --db D:\skqe-work\lo.db
-skqe db add fts_names --db D:\skqe-work\lo_small.db
+skqe db add navmesh --db C:\skqe-work\lo.db
+skqe db add landscape,wrld_large_refs --db C:\skqe-work\lo.db
+skqe db add itm --db C:\skqe-work\lo.db
+skqe db add fts_names --db C:\skqe-work\lo_small.db
 ```
 
 `lo_small.db` was built with `--skip fts_names,asset_refs` ([[skqe build-db|skqe-build-db#a-smaller-database]]); on a
@@ -120,13 +120,13 @@ off by default and meant for this: build one for the queries that need it, drop 
 | `idx_ref_base` | placed objects by base object (filter references by the base's EditorID, name or type) |
 
 ```powershell
-skqe db add idx_ref_base --db D:\skqe-work\lo.db
-skqe db drop idx_ref_base --db D:\skqe-work\lo.db
+skqe db add idx_ref_base --db C:\skqe-work\lo.db
+skqe db drop idx_ref_base --db C:\skqe-work\lo.db
 ```
 
 ```text
 [  4.59s] idx_ref_base
-[ 60.13s] done: D:\skqe-work\lo.db
+[ 60.13s] done: C:\skqe-work\lo.db
 dropped idx_ref_base
 ```
 
@@ -159,9 +159,9 @@ Measured on a 2,734-plugin load order (fresh build 118 s): nothing changed 1.4 s
 3 removed + 5 moved 3.6 s.
 
 ```powershell
-skqe db sync --db D:\skqe-work\lo.db --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --dry-run
-skqe db sync --db D:\skqe-work\lo.db --no-rebuild --json
-skqe db sync --db D:\skqe-work\lo.db --max-share 50 --analyze
+skqe db sync --db C:\skqe-work\lo.db --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --dry-run
+skqe db sync --db C:\skqe-work\lo.db --no-rebuild --json
+skqe db sync --db C:\skqe-work\lo.db --max-share 50 --analyze
 ```
 
 ```json
@@ -200,20 +200,20 @@ change. Then it prints what changed and syncs (`db sync` / `assets sync`), or as
 the same lines is no change.
 
 ```powershell
-skqe db watch --db D:\skqe-work\lo.db --db D:\skqe-work\assets.db
-skqe db watch --db D:\skqe-work\lo.db --auto
-skqe db watch --db D:\skqe-work\lo.db --ask --quiet-ms 5000
+skqe db watch --db C:\skqe-work\lo.db --db C:\skqe-work\assets.db
+skqe db watch --db C:\skqe-work\lo.db --auto
+skqe db watch --db C:\skqe-work\lo.db --ask --quiet-ms 5000
 ```
 
 ```powershell
-skqe db watch --db D:\skqe-work\lo.db --auto --once --for 10
+skqe db watch --db C:\skqe-work\lo.db --auto --once --for 10
 ```
 
 ```text
 watching (syncs automatically; 3000 ms quiet before a change counts; Ctrl+C stops):
-  D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\* (plugins, BSAs, Strings)
-  ...\play-Skyrim Special Edition (plugins.txt)
-  D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition (skyrim.ccc)
+  C:\...\Skyrim Special Edition\Data\* (plugins, BSAs, Strings)
+  ...\Skyrim Special Edition (plugins.txt)
+  C:\...\Skyrim Special Edition (skyrim.ccc)
 ```
 
 ```powershell
@@ -239,8 +239,8 @@ they name; row ids, build times and ANALYZE statistics are left out. Lists the t
 Exit code 0 = the same. (This is how sync is tested against fresh builds.)
 
 ```powershell
-skqe build-db --out D:\skqe-work\vanilla_fresh.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugins Skyrim.esm,Update.esm,Dawnguard.esm,HearthFires.esm,Dragonborn.esm --quiet
-skqe db compare D:\skqe-work\vanilla.db D:\skqe-work\vanilla_fresh.db
+skqe build-db --out C:\skqe-work\vanilla_fresh.db --data "C:\...\Skyrim Special Edition\Data" --plugins Skyrim.esm,Update.esm,Dawnguard.esm,HearthFires.esm,Dragonborn.esm --quiet
+skqe db compare C:\skqe-work\vanilla.db C:\skqe-work\vanilla_fresh.db
 ```
 
 ## See also

@@ -1,6 +1,6 @@
 # Command Index
 
-Every command and option of skqe 0.97 and skqeedit 0.97, one line each, with the page that explains it.
+Every command and option of skqe 0.98 and skqeedit 0.98, one line each, with the page that explains it.
 
 ## What it does
 
@@ -15,6 +15,8 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `skqe fields <plugin> <TYPE>` | the fields a record type has | [[skqe-fields]] |
 | `skqe export <plugin> ...` | chosen fields of chosen records; several plugins; across a load order | [[skqe-export]], [[Conflicts-and-Winners]] |
 | `skqe diff <copy> <copy>...` | what differs between copies of a plugin | [[skqe-diff]] |
+| `skqe dump-strings <plugin>...` | the text of every localized field as JSON, by form and by distinct text | [[skqe-dump-strings]] |
+| `skqe corpus build\|cell\|who` | index a mod collection (many copies, no load order); which mods touch a cell or a form | [[skqe-corpus]] |
 | `skqe bash-tags <input>` / `skqe --bash-tags` | Wrye Bash tags as BashTags.csv | [[skqe-bash-tags]] |
 | `skqe invalid-refs [plugin..]` | references to forms that don't exist | [[skqe-invalid-refs]] |
 | `skqe settings [list\|get\|set\|unset]` | saved settings | [[Snapshots-and-Settings]] |
@@ -78,6 +80,30 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `--out <file>` | write to a file |
 
 (Its help mentions `export --conflicts` for comparison.)
+
+### skqe dump-strings
+
+| Option | Meaning |
+|---|---|
+| `<plugin>...` | one or more plugins |
+| `--out-dir <folder>`, `--name <base>` | where the two JSON files go, and their base name |
+| `--language <name>` | the string tables of localized plugins |
+| `--similarity <r>` | how alike two texts must be to count as similar (default 0.95) |
+| `--threads <n>` | threads for the similarity search |
+| `--no-by-form`, `--no-by-string` | leave out one of the two files |
+| `--no-forms`, `--no-similar` | in the by-string file: leave out the forms; leave out the similar texts (the slow part) |
+| `--quiet` | no summary |
+
+### skqe corpus
+
+| Command / option | Meaning |
+|---|---|
+| `corpus build --in <folder> --out <db> [--threads N] [--reference <Data>] [--quiet]` | index every plugin copy under a folder (record headers) |
+| `corpus build --full ... [--sample N]` | the complete dump of every field; `--sample N`: only N copies |
+| `corpus cell <cell> --db <db> [--type T,..\|placed] [--summary] [--with-reference] [--json\|--csv] [--out <file>] [--explain]` | every copy that adds or edits records in a cell |
+| `corpus who <Owner:ID> --db <db> [--type T,..] [--json\|--csv]` | every copy that adds or edits a form |
+| `--reference <Data>` | also index the Bethesda masters and Creation Club plugins as reference rows |
+| `--explain` | with a `--full` database, print the query plan |
 
 ### skqe bash-tags
 
@@ -211,6 +237,8 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `skqeedit check <plugin> --fix [CODE,..]` | fix findings | [[skqeedit-Cleaning]] |
 | `skqeedit rules [--all] [--json]` | the validation rules | [[skqeedit-check]] |
 | `skqeedit show <plugin> [--form F]` | bytes and offsets | [[skqeedit-Inspect]] |
+| `skqeedit log [filters] [output]` | the operation journal: what the ops saved changed; `--rollback-plan` | [[skqeedit-Log]] |
+| `skqeedit strings decompile\|compile` | localized string tables as editable JSON and back | [[skqeedit-Strings]] |
 | `skqeedit describe <plugin> --form F [--field P] [--json] [--full]`, `describe --type T --field P` | what a value takes | [[skqeedit-Inspect]] |
 | `skqeedit why <plugin> --form F` | why a reference must be persistent | [[skqeedit-Inspect]] |
 | `skqeedit edit <plugin> --form F` | a terminal menu over one record | [[skqeedit-Inspect]] |
@@ -222,6 +250,13 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `skqeedit navmesh-report`, `skqeedit navmesh-world` | navmesh reports | [[skqeedit-Navmesh]] |
 | `skqeedit profile`, `patch-decisions`, `bashed-patch compare`, `generate-seq`, `rebuild`, `mastercheck`, `selfcheck`, `roundtrip`, `placement-proof` | research tools | [[skqeedit-Analysis]] |
 | `skqeedit --version` | version and NIF library | [[Installation]] |
+
+### Options of every command that saves
+
+| Option | Meaning |
+|---|---|
+| `--journal <folder>`, `--no-journal` | another journal folder; write nothing to the journal for this call ([[skqeedit-Log]]) |
+| `--journal-records N` | an op that changes more than N records (default 2,000) is journaled record by record |
 
 ### Options of the ops and apply
 
@@ -262,6 +297,9 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `--out-dir <folder>` | generate-seq, rebuild | |
 | `--name P`, `--smallest N`, `--offset N`, `--keep-all`, `--no-compare`, `--patterns` | rebuild | |
 | `--recompress` | roundtrip | |
+| `--last N`, `--since T`, `--until T`, `--op NAME`, `--op-id ID`, `--batch ID`, `--plugin P`, `--form F`, `--edid E`, `--type T`, `--field F`, `--cause asked\|ripple` | log | filters |
+| `--json`, `--csv`, `--entries`, `--raw`, `--rollback-plan [--out F] [--force]` | log | output; undo plan |
+| `--language <name>`, `--out <file.json>`, `--out-dir <folder>`, `--name <base>`, `--overwrite` | strings | decompile / compile |
 
 (`skqeedit help` also names `build-db --with rebuild`.)
 

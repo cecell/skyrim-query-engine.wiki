@@ -9,13 +9,13 @@ Run any recipe with an SQLite client. The examples use the `sqlite3` command-lin
 it from sqlite.org) or Python's built-in `sqlite3` module:
 
 ```powershell
-sqlite3 D:\skqe-work\lo.db "SELECT form, recorded_in FROM forms_v WHERE edid = 'IronSword';"
-sqlite3 D:\skqe-work\lo.db ".tables"
+sqlite3 C:\skqe-work\lo.db "SELECT form, recorded_in FROM forms_v WHERE edid = 'IronSword';"
+sqlite3 C:\skqe-work\lo.db ".tables"
 ```
 
 ```python
 import sqlite3
-con = sqlite3.connect(r"D:\skqe-work\lo.db")
+con = sqlite3.connect(r"C:\skqe-work\lo.db")
 for form, plugin in con.execute("SELECT form, recorded_in FROM forms_v WHERE edid = 'IronSword'"):
     print(form, plugin)
 ```
@@ -272,7 +272,7 @@ Open the asset database and attach the plugin database; they join on `path` and 
 ### 28. The winning file of every mesh IronSword names
 
 ```sql
-ATTACH 'D:\skqe-work\lo.db' AS lo;
+ATTACH 'C:\skqe-work\lo.db' AS lo;
 SELECT w.path, w.root, w.archive FROM winning_files w
   JOIN lo.asset_refs a ON a.path = w.path
   JOIN lo.winning_forms f USING (form_key, plugin_no)
@@ -282,7 +282,7 @@ SELECT w.path, w.root, w.archive FROM winning_files w
 ### 29. Meshes the winning records name that no file provides
 
 ```sql
-ATTACH 'D:\skqe-work\lo.db' AS lo;
+ATTACH 'C:\skqe-work\lo.db' AS lo;
 SELECT a.path, v.form, v.recorded_in FROM lo.asset_refs a JOIN lo.forms_v v USING (form_key, plugin_no)
   LEFT JOIN winning_files w ON w.path = a.path
   WHERE w.path IS NULL AND v.is_winner AND a.path LIKE 'meshes\%';

@@ -26,7 +26,7 @@ directly in Data), which is much faster; a type with no rule is searched everywh
 
 ```powershell
 skqe search "barenziah"
-skqe search "barenziah" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
+skqe search "barenziah" --data "C:\...\Skyrim Special Edition\Data"
 ```
 
 ```text
@@ -115,7 +115,7 @@ other only in its own mod folder.
 
 ```powershell
 skqe search "femalehead.dds" --winner
-skqe search "femalehead.dds" --winner --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"
+skqe search "femalehead.dds" --winner --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
 ```
 
 ### Only packed files, or everywhere

@@ -12,6 +12,7 @@
 - [[skqe fields|skqe-fields]]
 - [[skqe export|skqe-export]]
 - [[skqe diff|skqe-diff]]
+- [[skqe dump-strings|skqe-dump-strings]]
 - [[Conflicts and Winners|Conflicts-and-Winners]]
 
 **Databases**
@@ -21,6 +22,7 @@
 - [[Snapshots and Settings|Snapshots-and-Settings]]
 - [[skqe build-assets|skqe-build-assets]]
 - [[SQL Cookbook|SQL-Cookbook]]
+- [[skqe corpus|skqe-corpus]]
 
 **Ask questions**
 - [[skqe dbq|skqe-dbq]]
@@ -43,6 +45,8 @@
 - [[Cleaning|skqeedit-Cleaning]]
 - [[check and rules|skqeedit-check]]
 - [[Inspect a record|skqeedit-Inspect]]
+- [[Strings (decompile, compile)|skqeedit-Strings]]
+- [[Operation journal (log)|skqeedit-Log]]
 - [[Navmesh|skqeedit-Navmesh]]
 - [[Analysis tools|skqeedit-Analysis]]
 

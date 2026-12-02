@@ -36,12 +36,12 @@ signatures, masters, tags, evidence, cells). The Bethesda plugins, a Bashed Patc
 description are skipped (listed with the reason), as in [[skqe bash-tags|skqe-bash-tags]].
 
 ```powershell
-skqeedit profile "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
-skqeedit profile "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --json
+skqeedit profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data"
+skqeedit profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --json
 ```
 
 ```text
-D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp
+C:\...\Skyrim Special Edition\Data\MyMod.esp
   category: places references in existing cells (R06)
   masters: 3 (bethesda 3, creation club 0, mod 0; missing 0, ambiguous 0)
     bethesda Skyrim.esm  overridden 11
@@ -63,7 +63,7 @@ D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp
 [[skqe bash-tags|skqe-bash-tags]].
 
 ```powershell
-skqeedit profile "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --bash-tags-csv D:\skqe-work\tags_profile.csv --no-itm
+skqeedit profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --bash-tags-csv C:\skqe-work\tags_profile.csv --no-itm
 ```
 
 ```text
@@ -74,7 +74,7 @@ skqeedit profile "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\D
 ### A whole load order
 
 ```powershell
-skqeedit profile --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\profile --threads 8
+skqeedit profile --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\profile --threads 8
 ```
 
 ## patch-decisions: what a patch's author decided
@@ -91,13 +91,13 @@ a new value. Written to a SQLite database (plugins, records, decisions, meta) an
 unless `--append`.
 
 ```powershell
-skqeedit patch-decisions "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod_Patch.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --db D:\skqe-work\decisions.db
-skqeedit patch-decisions "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod_Patch.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --db D:\skqe-work\decisions.db --csv-dir D:\skqe-work\decisions --append
+skqeedit patch-decisions "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --db C:\skqe-work\decisions.db
+skqeedit patch-decisions "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --data "C:\...\Skyrim Special Edition\Data" --db C:\skqe-work\decisions.db --csv-dir C:\skqe-work\decisions --append
 ```
 
 ```text
-patch-decisions: 1 plugin(s) scanned (182 override records, 586 field rows), 0 skipped, 0 not subjects, 0 not read, 0 s, database D:\skqe-work\decisions.db
-patch-decisions: summaries in D:\skqe-work\decisions
+patch-decisions: 1 plugin(s) scanned (182 override records, 586 field rows), 0 skipped, 0 not subjects, 0 not read, 0 s, database C:\skqe-work\decisions.db
+patch-decisions: summaries in C:\skqe-work\decisions
 ```
 
 ## bashed-patch compare
@@ -114,7 +114,7 @@ prediction or the patch differs from the winning copy, with the state `match`, `
 plugin, the importers with their sources, and the excluded plugins: you write it from your Wrye Bash setup.
 
 ```powershell
-skqeedit bashed-patch compare --input D:\skqe-work\bp-config.json --patch "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Bashed Patch, 0.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\bp
+skqeedit bashed-patch compare --input C:\skqe-work\bp-config.json --patch "C:\...\Skyrim Special Edition\Data\Bashed Patch, 0.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\bp
 ```
 
 Reference: [bashed patch](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#bashed-patch-bashed-patch-compare).
@@ -127,8 +127,8 @@ master's quests are never listed; no such quest: a 0-byte file. `--out-dir` writ
 existing file is kept unless `--overwrite`.
 
 ```powershell
-skqeedit generate-seq "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Dawnguard.esm" --out-dir D:\skqe-work\seqout
-skqeedit generate-seq "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMaster.esm" --out D:\skqe-work\MyMaster.seq --overwrite
+skqeedit generate-seq "C:\...\Skyrim Special Edition\Data\Dawnguard.esm" --out-dir C:\skqe-work\seqout
+skqeedit generate-seq "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --out C:\skqe-work\MyMaster.seq --overwrite
 ```
 
 ## rebuild, mastercheck, selfcheck, roundtrip
@@ -145,13 +145,13 @@ skqeedit generate-seq "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edit
   memory at three levels, compared with the input.
 
 ```powershell
-skqeedit rebuild --db D:\skqe-work\rebuild.db --out-dir D:\skqe-work\rebuilt --smallest 5
+skqeedit rebuild --db C:\skqe-work\rebuild.db --out-dir C:\skqe-work\rebuilt --smallest 5
 ```
 
 ```powershell
-skqeedit mastercheck "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --csv D:\skqe-work\mastercheck.csv
-skqeedit selfcheck "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --threads 4
-skqeedit roundtrip "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --csv D:\skqe-work\roundtrip.csv --threads 4
+skqeedit mastercheck "C:\...\Skyrim Special Edition\Data\MyMod.esp" --csv C:\skqe-work\mastercheck.csv
+skqeedit selfcheck "C:\...\Skyrim Special Edition\Data\MyMod.esp" --threads 4
+skqeedit roundtrip "C:\...\Skyrim Special Edition\Data\MyMod.esp" --csv C:\skqe-work\roundtrip.csv --threads 4
 ```
 
 ```text
@@ -169,7 +169,7 @@ listed subrecord taken out and placed again; one line out per test (the place it
 developer's check of `add-sub`; the input format is in the source's tests.
 
 ```powershell
-skqeedit placement-proof D:\skqe-work\layouts.tsv D:\skqe-work\placement.tsv
+skqeedit placement-proof C:\skqe-work\layouts.tsv C:\skqe-work\placement.tsv
 ```
 
 ## See also

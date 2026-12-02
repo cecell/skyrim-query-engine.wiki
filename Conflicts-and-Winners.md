@@ -33,8 +33,8 @@ skqe export --load-order "<plugins.txt>" --data "<Data folder>" --form Skyrim.es
 ```
 
 ```powershell
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --fields EDID,PNAM
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:012EB7
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --fields EDID,PNAM
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:012EB7
 ```
 
 ```json
@@ -53,7 +53,7 @@ last copy). Forms must be written `Owner:ObjectID`. `--load-order` needs `--data
 As CSV (`plugin,load_order,winner` lead):
 
 ```powershell
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:012EB7 --fields EDID,DATA.damage --csv
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:012EB7 --fields EDID,DATA.damage --csv
 ```
 
 ```text
@@ -70,8 +70,8 @@ on every copy (an ITM copy included; `null` where a copy lacks one). A form name
 empty `fields` if nothing differs. `--fields` limits what is compared. JSON only.
 
 ```powershell
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --conflicts
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --conflicts --fields ACBS,PNAM
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --conflicts
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --conflicts --fields ACBS,PNAM
 ```
 
 ```json
@@ -87,7 +87,7 @@ skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.
 One row per form, no values: which plugins have a copy, and which fields differ (or `"no conflicts"`).
 
 ```powershell
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --conflict-summary
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --conflict-summary
 ```
 
 ```json
@@ -101,7 +101,7 @@ skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.
 A `--type` sweep leaves out forms with no difference. It reads every plugin that holds records of that type.
 
 ```powershell
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --type NPC_ --conflict-summary --out D:\skqe-work\npc_conflicts.json
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --type NPC_ --conflict-summary --out C:\skqe-work\npc_conflicts.json
 ```
 
 ## Many forms from a file
@@ -110,7 +110,7 @@ skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.
 [[Paths and Shells|Paths-and-Shells#standard-input]]).
 
 ```powershell
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form-file D:\skqe-work\forms.txt --conflict-summary
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form-file C:\skqe-work\forms.txt --conflict-summary
 ```
 
 ## Inactive plugins too
@@ -119,7 +119,7 @@ skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.
 also say `active`. `winner` stays the game's winner: the last *active* copy. `--active-only` is the default.
 
 ```powershell
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:012EB7 --all-plugins
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:012EB7 --all-plugins
 ```
 
 ```json
@@ -136,7 +136,7 @@ skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.
 `--plugins` instead of plugins.txt: the order given, ESM-flagged plugins first.
 
 ```powershell
-skqe export --plugins Skyrim.esm,Update.esm,MyMod.esp --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:012EB7
+skqe export --plugins Skyrim.esm,Update.esm,MyMod.esp --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:012EB7
 ```
 
 ## In plain English (dbq)

@@ -31,7 +31,7 @@ skqe build-db --out "<file.db>" --data "<Data folder>" --load-order "<plugins.tx
 ```
 
 ```powershell
-skqe build-db --out D:\skqe-work\lo.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"
+skqe build-db --out C:\skqe-work\lo.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
 ```
 
 Progress goes to stderr (trimmed):
@@ -43,7 +43,7 @@ Progress goes to stderr (trimmed):
 [  1.46s] winners of 4819172 forms (in memory)
 [  6.13s] early: 5180771 forms written
 ...
-[ 17.42s] early database ready: D:\skqe-work\lo.db (search works now; the full build continues)
+[ 17.42s] early database ready: C:\skqe-work\lo.db (search works now; the full build continues)
 [ 17.50s] decoding 2769 plugins with 16 threads
 ...
 [ 89.95s] fts_names
@@ -52,7 +52,7 @@ Progress goes to stderr (trimmed):
 [ 90.73s] missing_masters
 [ 93.10s] invalid_refs
 [ 96.67s] committed
-[ 96.84s] done: D:\skqe-work\lo.db
+[ 96.84s] done: C:\skqe-work\lo.db
 ```
 
 ## Options
@@ -82,7 +82,8 @@ A flag on the command line always beats a setting ([[Snapshots and Settings|Snap
 
 ## Output
 
-One `.db` file (SQLite, schema version 19). With `--diagnostic`, also `<name>.txt`: skqe version, command line,
+One `.db` file (SQLite, schema version 19). Every record type has its own table `t_<type>` and the old per-type names stay as views, so queries written for
+earlier versions mostly keep working. With `--diagnostic`, also `<name>.txt`: skqe version, command line,
 inputs, threads, per-phase times, every table with its row count. See
 [[Plugin Database Schema|Plugin-Database-Schema]] for the tables.
 
@@ -91,20 +92,20 @@ inputs, threads, per-phase times, every table with its row count. See
 ### Only the base game
 
 ```powershell
-skqe build-db --out D:\skqe-work\vanilla.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugins Skyrim.esm,Update.esm,Dawnguard.esm,HearthFires.esm,Dragonborn.esm
+skqe build-db --out C:\skqe-work\vanilla.db --data "C:\...\Skyrim Special Edition\Data" --plugins Skyrim.esm,Update.esm,Dawnguard.esm,HearthFires.esm,Dragonborn.esm
 ```
 
 ### A Mod Organizer 2 profile
 
 ```powershell
-skqe build-db --out D:\skqe-work\mo2.db --data "<Data folder>" --mo2 "<MO2 instance>" --profile Default
+skqe build-db --out C:\skqe-work\mo2.db --data "<Data folder>" --mo2 "<MO2 instance>" --profile Default
 ```
 
 ### Navmesh, landscape and ITM tables
 
 ```powershell
-skqe build-db --out D:\skqe-work\lo_nav.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --with navmesh,landscape
-skqe build-db --out D:\skqe-work\lo_itm.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --with itm
+skqe build-db --out C:\skqe-work\lo_nav.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --with navmesh,landscape
+skqe build-db --out C:\skqe-work\lo_itm.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --with itm
 ```
 
 ITM detection reads every plugin and its masters: the slowest extra. Both can also be added later:
@@ -113,13 +114,13 @@ ITM detection reads every plugin and its masters: the slowest extra. Both can al
 ### A smaller database
 
 ```powershell
-skqe build-db --out D:\skqe-work\lo_small.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --skip fts_names,asset_refs
+skqe build-db --out C:\skqe-work\lo_small.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --skip fts_names,asset_refs
 ```
 
 ### A usable database in seconds
 
 ```powershell
-skqe build-db --out D:\skqe-work\lo_early.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --early-only
+skqe build-db --out C:\skqe-work\lo_early.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --early-only
 ```
 
 The early database has plugins, every record with its winner, EditorIDs, names and name search
@@ -128,13 +129,13 @@ The early database has plugins, every record with its winner, EditorIDs, names a
 ### Fewer threads, no progress, no early database
 
 ```powershell
-skqe build-db --out D:\skqe-work\lo.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --no-early --threads 8 --quiet
+skqe build-db --out C:\skqe-work\lo.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --no-early --threads 8 --quiet
 ```
 
 ### Strings in another language
 
 ```powershell
-skqe build-db --out D:\skqe-work\lo.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --language english
+skqe build-db --out C:\skqe-work\lo.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --language english
 ```
 
 `--language` names the string tables read (`Strings\<plugin>_<language>.STRINGS`...).
@@ -142,7 +143,7 @@ skqe build-db --out D:\skqe-work\lo.db --data "D:\SteamLibrary\steamapps\common\
 ### What skqeedit rebuild needs
 
 ```powershell
-skqe build-db --out D:\skqe-work\rebuild.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugins Skyrim.esm,Update.esm --with rebuild
+skqe build-db --out C:\skqe-work\rebuild.db --data "C:\...\Skyrim Special Edition\Data" --plugins Skyrim.esm,Update.esm --with rebuild
 ```
 
 ### A labelled snapshot in a folder
@@ -150,7 +151,7 @@ skqe build-db --out D:\skqe-work\rebuild.db --data "D:\SteamLibrary\steamapps\co
 `--out` names an existing folder: the file gets a standard name, here `<stamp>_plugin_before-patch.db`.
 
 ```powershell
-skqe build-db --out D:\skqe-work --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --desc "before patch"
+skqe build-db --out C:\skqe-work --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --desc "before patch"
 ```
 
 ### No options at all

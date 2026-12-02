@@ -33,12 +33,12 @@ and examples for PowerShell, Git Bash with jq, and Python.
 ### PowerShell
 
 ```powershell
-$info = skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --json | ConvertFrom-Json; $info.records_by_type.WEAP
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --fields EDID,DATA.damage --json | ConvertFrom-Json | Sort-Object { $_.fields.'DATA.damage' } -Descending | Select-Object -First 10
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:012EB7 | ConvertFrom-Json | Where-Object winner
+$info = skqe info "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --json | ConvertFrom-Json; $info.records_by_type.WEAP
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --fields EDID,DATA.damage --json | ConvertFrom-Json | Sort-Object { $_.fields.'DATA.damage' } -Descending | Select-Object -First 10
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:012EB7 | ConvertFrom-Json | Where-Object winner
 skqe invalid-refs --json | ConvertFrom-Json | Select-Object -ExpandProperty plugins
 skqe dbq "eslable plugins" --json | ConvertFrom-Json
-skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run | ConvertFrom-Json | Select-Object ok
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run | ConvertFrom-Json | Select-Object ok
 $LASTEXITCODE
 ```
 
@@ -58,21 +58,21 @@ output as UTF-8 first (Windows PowerShell 5.1, and PowerShell 7 on some consoles
 jq is not part of skqe (get it from jqlang.org).
 
 ```bash
-skqe export 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm' --type WEAP --fields EDID,DATA.damage | jq -r '.[] | [.fields.EDID, .fields["DATA.damage"]] | @tsv'
-skqe info 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm' --json | jq '.records_by_type.WEAP'
+skqe export 'C:\...\Skyrim Special Edition\Data\Skyrim.esm' --type WEAP --fields EDID,DATA.damage | jq -r '.[] | [.fields.EDID, .fields["DATA.damage"]] | @tsv'
+skqe info 'C:\...\Skyrim Special Edition\Data\Skyrim.esm' --json | jq '.records_by_type.WEAP'
 skqe invalid-refs --json | jq -r '.refs[] | select(.reason=="undefined") | .plugin' | sort | uniq -c
 ```
 
 Exit codes in Git Bash:
 
 ```bash
-skqe info 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm' --json > /dev/null; echo "exit $?"
-skqe info 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\NoSuch.esp'; echo "exit $?"
+skqe info 'C:\...\Skyrim Special Edition\Data\Skyrim.esm' --json > /dev/null; echo "exit $?"
+skqe info 'C:\...\Skyrim Special Edition\Data\NoSuch.esp'; echo "exit $?"
 ```
 
 ```text
 exit 0
-D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\NoSuch.esp: cannot open the file
+C:\...\Skyrim Special Edition\Data\NoSuch.esp: cannot open the file
 exit 1
 ```
 
@@ -80,7 +80,7 @@ exit 1
 
 ```python
 import json, subprocess
-data = r"D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
+data = r"C:\...\Skyrim Special Edition\Data"
 p = subprocess.run(["skqe", "export", data + r"\Skyrim.esm", "--type", "WEAP", "--fields", "EDID,DATA.damage"],
                    capture_output=True, text=True, encoding="utf-8")
 if p.returncode != 0:
@@ -109,7 +109,7 @@ for row in answer["rows"]:
 
 ```python
 import sqlite3
-con = sqlite3.connect(r"D:\skqe-work\lo.db")
+con = sqlite3.connect(r"C:\skqe-work\lo.db")
 for form, plugin, winner in con.execute(
         "SELECT form, recorded_in, is_winner FROM forms_v WHERE edid = ?", ("IronSword",)):
     print(form, plugin, "wins" if winner else "")
@@ -121,7 +121,7 @@ for form, plugin, winner in con.execute(
 ([[Paths and Shells|Paths-and-Shells#standard-input]]):
 
 ```bash
-printf 'Skyrim.esm:012EB7\nSkyrim.esm:013BB9\n' | skqe export --load-order "$LOCALAPPDATA/play-Skyrim Special Edition/plugins.txt" --data 'D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data' --form-file - --conflict-summary
+printf 'Skyrim.esm:012EB7\nSkyrim.esm:013BB9\n' | skqe export --load-order "$LOCALAPPDATA/Skyrim Special Edition/plugins.txt" --data 'C:\...\Skyrim Special Edition\Data' --form-file - --conflict-summary
 ```
 
 ## CSV for spreadsheets

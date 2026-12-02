@@ -35,12 +35,12 @@ skqeedit add-master "<Data folder>\MyMod.esp" --name Dawnguard.esm --data "<Data
 ```
 
 ```powershell
-skqeedit add-master "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --name Dragonborn.esm --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyMod.esp
-skqeedit add-master "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --name Dragonborn.esm --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit add-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Dragonborn.esm --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqeedit add-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Dragonborn.esm --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp","what":"add-master","field":"Dragonborn.esm","after":"3"}]}],"ok":true,"ms":446}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp","what":"add-master","field":"Dragonborn.esm","after":"3"}]}],"ok":true,"ms":446}
 ```
 
 `after` is the new master's index. Without `--data` it is refused (`needs_data`); `--at end` appends without reading
@@ -55,21 +55,21 @@ there as the same record type. Redirecting a base master (Skyrim.esm, Update.esm
 `--force true` (`base_master`).
 
 ```powershell
-skqeedit remove-master "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --name Update.esm --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyMod.esp
+skqeedit remove-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Update.esm --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 ```powershell
-skqeedit remove-master "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --name Dawnguard.esm --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit remove-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Dawnguard.esm --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":false,"code":"master_in_use","message":"139 record(s) or group(s) of MyMod.esp point at Dawnguard.esm (see uses, the first 50); remove those uses, or give redirect to point them at another master","uses":["ARMO MyMod.esp:00BA87: FormIDs in KWDA", ...]}],"ok":false, ...}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":false,"code":"master_in_use","message":"139 record(s) or group(s) of MyMod.esp point at Dawnguard.esm (see uses, the first 50); remove those uses, or give redirect to point them at another master","uses":["ARMO MyMod.esp:00BA87: FormIDs in KWDA", ...]}],"ok":false, ...}
 ```
 
 Redirect a mod master's records to another master (for example after two mods were merged into one):
 
 ```powershell
-skqeedit remove-master "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyPatch.esp" --name QuestModAddon.esp --redirect MyMaster.esm --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --force true --dry-run
+skqeedit remove-master "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --name QuestModAddon.esp --redirect MyMaster.esm --data "C:\...\Skyrim Special Edition\Data" --force true --dry-run
 ```
 
 ## Remove masters it doesn't need
@@ -79,17 +79,17 @@ plugin's copy differs from it, or for navmesh links. Masters named with `--keep`
 (`--data`, refused `needs_data` without); `--winners false` judges by FormIDs only.
 
 ```powershell
-skqeedit clean-masters "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyMod.esp
+skqeedit clean-masters "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp","what":"clean-masters","field":"Update.esm","before":"1"}]}],"ok":true,"ms":180}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp","what":"clean-masters","field":"Update.esm","before":"1"}]}],"ok":true,"ms":180}
 ```
 
 ## Sort masters into load order
 
 ```powershell
-skqeedit sort-masters "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out D:\skqe-work\MyMod.esp
+skqeedit sort-masters "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\MyMod.esp
 ```
 
 The masters group first, every master before the plugins that depend on it, then `--load-order` (or the current
@@ -104,12 +104,12 @@ CELL, a CELL its WRLD); FormIDs are remapped where the master lists differ and m
 `--edid` for its editor ID. Text from a localized source into a plain plugin is written inline.
 
 ```powershell
-skqeedit copy-as-override "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyPatch.esp" --from "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyPatch_new.esp
-skqeedit copy-as-new "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyPatch.esp" --from "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --edid MyIronSword --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyPatch_new2.esp
+skqeedit copy-as-override "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --from "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyPatch_new.esp
+skqeedit copy-as-new "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --from "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --edid MyIronSword --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyPatch_new2.esp
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyPatch.esp","results":[{"ok":true,"newForm":"MyPatch.esp:000800","changes":[{"form":"MyPatch.esp:000800","what":"copy-as-new","field":"WEAP","before":"Skyrim.esm:012EB7"}]}],"ok":true, ...}
+{"plugin":"C:\\...\\Data\\MyPatch.esp","results":[{"ok":true,"newForm":"MyPatch.esp:000800","changes":[{"form":"MyPatch.esp:000800","what":"copy-as-new","field":"WEAP","before":"Skyrim.esm:012EB7"}]}],"ok":true, ...}
 ```
 
 ## Duplicate a record, or give it another FormID
@@ -120,12 +120,12 @@ object ID and updates every FormID in the plugin that points at it; it writes a 
 for the plugins that depend on it ([[Renumber and ESL|skqeedit-Renumber-and-ESL#apply-a-map-to-a-dependent]]).
 
 ```powershell
-skqeedit duplicate "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --edid MyCopy --out D:\skqe-work\MyMod.esp
-skqeedit change-formid "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --objectId 000900 --out D:\skqe-work\MyMod.esp
+skqeedit duplicate "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --edid MyCopy --out C:\skqe-work\MyMod.esp
+skqeedit change-formid "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --objectId 000900 --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"newForm":"MyMod.esp:000900","changes":[{"form":"MyMod.esp:000900","what":"change-formid","field":"WEAP","before":"MyMod.esp:000800","after":"MyMod.esp:000900"}],"warnings":["plugins that have MyMod.esp as a ..."]}], ...}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"newForm":"MyMod.esp:000900","changes":[{"form":"MyMod.esp:000900","what":"change-formid","field":"WEAP","before":"MyMod.esp:000800","after":"MyMod.esp:000900"}],"warnings":["plugins that have MyMod.esp as a ..."]}], ...}
 ```
 
 ## Delete a record, or remove an override
@@ -135,12 +135,12 @@ skqeedit change-formid "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edi
 A CELL / WRLD / DIAL with a child group needs `--withChildren true`.
 
 ```powershell
-skqeedit delete-record "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --out D:\skqe-work\MyMod.esp
-skqeedit remove-override "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form Skyrim.esm:0AF227 --withChildren true --out D:\skqe-work\MyMod.esp
+skqeedit delete-record "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --out C:\skqe-work\MyMod.esp
+skqeedit remove-override "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form Skyrim.esm:0AF227 --withChildren true --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"Skyrim.esm:0AF227","what":"remove-override","field":"CELL"},{"form":"Skyrim.esm:0AF227","what":"remove-children","field":"CELL","after":"17 record(s)"}],"warnings":["17 own record(s) of its child group removed with it ..."]}], ...}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"Skyrim.esm:0AF227","what":"remove-override","field":"CELL"},{"form":"Skyrim.esm:0AF227","what":"remove-children","field":"CELL","after":"17 record(s)"}],"warnings":["17 own record(s) of its child group removed with it ..."]}], ...}
 ```
 
 (`Skyrim.esm:0AF227` is a vanilla cell the example mod overrides; without `--withChildren true` it is refused,
@@ -153,14 +153,14 @@ master when the plugin lacks it: needs `--data`). An exterior move of 2 or more 
 (`--confirm cell_crossing`, [[skqeedit Overview|skqeedit-Overview#refusals-force-and-questions]]).
 
 ```powershell
-skqeedit move-ref "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --cell Skyrim.esm:0AF227 --dry-run
-skqeedit move-ref "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --position '[1024,2048,0]' --confirm cell_crossing --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --cell Skyrim.esm:0AF227 --dry-run
+skqeedit move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --position '[1024,2048,0]' --confirm cell_crossing --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ## Set the header
 
 ```powershell
-skqeedit set-header "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --author "Me" --description "My mod" --out D:\skqe-work\MyMod.esp
+skqeedit set-header "C:\...\Skyrim Special Edition\Data\MyMod.esp" --author "Me" --description "My mod" --out C:\skqe-work\MyMod.esp
 ```
 
 Keys: `author`, `description`, `version` (1.71, 1.70 or 0.94), `esm`, `esl` (true sets the flag, false clears it),
@@ -175,9 +175,9 @@ also gives each master's file size). An existing file is kept unless `--overwrit
 `DEFAULT`, as the Creation Kit writes it.
 
 ```powershell
-skqeedit new-plugin D:\skqe-work\MyNew.esp --master Skyrim.esm --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
-skqeedit new-plugin D:\skqe-work\MyNew2.esp --master Skyrim.esm --master Update.esm --esl --author "Me" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"
-skqe info D:\skqe-work\MyNew2.esp
+skqeedit new-plugin C:\skqe-work\MyNew.esp --master Skyrim.esm --data "C:\...\Skyrim Special Edition\Data"
+skqeedit new-plugin C:\skqe-work\MyNew2.esp --master Skyrim.esm --master Update.esm --esl --author "Me" --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
+skqe info C:\skqe-work\MyNew2.esp
 ```
 
 ```text
@@ -205,7 +205,7 @@ Read-only. The plugins of the load order that have it as a master, with how many
 overrides of its records, and injected ones.
 
 ```powershell
-skqeedit list-dependents "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMaster.esm" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
+skqeedit list-dependents "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data"
 ```
 
 ```json

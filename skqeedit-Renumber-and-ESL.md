@@ -39,13 +39,13 @@ skqeedit compact-light "<Data folder>\MyMod.esp" --esl --out "<out folder>\MyMod
 ```
 
 ```powershell
-skqeedit compact-light "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --esl --dry-run
-skqeedit compact-light "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --out D:\skqe-work\esl\MyMod_compact.esp
-skqeedit compact-light "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --esl --out D:\skqe-work\esl\MyMod.esp
+skqeedit compact-light "C:\...\Skyrim Special Edition\Data\MyMod.esp" --esl --dry-run
+skqeedit compact-light "C:\...\Skyrim Special Edition\Data\MyMod.esp" --out C:\skqe-work\esl\MyMod_compact.esp
+skqeedit compact-light "C:\...\Skyrim Special Edition\Data\MyMod.esp" --esl --out C:\skqe-work\esl\MyMod.esp
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp","what":"apply-map","field":"HEDR next object ID","before":"08EEB4","after":"000D64"},{"form":"MyMod.esp","what":"apply-map","field":"MyMod.esp","after":"403 record(s) renumbered"},{"form":"MyMod.esp","what":"compact-light","field":"range","after":"000800-000FFF, 403 of 405 record(s) renumbered"},{"form":"MyMod.esp","what":"compact-light","field":"esl","after":"true"}, ...]}], ...}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp","what":"apply-map","field":"HEDR next object ID","before":"08EEB4","after":"000D64"},{"form":"MyMod.esp","what":"apply-map","field":"MyMod.esp","after":"403 record(s) renumbered"},{"form":"MyMod.esp","what":"compact-light","field":"range","after":"000800-000FFF, 403 of 405 record(s) renumbered"},{"form":"MyMod.esp","what":"compact-light","field":"esl","after":"true"}, ...]}], ...}
 ```
 
 `--esl` sets the ESL flag on the output after a successful compact (never on a file named `.esl`, which needs none).
@@ -63,11 +63,11 @@ after you have looked at them). Plugins of the load order that are missing or un
 `--allow-missing`. A dependent with HEDR below 1.71 that would receive an ID below 0x800 refuses the whole run.
 
 ```powershell
-skqeedit compact-light "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --esl --dependents --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\compacted\MyMod.esp
+skqeedit compact-light "C:\...\Skyrim Special Edition\Data\MyMod.esp" --esl --dependents --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\compacted\MyMod.esp
 ```
 
 ```text
-D:\skqe-work\compacted\
+C:\skqe-work\compacted\
   MyMod.esp
   MyMod_Patch.esp
   ... (every dependent that needed an update)
@@ -82,7 +82,7 @@ Renumbers the plugin's own records to IDs from `--start` up (new IDs may pass 0x
 already in that range keep their IDs. With `--dependents`, IDs patches inject into the plugin are reserved.
 
 ```powershell
-skqeedit renumber "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --start 000900 --out D:\skqe-work\renumbered\MyMod.esp
+skqeedit renumber "C:\...\Skyrim Special Edition\Data\MyMod.esp" --start 000900 --out C:\skqe-work\renumbered\MyMod.esp
 ```
 
 ## Apply a map to a dependent
@@ -94,31 +94,31 @@ else `target_mismatch`. It also reads the catalog's own map text (`<plugin>_Form
 `--map X.esp_FormIDMap.txt`.
 
 ```powershell
-skqeedit apply-map "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod_Patch.esp" --map D:\skqe-work\esl\skqe-ESLification\MyMod.esp.json --target-file D:\skqe-work\esl\MyMod.esp --out D:\skqe-work\esl\MyMod_Patch.esp
+skqeedit apply-map "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --map C:\skqe-work\esl\skqe-ESLification\MyMod.esp.json --target-file C:\skqe-work\esl\MyMod.esp --out C:\skqe-work\esl\MyMod_Patch.esp
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod_Patch.esp","results":[{"ok":true,"changes":[{"form":"MyMod_Patch.esp","what":"apply-map","field":"MyMod.esp","after":"223 renumbered record(s) of MyMod.esp now pointed at by their new IDs"}]}],"ok":true, ...}
+{"plugin":"C:\\...\\Data\\MyMod_Patch.esp","results":[{"ok":true,"changes":[{"form":"MyMod_Patch.esp","what":"apply-map","field":"MyMod.esp","after":"223 renumbered record(s) of MyMod.esp now pointed at by their new IDs"}]}],"ok":true, ...}
 ```
 
 Against the uncompacted copy in Data it is refused:
 
 ```powershell
-skqeedit apply-map "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod_Patch.esp" --map D:\skqe-work\esl\skqe-ESLification\MyMod.esp.json --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit apply-map "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --map C:\skqe-work\esl\skqe-ESLification\MyMod.esp.json --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod_Patch.esp","results":[{"ok":false,"code":"target_mismatch","message":"your MyMod.esp (CRC32 1F16F7A1) is not the compacted copy this map describes (CRC32 61386E80): it is the copy the map was made from, not renumbered yet: apply the map to it first. Updated against it, this plugin would point at the wrong records; force-identity applies it anyway"}],"ok":false, ...}
+{"plugin":"C:\\...\\Data\\MyMod_Patch.esp","results":[{"ok":false,"code":"target_mismatch","message":"your MyMod.esp (CRC32 1F16F7A1) is not the compacted copy this map describes (CRC32 61386E80): it is the copy the map was made from, not renumbered yet: apply the map to it first. Updated against it, this plugin would point at the wrong records; force-identity applies it anyway"}],"ok":false, ...}
 ```
 
 With the catalog's map text, a patch that injects a record into the plugin is refused as anomalous:
 
 ```powershell
-skqeedit apply-map "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod_Patch.esp" --map D:\skqe-work\plan-mymod\MyMod.esp_FormIDMap.txt --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit apply-map "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --map C:\skqe-work\plan-mymod\MyMod.esp_FormIDMap.txt --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod_Patch.esp","results":[{"ok":false,"code":"injected_records","message":"MyMod_Patch.esp injects 1 record(s) into MyMod.esp (records with its index that are none of its records in the map): an anomalous patch, most likely out of date for this version of MyMod.esp, and it should be replaced. ..."}], ...}
+{"plugin":"C:\\...\\Data\\MyMod_Patch.esp","results":[{"ok":false,"code":"injected_records","message":"MyMod_Patch.esp injects 1 record(s) into MyMod.esp (records with its index that are none of its records in the map): an anomalous patch, most likely out of date for this version of MyMod.esp, and it should be replaced. ..."}], ...}
 ```
 
 Other options: `--force-identity true`, `--force-possible true` (values holding a renumbered ID where the catalog marks
@@ -127,7 +127,7 @@ no FormID), `--map-doc`, `--no-map-doc`, `--dependents` (as above), `--allow-mis
 ## Which plugins depend on it
 
 ```powershell
-skqeedit list-dependents "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
+skqeedit list-dependents "C:\...\Skyrim Special Edition\Data\MyMod.esp" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data"
 ```
 
 ## ESLify: plan, run, verify
@@ -142,13 +142,13 @@ SHA-256) and the map as `X.esp.json`, `X.esp.csv` and `X.esp_FormIDMap.txt`. Exi
 reasons (`already_light`, `too_many_records`, `bad_master_index`, `dependent_header`, `dependent_unreadable`).
 
 ```powershell
-skqeedit eslify plan --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out-plan D:\skqe-work\plan-mymod
-skqeedit eslify plan-check D:\skqe-work\plan-mymod
+skqeedit eslify plan --data "C:\...\Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out-plan C:\skqe-work\plan-mymod
+skqeedit eslify plan-check C:\skqe-work\plan-mymod
 ```
 
 ```text
 eslify plan: MyMod.esp
-  data D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data; load order ...\play-Skyrim Special Edition\plugins.txt
+  data C:\...\Skyrim Special Edition\Data; load order ...\Skyrim Special Edition\plugins.txt
   range 0x800-0xFFF; 405 own record(s): 403 renumbered, 2 kept; next object ID 000D64; the ESL flag will be set
   MyMod.esp itself: 404 record(s) to visit, 880 expected change(s)
   dependents in Data: 5 (4 to update, 1 need no change, 0 anomalous, 2 not active)
@@ -157,7 +157,7 @@ eslify plan: MyMod.esp
     218 record(s) to visit: 164 override(s), 522 expected change(s)
   ...
   eligible
-plan-check: D:\skqe-work\plan-mymod\plan.json still describes Data
+plan-check: C:\skqe-work\plan-mymod\plan.json still describes Data
 ```
 
 `plan-check` (read-only): does the plan still describe Data (every stamped plugin, the listing of Data's plugins,
@@ -174,13 +174,13 @@ one that has an `ESLification\` folder; never one inside Data. `--dry-run` write
 would write (`would_write.txt`), nothing outside the project folder.
 
 ```powershell
-skqeedit eslify run --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out D:\skqe-work\eslified --dry-run
+skqeedit eslify run --data "C:\...\Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\eslified --dry-run
 ```
 
 ```text
 ...
-eslify run --dry-run: 9 file(s) would be written (see D:\skqe-work\eslified\ESLification\projects\MyMod.esp_20261126_170341_dry-run\would_write.txt); nothing was written outside the project folder
-  run it for real with: eslify run D:\skqe-work\eslified\ESLification\projects\MyMod.esp_20261126_170341_dry-run --out D:\skqe-work\eslified
+eslify run --dry-run: 9 file(s) would be written (see C:\skqe-work\eslified\ESLification\projects\MyMod.esp_20261126_170341_dry-run\would_write.txt); nothing was written outside the project folder
+  run it for real with: eslify run C:\skqe-work\eslified\ESLification\projects\MyMod.esp_20261126_170341_dry-run --out C:\skqe-work\eslified
 ```
 
 The real run also renumbers the plugin's **outside files**: FaceGen, voice, config files and scripts that name the
@@ -188,11 +188,11 @@ renumbered forms. The script step uses a separate tool (`--pex <exe>`) and refus
 `--no-scripts` skips it (the run then says `scripts: not checked`).
 
 ```powershell
-skqeedit eslify run --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out D:\skqe-work\eslified
+skqeedit eslify run --data "C:\...\Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\eslified
 ```
 
 ```powershell
-skqeedit eslify run --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out D:\skqe-work\eslified --no-scripts
+skqeedit eslify run --data "C:\...\Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\eslified --no-scripts
 ```
 
 ```text
@@ -206,14 +206,14 @@ RESULT: PASSED
   note: scripts: not checked (--no-scripts)
   re-read: 8 file(s) ok (SHA-256 equal to the staged bytes; ...)
 
-eslify run: MyMod.esp done: 8 file(s) written into D:\skqe-work\eslified (0 replaced, 0 unchanged; the replaced files are in D:\skqe-work\eslified\ESLification\projects\MyMod.esp_20261126_170516\backup)
+eslify run: MyMod.esp done: 8 file(s) written into C:\skqe-work\eslified (0 replaced, 0 unchanged; the replaced files are in C:\skqe-work\eslified\ESLification\projects\MyMod.esp_20261126_170516\backup)
 ```
 
 To run the plan a dry run left (after `plan-check`; a plan made for another out folder is refused), give its project
 folder, as the dry run prints it:
 
 ```powershell
-skqeedit eslify run D:\skqe-work\eslified\ESLification\projects\MyMod.esp_20261126_170341_dry-run --out D:\skqe-work\eslified
+skqeedit eslify run C:\skqe-work\eslified\ESLification\projects\MyMod.esp_20261126_170341_dry-run --out C:\skqe-work\eslified
 ```
 
 Then deploy the out folder as a mod (after the original mod, so its plugins win), and check with `eslify scan`.
@@ -226,7 +226,7 @@ no old FormID left, the groups as they were, all of TES4, the ESL flag on the ta
 exit 0 passed, 2 failed.
 
 ```powershell
-skqeedit eslify verify D:\skqe-work\plan-mymod --compacted D:\skqe-work\eslified
+skqeedit eslify verify C:\skqe-work\plan-mymod --compacted C:\skqe-work\eslified
 ```
 
 ```text
@@ -249,7 +249,7 @@ voice files with an old name, config files. `--out` is an overlay (its plugins a
 ...). Exit 0 always, 2 when it cannot run.
 
 ```powershell
-skqeedit eslify scan --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out D:\skqe-work\eslified --report D:\skqe-work\eslify-scan.txt --no-scripts
+skqeedit eslify scan --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\eslified --report C:\skqe-work\eslify-scan.txt --no-scripts
 ```
 
 ```text
@@ -268,7 +268,7 @@ refused as ANOMALOUS; one with no old ID: "nothing to do". `--mod <folder>` (the
 FaceGen, voice, config and script files too.
 
 ```powershell
-skqeedit eslify patch --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugin MyMod_Patch.esp --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out D:\skqe-work\eslified --dry-run --no-scripts
+skqeedit eslify patch --data "C:\...\Skyrim Special Edition\Data" --plugin MyMod_Patch.esp --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\eslified --dry-run --no-scripts
 ```
 
 ```text
@@ -285,7 +285,7 @@ FormID carries. Lists those plugins' values below 0x800 under another index, BRO
 HEDR 1.709 or higher that has a record of its own at that ID. `--csv` writes one row per value.
 
 ```powershell
-skqeedit eslify check-headers --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --csv D:\skqe-work\headers.csv
+skqeedit eslify check-headers --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --csv C:\skqe-work\headers.csv
 ```
 
 ## Options of the eslify commands

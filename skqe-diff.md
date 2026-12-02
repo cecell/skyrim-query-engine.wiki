@@ -23,11 +23,11 @@ skqe diff "<old copy>\MyMod.esp" "<new copy>\MyMod.esp" --summary
 ```
 
 ```powershell
-skqe diff "D:\skqe-work\old\MyMod.esp" "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --summary
+skqe diff "C:\skqe-work\old\MyMod.esp" "C:\...\Skyrim Special Edition\Data\MyMod.esp" --summary
 ```
 
 ```json
-{"copies":[{"copy":0,"path":"D:/skqe-work/old/MyMod.esp","size":89124,"identical_to":null},{"copy":1,"path":"D:/SteamLibrary/…/Data/MyMod.esp","size":89124,"identical_to":null}],
+{"copies":[{"copy":0,"path":"C:/skqe-work/old/MyMod.esp","size":89124,"identical_to":null},{"copy":1,"path":"C:/…/Data/MyMod.esp","size":89124,"identical_to":null}],
 "header":{},
 "summary":{"identical":false,"forms":417,"forms_with_different_fields":1,"forms_not_in_every_copy":0,"by_type":{"WEAP":{"different":1,"not_in_every_copy":0}},"by_field":{"DATA":1}},
 "forms":[
@@ -68,7 +68,7 @@ skqe diff "D:\skqe-work\old\MyMod.esp" "D:\SteamLibrary\steamapps\common\play-Sk
 ### One form, one field, with values
 
 ```powershell
-skqe diff "D:\skqe-work\old\MyMod.esp" "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --fields DATA
+skqe diff "C:\skqe-work\old\MyMod.esp" "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --fields DATA
 ```
 
 ```json
@@ -81,13 +81,13 @@ skqe diff "D:\skqe-work\old\MyMod.esp" "D:\SteamLibrary\steamapps\common\play-Sk
 ### Only some record types
 
 ```powershell
-skqe diff "D:\skqe-work\old\MyMod.esp" "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --type WEAP,ARMO
+skqe diff "C:\skqe-work\old\MyMod.esp" "C:\...\Skyrim Special Edition\Data\MyMod.esp" --type WEAP,ARMO
 ```
 
 ### The bytes too
 
 ```powershell
-skqe diff "D:\skqe-work\old\MyMod.esp" "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --raw --out D:\skqe-work\mymod_diff.json
+skqe diff "C:\skqe-work\old\MyMod.esp" "C:\...\Skyrim Special Edition\Data\MyMod.esp" --raw --out C:\skqe-work\mymod_diff.json
 ```
 
 ```json
@@ -99,7 +99,7 @@ skqe diff "D:\skqe-work\old\MyMod.esp" "D:\SteamLibrary\steamapps\common\play-Sk
 ### Unknown and unused fields as well
 
 ```powershell
-skqe diff "D:\skqe-work\old\MyMod.esp" "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --include-unknown --summary
+skqe diff "C:\skqe-work\old\MyMod.esp" "C:\...\Skyrim Special Edition\Data\MyMod.esp" --include-unknown --summary
 ```
 
 ### Every copy of a plugin name in your mod folders
@@ -108,16 +108,16 @@ Your mod manager's staging folder holds one folder per mod; two mods (or two ver
 name are found by name. [[skqe staging|skqe-staging]] tells you where the staging folder is.
 
 ```powershell
-skqe diff --name MyMod.esp --in "<staging folder>" --in D:\skqe-work\old --summary
+skqe diff --name MyMod.esp --in "<staging folder>" --in C:\skqe-work\old --summary
 ```
 
 ```json
-{"copies":[{"copy":0,"path":"<staging folder>\\…\\MyMod.esp","size":89124,"identical_to":null},{"copy":1,"path":"D:\\skqe-work\\old\\MyMod.esp","size":89124,"identical_to":null}],
+{"copies":[{"copy":0,"path":"<staging folder>\\…\\MyMod.esp","size":89124,"identical_to":null},{"copy":1,"path":"C:\\skqe-work\\old\\MyMod.esp","size":89124,"identical_to":null}],
 ...
 ```
 
 ```powershell
-skqe diff --name MyMod.esp --in "<staging folder>" --in D:\skqe-work\old --out D:\skqe-work\x_diff.json
+skqe diff --name MyMod.esp --in "<staging folder>" --in C:\skqe-work\old --out C:\skqe-work\x_diff.json
 ```
 
 With only one copy found it says `skqe diff needs at least 2 copies; found 1`.

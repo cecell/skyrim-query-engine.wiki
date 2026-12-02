@@ -12,6 +12,8 @@ and for scripts and AI assistants, so nobody has to parse plugin bytes by hand.
 - **One plugin or a whole load order.** Read one plugin's records ([[skqe export|skqe-export]]), every copy of a
   form across your load order with the winner marked ([[Conflicts and Winners|Conflicts-and-Winners]]), or build
   the whole order as one SQLite database ([[skqe build-db|skqe-build-db]]).
+- **A whole collection.** Index many mods and many copies of one plugin name and ask which mods touch a cell or
+  a form ([[skqe corpus|skqe-corpus]]); dump all of a plugin's text for translation ([[skqe dump-strings|skqe-dump-strings]]).
 - **Assets too.** Every file in Data, your mod manager's staging folder and every BSA, with the copy the game loads
   ([[skqe build-assets|skqe-build-assets]], [[skqe search|skqe-search]]).
 - **Plain-English questions.** `skqe dbq "which meshes use femalehead.dds"` answers from those databases with
@@ -44,7 +46,7 @@ examples in this wiki write paths.
 
 | If you want to ... | Go to |
 |---|---|
-| find the command for a task | **[[I want to ...|I-Want-To]]** (167 tasks, one line each) |
+| find the command for a task | **[[I want to ...|I-Want-To]]** (216 tasks, one line each) |
 | get going in ten minutes | [[Quick Start|Quick-Start]] |
 | see every command and option | [[Command Index|Command-Index]] |
 | install it | [[Installation]] |

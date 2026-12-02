@@ -7,9 +7,9 @@ across your whole load order, build a database and ask it a question.
 
 Each step is one command. The examples use one author's setup (see [[Paths and Shells|Paths-and-Shells]]):
 
-- Data folder: `D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data`
-- plugins.txt: `$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt`
-- a scratch folder for output: `D:\skqe-work`
+- Data folder: `C:\...\Skyrim Special Edition\Data` (your game folder; Steam or GOG)
+- plugins.txt: `$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt`
+- a scratch folder for output: `C:\skqe-work`
 
 Use your own: your Data folder is next to `SkyrimSE.exe`, your plugins.txt is usually
 `$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt`. Output is trimmed (`...`).
@@ -17,7 +17,7 @@ Use your own: your Data folder is next to `SkyrimSE.exe`, your plugins.txt is us
 ## 1. The header of a plugin
 
 ```powershell
-skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm"
+skqe info "C:\...\Skyrim Special Edition\Data\Skyrim.esm"
 ```
 
 ```text
@@ -43,7 +43,7 @@ More: [[skqe info|skqe-info]].
 ## 2. Which fields a record type has
 
 ```powershell
-skqe fields "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" WEAP
+skqe fields "C:\...\Skyrim Special Edition\Data\Skyrim.esm" WEAP
 ```
 
 ```text
@@ -66,7 +66,7 @@ Every indented path is something you can pass to `--fields`. More: [[skqe fields
 ## 3. Export chosen fields to a spreadsheet
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --fields EDID,FULL,DATA.damage,DATA.value --csv --out D:\skqe-work\weapons.csv
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --fields EDID,FULL,DATA.damage,DATA.value --csv --out C:\skqe-work\weapons.csv
 ```
 
 `weapons.csv` (open it in any spreadsheet program):
@@ -81,7 +81,7 @@ Skyrim.esm:017009,WEAP,,EnchDaedricGreatswordDremoraFire06,Daedric Greatsword of
 ## 4. One record, every field
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7
 ```
 
 ```json
@@ -96,7 +96,7 @@ More: [[skqe export|skqe-export]].
 ## 5. The same form across your whole load order
 
 ```powershell
-skqe export --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --form Skyrim.esm:012EB7 --conflict-summary
+skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:012EB7 --conflict-summary
 ```
 
 ```json
@@ -111,7 +111,7 @@ Three plugins hold a copy; the last one wins; these fields differ between them. 
 ## 6. Build a database of the whole load order
 
 ```powershell
-skqe build-db --out D:\skqe-work\lo.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"
+skqe build-db --out C:\skqe-work\lo.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
 ```
 
 A few seconds in, an *early* database is ready (names, winners, search); the full one replaces it when done
@@ -120,7 +120,7 @@ A few seconds in, an *early* database is ready (names, winners, search); the ful
 ## 7. Ask it a question
 
 ```powershell
-skqe db use D:\skqe-work\lo.db
+skqe db use C:\skqe-work\lo.db
 skqe dbq "who wins IronSword"
 ```
 

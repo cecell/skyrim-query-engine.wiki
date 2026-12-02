@@ -29,25 +29,28 @@ navmeshes in several pieces, navmeshes lying on one another, and the counts of e
 
 `navmesh-world`: the navmesh rules (C-NAVM-018 to 055) over a load order given as a list of plugin paths: the findings
 of the last plugin (`--member N`: plugin N, `--all`: every plugin), judged against the winners of the whole list.
-Options: `--mirrors`, `--flip`, `--rule ID,..`.
+Options: `--mirrors`, `--flip`, `--rule ID,..`. The road path rules (`C-NAVM-050` to `054`) judge each plugin's own NAVI
+against it and its masters, through their own; a plugin with no path list of its own is judged for the navmeshes it
+holds a record of, against the list that wins among it and its masters; one whose master is not in the list before it
+is not judged for these rules, and `navmesh-world` says so.
 
 ```powershell
-skqeedit navmesh-report "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\HearthFires.esm" --out D:\skqe-work\navreport --cap 50
-skqeedit navmesh-report --list D:\skqe-work\navlist.txt --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\navreport2
-skqeedit navmesh-world --plugins D:\skqe-work\navlist.txt --csv D:\skqe-work\navworld.csv
+skqeedit navmesh-report "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --out C:\skqe-work\navreport --cap 50
+skqeedit navmesh-report --list C:\skqe-work\navlist.txt --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\navreport2
+skqeedit navmesh-world --plugins C:\skqe-work\navlist.txt --csv C:\skqe-work\navworld.csv
 ```
 
 `navlist.txt`: one plugin path per line, in load order:
 
 ```text
-D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm
-D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Update.esm
-D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\HearthFires.esm
+C:\...\Skyrim Special Edition\Data\Skyrim.esm
+C:\...\Skyrim Special Edition\Data\Update.esm
+C:\...\Skyrim Special Edition\Data\HearthFires.esm
 ```
 
 ```text
-navmesh-report: 1 plugin(s) read, 0 not, tables in D:\skqe-work\navreport
-navmesh-world: 3 plugin(s), 64 finding(s) written to D:\skqe-work\navworld.csv
+navmesh-report: 1 plugin(s) read, 0 not, tables in C:\skqe-work\navreport
+navmesh-world: 3 plugin(s), 64 finding(s) written to C:\skqe-work\navworld.csv
 ```
 
 `navreport` holds `counts.csv`, `findings.csv`, `item1_navi_connections.csv`, `item2_portals.csv`,
@@ -61,8 +64,8 @@ HearthFires.esm,C-NAVM-045,Skyrim.esm:0CB4F4,Skyrim.esm:0165A8 (interior),-1,112
 ```
 
 ```powershell
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\HearthFires.esm" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --rule C-NAVM-*
-skqeedit check "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\HearthFires.esm" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --rule C-NAVM-* --validation info
+skqeedit check "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --data "C:\...\Skyrim Special Edition\Data" --rule C-NAVM-*
+skqeedit check "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --data "C:\...\Skyrim Special Edition\Data" --rule C-NAVM-* --validation info
 ```
 
 Many navmesh rules are `info` (shown only with `--validation info`); stderr names them. Reference:
@@ -78,11 +81,11 @@ navmesh info entries in NAVI. Needs `--data` and `--load-order`. `--plan true` r
 options: `--clockwise report|rewind`, `--grid ck|safe`.
 
 ```powershell
-skqeedit finalize-navmesh "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\HearthFires.esm" --cell HearthFires.esm:011CB3 --plan true --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --dry-run
+skqeedit finalize-navmesh "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --cell HearthFires.esm:011CB3 --plan true --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\HearthFires.esm","results":[{"ok":true,"counts":{"doors_changed":0,"navi_entries":0,"navmeshes_changed":0,"splits":0},"finalize":{"cell":"HearthFires.esm:011CB3","exterior":false,"grid":"ck","plan":true,"navmeshes_changed":[],"navmeshes_unchanged":["HearthFires.esm:011CC8", ...],"doors_changed":[],"doors_linked":[{"door":"HearthFires.esm:012027", ...}], ...}}], ...}
+{"plugin":"C:\\...\\Data\\HearthFires.esm","results":[{"ok":true,"counts":{"doors_changed":0,"navi_entries":0,"navmeshes_changed":0,"splits":0},"finalize":{"cell":"HearthFires.esm:011CB3","exterior":false,"grid":"ck","plan":true,"navmeshes_changed":[],"navmeshes_unchanged":["HearthFires.esm:011CC8", ...],"doors_changed":[],"doors_linked":[{"door":"HearthFires.esm:012027", ...}], ...}}], ...}
 ```
 
 Reference: [finalize a cell](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#finalize-a-cell-finalize-navmesh).
@@ -101,11 +104,11 @@ Road paths through the navmesh are re-routed. Options: `--from`, `--scope ask|pa
 `--door-marker-collision auto|mesh|obnd`, and the finalize options.
 
 ```powershell
-skqeedit drop-navmesh "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\HearthFires.esm" --navmesh HearthFires.esm:011CC8 --patch explain --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --dry-run
+skqeedit drop-navmesh "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --navmesh HearthFires.esm:011CC8 --patch explain --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\HearthFires.esm","results":[{"ok":true,"navmesh_op":{"op":"drop-navmesh","steps":["Ask: create a patch for the load order if one is needed? (patch yes | no | explain)","No: the plugin that holds the navmesh (read from the data folder, never written there) gets the drop and a finalize of the navmesh's cell ...", ...]}}], ...}
+{"plugin":"C:\\...\\Data\\HearthFires.esm","results":[{"ok":true,"navmesh_op":{"op":"drop-navmesh","steps":["Ask: create a patch for the load order if one is needed? (patch yes | no | explain)","No: the plugin that holds the navmesh (read from the data folder, never written there) gets the drop and a finalize of the navmesh's cell ...", ...]}}], ...}
 ```
 
 Reference: [drop, undelete and delete](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#drop-undelete-and-delete-a-navmesh-drop-navmesh-undelete-navmesh-delete-navmesh).
@@ -119,11 +122,11 @@ every triangle that uses it. Questions (pass with `--confirm`, or `--force <kind
 (the triangle grid, links, NAVI): finalize the cell afterwards.
 
 ```powershell
-skqeedit move-vertex "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\HearthFires.esm" --form HearthFires.esm:011CC8 --index 0 --x 10 --y 20 --z 0 --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit move-vertex "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --form HearthFires.esm:011CC8 --index 0 --x 10 --y 20 --z 0 --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\HearthFires.esm","results":[{"ok":false,"code":"folded_triangle","message":"HearthFires.esm:011CC8: 1 triangle(s) would turn over (their points run the other way round): 1012 (confirm folded_triangle, or force folded_triangle, to write it)","confirm":"folded_triangle"}],"ok":false,"ms":158}
+{"plugin":"C:\\...\\Data\\HearthFires.esm","results":[{"ok":false,"code":"folded_triangle","message":"HearthFires.esm:011CC8: 1 triangle(s) would turn over (their points run the other way round): 1012 (confirm folded_triangle, or force folded_triangle, to write it)","confirm":"folded_triangle"}],"ok":false,"ms":158}
 ```
 
 Reference: [navmesh geometry](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#navmesh-geometry-move-vertex-move-edge-snap-edge-to-cell-border).

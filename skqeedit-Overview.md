@@ -4,7 +4,7 @@ skqeedit writes and edits Skyrim SE plugins: change values, add and remove subre
 copy records between plugins, clean ITMs and deleted references, renumber and ESL-flag, check a plugin for errors.
 
 > **skqeedit is not in the release zip yet.** Build it from source ([[Building from Source|Building-from-Source]]).
-> The pages here match skqeedit 0.97.
+> The pages here match skqeedit 0.98.
 
 ## What it does
 
@@ -42,17 +42,17 @@ skqeedit ops
 ```
 
 ```powershell
-skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --out D:\skqe-work\MyMod.esp
-skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run
-skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field EDID --text 1234 --out D:\skqe-work\MyMod.esp
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --out C:\skqe-work\MyMod.esp
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field EDID --text 1234 --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.damage","before":"17","after":"9"}]}],"ok":true,"saved":"D:\\skqe-work\\MyMod.esp","ms":69}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.damage","before":"17","after":"9"}]}],"ok":true,"saved":"C:\\skqe-work\\MyMod.esp","ms":69}
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"EDID","before":"\"DwarvenAetSword\"","after":"\"1234\""}]}],"ok":true,"ms":76}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"EDID","before":"\"DwarvenAetSword\"","after":"\"1234\""}]}],"ok":true,"ms":76}
 ```
 
 (The second is the dry-run form of the third: without `--text`, `1234` would be a number, which EDID does not take.)
@@ -70,24 +70,32 @@ skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\
 ```
 
 ```powershell
-skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops.json --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.damage","before":"17","after":"9"}]},{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.value","before":"2750","after":"3000"}]},{"ok":true,"changes":[{"form":"MyMod.esp","what":"add-master","field":"Dragonborn.esm","after":"3"}]}],"ok":true,"ms":498}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.damage","before":"17","after":"9"}]},{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.value","before":"2750","after":"3000"}]},{"ok":true,"changes":[{"form":"MyMod.esp","what":"add-master","field":"Dragonborn.esm","after":"3"}]}],"ok":true,"ms":498}
 ```
 
 ```powershell
-skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops.json --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyMod.esp
-skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops.json --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --out D:\skqe-work\MyMod.esp --overwrite
+skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\MyMod.esp --overwrite
 ```
 
 Without `--data` the `add-master` op is refused (`needs_data`: it needs the masters' files to place the new master by the
 load order rules) and, since the first failure stops the list, nothing is saved:
 
 ```powershell
-skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops.json --dry-run
+skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --dry-run
 ```
+
+## The journal
+
+Every op that changes a **saved** plugin is also written to an operation journal (one JSON Lines file a month in
+`%LOCALAPPDATA%\skqeedit\journal`): the op as given, the files with their SHA-256, and every value, subrecord and
+record that changed, including what the op changed without being asked (a count kept in sync, ONAM, header counts).
+Dry runs and refused ops write nothing. `--journal <folder>` (or `SKQEEDIT_JOURNAL`) names another folder and
+`--no-journal` writes nothing for that call. Read it, and undo ops, with [[skqeedit log|skqeedit-Log]].
 
 ## The result
 
@@ -99,6 +107,7 @@ Every op prints one JSON object on stdout:
 | `results` | one entry per op: `ok`, `changes` (each with `form`, `what`, `field`, `before`, `after`), `warnings`, `counts`, or on a refusal `code` and `message` |
 | `ok` | true when every op passed (and the file was saved) |
 | `saved` | the file written (with `--out`) |
+| `journal_ops` | the ids of the journal entries this call wrote ([[skqeedit log|skqeedit-Log]]) |
 | `save_error` | why the file could not be written (an existing `--out` without `--overwrite`, a Data folder...) |
 | `ms` | time taken |
 
@@ -113,11 +122,11 @@ Every op prints one JSON object on stdout:
   `make_persistent` (a field now points at a temporary reference: written with a warning).
 
 ```powershell
-skqeedit move-ref "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --position '[1024,2048,0]' --confirm cell_crossing --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --position '[1024,2048,0]' --confirm cell_crossing --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"Skyrim.esm:01EE7A","what":"copy-as-override","field":"CELL"},{"form":"MyMod.esp:000801","what":"move-ref","field":"cell","before":"Skyrim.esm:023774","after":"Skyrim.esm:01EE7A"},{"form":"MyMod.esp:000801","what":"set","field":"DATA.position","before":"[13055.4, -7163.12, 2394.73]","after":"[1024, 2048, 0]"}]}],"ok":true,"ms":759}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"Skyrim.esm:01EE7A","what":"copy-as-override","field":"CELL"},{"form":"MyMod.esp:000801","what":"move-ref","field":"cell","before":"Skyrim.esm:023774","after":"Skyrim.esm:01EE7A"},{"form":"MyMod.esp:000801","what":"set","field":"DATA.position","before":"[13055.4, -7163.12, 2394.73]","after":"[1024, 2048, 0]"}]}],"ok":true,"ms":759}
 ```
 
 A list on the command line (`'[1024,2048,0]'`) has no inner quotes, so it needs no special quoting. JSON objects with

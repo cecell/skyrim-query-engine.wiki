@@ -22,8 +22,8 @@ A record (default: the TES4 header): every subrecord with its size and hex bytes
 byte offset and size. One JSON object.
 
 ```powershell
-skqeedit show "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp"
-skqeedit show "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800
+skqeedit show "C:\...\Skyrim Special Edition\Data\MyMod.esp"
+skqeedit show "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800
 ```
 
 ```json
@@ -44,9 +44,9 @@ counted), FormID target types, read-only values and why, notes and rules. `--typ
 lookup tables alone, without a plugin.
 
 ```powershell
-skqeedit describe "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800
-skqeedit describe "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --json
-skqeedit describe "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --full
+skqeedit describe "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800
+skqeedit describe "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --json
+skqeedit describe "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --full
 skqeedit describe --type NPC_ --field ACBS.flags
 skqeedit describe --type WEAP --field DATA.damage --json
 ```
@@ -88,9 +88,9 @@ of the load order; `--db`: a [[skqe build-db|skqe-build-db]] database (its refer
 no navmesh door links, and the result says so). `--json` gives the shape the edit menu reads.
 
 ```powershell
-skqeedit why "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
-skqeedit why "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"
-skqeedit why "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --db D:\skqe-work\lo.db --json
+skqeedit why "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --data "C:\...\Skyrim Special Edition\Data"
+skqeedit why "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
+skqeedit why "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --db C:\skqe-work\lo.db --json
 ```
 
 ```text
@@ -101,7 +101,7 @@ No reason found: nothing searched needs this reference to be persistent.
 ```
 
 ```json
-{"ok":true,"ref":"MyMod.esp:000801","type":"REFR","edid":"","plugin":"MyMod.esp","base":{"form":"MyMod.esp:009295","type":"MISC","edid":"OreAetherium"},"persistent":false,"should_be_persistent":false,"master_group":false,"scope":{"kind":"db","searched":["MyMod.esp","database D:\\skqe-work\\lo.db (2771 plugins)"],"not_searched":["navmesh door links of the database's plugins (P-060): the database does not hold them; ..."]},"reasons":[],"summary":"no reason found"}
+{"ok":true,"ref":"MyMod.esp:000801","type":"REFR","edid":"","plugin":"MyMod.esp","base":{"form":"MyMod.esp:009295","type":"MISC","edid":"OreAetherium"},"persistent":false,"should_be_persistent":false,"master_group":false,"scope":{"kind":"db","searched":["MyMod.esp","database C:\\skqe-work\\lo.db (2771 plugins)"],"not_searched":["navmesh door links of the database's plugins (P-060): the database does not hold them; ..."]},"reasons":[],"summary":"no reason found"}
 ```
 
 Exit 0 (reasons or none), 1 (not a placed reference, not found), 2 (usage). The same reasons are check rules
@@ -113,7 +113,7 @@ One line per group and record: group type and label; record type, stored FormID,
 version-control bytes.
 
 ```powershell
-skqeedit tree "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp"
+skqeedit tree "C:\...\Skyrim Special Edition\Data\MyMod.esp"
 ```
 
 ```text
@@ -148,8 +148,8 @@ refusal (exit 1) unless `--keep-going`, and answers a question with a line namin
 (`edit_history.jsonl`, `edit_settings.json`) are in `%LOCALAPPDATA%\skqe\dbq`.
 
 ```powershell
-skqeedit edit "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
-skqeedit edit "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --db D:\skqe-work\lo.db --ascii --no-color
+skqeedit edit "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --data "C:\...\Skyrim Special Edition\Data"
+skqeedit edit "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --data "C:\...\Skyrim Special Edition\Data" --db C:\skqe-work\lo.db --ascii --no-color
 ```
 
 ## A mesh's facts: `nif inspect`
@@ -162,14 +162,14 @@ archive>`. A name that could mean two files is refused with the choices; `--game
 Exit 1 when the mesh is refused (not found, ambiguous, over 64 MiB, damaged, not Skyrim LE/SE), 2 usage.
 
 ```powershell
-skqeedit nif inspect meshes\armor\iron\f\cuirasslightgnd.nif --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
-skqeedit nif inspect meshes\armor\iron\f\cuirasslightgnd.nif --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --what all --game-winner --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"
-skqeedit nif inspect "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim - Meshes0.bsa:meshes\armor\iron\f\cuirasslightgnd.nif"
+skqeedit nif inspect meshes\armor\iron\f\cuirasslightgnd.nif --data "C:\...\Skyrim Special Edition\Data"
+skqeedit nif inspect meshes\armor\iron\f\cuirasslightgnd.nif --data "C:\...\Skyrim Special Edition\Data" --what all --game-winner --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
+skqeedit nif inspect "C:\...\Skyrim Special Edition\Data\Skyrim - Meshes0.bsa:meshes\armor\iron\f\cuirasslightgnd.nif"
 skqeedit nif version
 ```
 
 ```text
-source: D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim - Meshes0.bsa:meshes\armor\iron\f\cuirasslightgnd.nif
+source: C:\...\Skyrim Special Edition\Data\Skyrim - Meshes0.bsa:meshes\armor\iron\f\cuirasslightgnd.nif
 ```
 
 ```json

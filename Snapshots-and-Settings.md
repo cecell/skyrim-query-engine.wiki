@@ -24,13 +24,13 @@ skqe settings get output.dir
 settings file: ...\skqe\settings.json
 watch.mode         (not set)
     db watch: auto (sync a change at once) or ask (confirm first)
-output.dir         D:\skqe-work\snapshots
+output.dir         C:\skqe-work\snapshots
     folder builds go to when --out is not given (or names a folder): <stamp>_plugin|assets[_desc].db
 output.max_gb      (not set)
     size limit of that folder in GB (fractions ok; 0 or unset = none); after a build the oldest snapshot sets go to the Recycle Bin
 diagnostic         (not set)
     on | off (default off): write a stats .txt next to each built database
-build.data         D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data
+build.data         C:\...\Skyrim Special Edition\Data
     default --data of build-db and build-assets (the Data folder)
 ...
 ```
@@ -67,11 +67,11 @@ skqe settings [list] | get <key> | set <key> <value> | unset <key>
 | `staging` | the staging folder `skqe staging --set-staging` saved; beats detection |
 
 ```powershell
-skqe settings set output.dir "D:\skqe-work\snapshots"
+skqe settings set output.dir "C:\skqe-work\snapshots"
 skqe settings set output.max_gb 300
 skqe settings set diagnostic on
-skqe settings set build.data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
-skqe settings set build.load_order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"
+skqe settings set build.data "C:\...\Skyrim Special Edition\Data"
+skqe settings set build.load_order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
 skqe settings set build.threads 16
 skqe settings set build.staging auto
 skqe settings set build.manager vortex
@@ -80,7 +80,7 @@ skqe settings unset output.max_gb
 ```
 
 ```text
-output.dir = D:\skqe-work\snapshots
+output.dir = C:\skqe-work\snapshots
 output.max_gb = 300
 ...
 ```
@@ -96,11 +96,11 @@ the settings `data` and `staging` in the same file; they change only those two k
 setup). The environment variable `SKQE_SETTINGS_DIR` moves the folder of `settings.json`.
 
 ```powershell
-skqe settings --settings D:\skqe-work\test-settings.json
+skqe settings --settings C:\skqe-work\test-settings.json
 ```
 
 ```powershell
-skqe build-db --settings D:\skqe-work\test-settings.json --out D:\skqe-work\vanilla.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --plugins Skyrim.esm,Update.esm,Dawnguard.esm,HearthFires.esm,Dragonborn.esm
+skqe build-db --settings C:\skqe-work\test-settings.json --out C:\skqe-work\vanilla.db --data "C:\...\Skyrim Special Edition\Data" --plugins Skyrim.esm,Update.esm,Dawnguard.esm,HearthFires.esm,Dragonborn.esm
 ```
 
 Only the settings file moves with `--settings` / `SKQE_SETTINGS_DIR`. The dbq state (`history.jsonl`, `state.json`
@@ -162,7 +162,7 @@ skqe build-db --no-diagnostic
 file: 2026-11-26_160920_plugin.db
 kind: plugin
 stamp: 2026-11-26_160920
-skqe: 0.97 (commit 94d356df57)
+skqe: 0.98 (commit ...)
 command line: build-db
 settings file: ...
 data: ...

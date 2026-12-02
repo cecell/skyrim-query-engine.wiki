@@ -41,7 +41,7 @@ skqe bash-tags "<Data folder>\MyMod.esp" --data "<Data folder>"
 ```
 
 ```powershell
-skqe bash-tags "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
+skqe bash-tags "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data"
 ```
 
 ```text
@@ -70,7 +70,7 @@ On stderr: `bash-tags: 1 plugin(s) read, 0 not, 0 skipped, 1.4 s`.
 ### A hand-picked list
 
 ```powershell
-skqe bash-tags "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp;MyPatch.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\tags.csv
+skqe bash-tags "C:\...\Skyrim Special Edition\Data\MyMod.esp;MyPatch.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\tags.csv
 ```
 
 ### A list file, with the earlier analyzer's rules
@@ -85,14 +85,14 @@ skqe bash-tags "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Dat
 ```
 
 ```powershell
-skqe bash-tags D:\skqe-work\mylist.txt --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --tags-compat analyzer --out D:\skqe-work\tags.csv
+skqe bash-tags C:\skqe-work\mylist.txt --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --tags-compat analyzer --out C:\skqe-work\tags.csv
 ```
 
 ### A Bethesda plugin
 
 ```powershell
-skqe bash-tags "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Dawnguard.esm" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --include-bethesda
-skqe --bash-tags "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
+skqe bash-tags "C:\...\Skyrim Special Edition\Data\Dawnguard.esm" --data "C:\...\Skyrim Special Edition\Data" --include-bethesda
+skqe --bash-tags "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data"
 ```
 
 ```text
@@ -103,19 +103,19 @@ skqe --bash-tags "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\D
 ### The whole load order
 
 ```powershell
-skqe bash-tags "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\BashTags.csv
-skqe bash-tags "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --all-plugins --out D:\skqe-work\BashTags_all.csv
-skqe bash-tags "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --threads 8 --pending-mb 2048 --out D:\skqe-work\BashTags.csv
+skqe bash-tags "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\BashTags.csv
+skqe bash-tags "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --all-plugins --out C:\skqe-work\BashTags_all.csv
+skqe bash-tags "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --threads 8 --pending-mb 2048 --out C:\skqe-work\BashTags.csv
 ```
 
 ### Never into Data
 
 ```powershell
-skqe bash-tags "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\BashTags.csv"
+skqe bash-tags "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out "C:\...\Skyrim Special Edition\Data\BashTags.csv"
 ```
 
 ```text
-bash-tags --out D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\BashTags.csv: refused: never writes into the game folder (beside SkyrimSE.exe) or a game Data folder
+bash-tags --out C:\...\Skyrim Special Edition\Data\BashTags.csv: refused: never writes into the game folder (beside SkyrimSE.exe) or a game Data folder
 ```
 
 Write it elsewhere and copy it where Wrye Bash or your mod manager wants it yourself.

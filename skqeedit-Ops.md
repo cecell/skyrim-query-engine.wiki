@@ -1,6 +1,6 @@
 # skqeedit Ops Reference
 
-Every op skqeedit 0.97 has, with its JSON form (for `skqeedit apply --ops`) and its flag form (`skqeedit <op> ...`),
+Every op skqeedit 0.98 has, with its JSON form (for `skqeedit apply --ops`) and its flag form (`skqeedit <op> ...`),
 the value kinds `set` takes, and the common error codes. `skqeedit ops` prints the full rules of each op.
 
 ## What it does
@@ -22,24 +22,24 @@ value) goes in as JSON text after its flag.
 All with `--dry-run`: drop it and add `--out <file>` to write.
 
 ```powershell
-skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run
-skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA --value '{"value":3000,"weight":8.5}' --dry-run
-skqeedit set "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field KWDA[0] --value Skyrim.esm:01E718 --dry-run
-skqeedit add-sub "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig FULL --value "New name" --dry-run
-skqeedit remove-sub "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig FULL --dry-run
-skqeedit add-record "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --type WEAP --edid MySword --dry-run
-skqeedit set-flags "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --set 0x20000 --dry-run
-skqeedit set-form-version "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --version 43 --dry-run
-skqeedit refresh-header "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --dry-run
-skqeedit localize "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --language english --dry-run
-skqeedit add-item "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig KWDA --item Skyrim.esm:0A8668 --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
-skqeedit convert-text-utf8 "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --dry-run
-skqeedit regenerate "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --what cell-fields --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA --value '{"value":3000,"weight":8.5}' --dry-run
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field KWDA[0] --value Skyrim.esm:01E718 --dry-run
+skqeedit add-sub "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig FULL --value "New name" --dry-run
+skqeedit remove-sub "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig FULL --dry-run
+skqeedit add-record "C:\...\Skyrim Special Edition\Data\MyMod.esp" --type WEAP --edid MySword --dry-run
+skqeedit set-flags "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --set 0x20000 --dry-run
+skqeedit set-form-version "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --version 43 --dry-run
+skqeedit refresh-header "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
+skqeedit localize "C:\...\Skyrim Special Edition\Data\MyMod.esp" --language english --dry-run
+skqeedit add-item "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig KWDA --item Skyrim.esm:0A8668 --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqeedit convert-text-utf8 "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
+skqeedit regenerate "C:\...\Skyrim Special Edition\Data\MyMod.esp" --what cell-fields --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.value","before":"2750","after":"3000"},{"form":"MyMod.esp:000800","what":"set","field":"DATA.weight", ...}]}], ...}
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"newForm":"MyMod.esp:08EEB4","changes":[{"form":"MyMod.esp:08EEB4","what":"add-record","field":"WEAP"}],"warnings":["WEAP: the Creation Kit always writes these and th..."]}], ...}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"set","field":"DATA.value","before":"2750","after":"3000"},{"form":"MyMod.esp:000800","what":"set","field":"DATA.weight", ...}]}], ...}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"newForm":"MyMod.esp:08EEB4","changes":[{"form":"MyMod.esp:08EEB4","what":"add-record","field":"WEAP"}],"warnings":["WEAP: the Creation Kit always writes these and th..."]}], ...}
 ```
 
 (JSON values as PowerShell 7 and Git Bash take them; in Command Prompt and Windows PowerShell 5.1 the quotes
@@ -48,9 +48,9 @@ need escaping: [[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqeedit
 Refusals you will meet, and what they say:
 
 ```powershell
-skqeedit rebuild-onam "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --dry-run
-skqeedit delocalize "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --dry-run
-skqeedit upgrade-le "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit rebuild-onam "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
+skqeedit delocalize "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
+skqeedit upgrade-le "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```text
@@ -65,18 +65,18 @@ Script and condition ops take their nested values as JSON text after the flag (`
 `--value` of an Object property as `Owner.esm:XXXXXX`):
 
 ```powershell
-skqeedit vmad-add-script "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --script MyWeaponScript --dry-run
-skqeedit vmad-add-property "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --script AetherialWeapon --property Bonus --type Int --value 5 --dry-run
-skqeedit add-condition "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition '{"type_flags":0,"comp_value":1,"func_idx":448,"param1":"Skyrim.esm:0CB40D"}' --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
-skqeedit move-condition "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition 1 --to 0 --dry-run
+skqeedit vmad-add-script "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --script MyWeaponScript --dry-run
+skqeedit vmad-add-property "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --script AetherialWeapon --property Bonus --type Int --value 5 --dry-run
+skqeedit add-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition '{"type_flags":0,"comp_value":1,"func_idx":448,"param1":"Skyrim.esm:0CB40D"}' --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqeedit move-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition 1 --to 0 --dry-run
 ```
 
 ```powershell
-skqeedit add-condition "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition '{"type_flags":0,"comp_value":1,"func_idx":448,"param1":"Skyrim.esm:0CB40D"}' --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --out D:\skqe-work\MyMod.esp
+skqeedit add-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition '{"type_flags":0,"comp_value":1,"func_idx":448,"param1":"Skyrim.esm:0CB40D"}' --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000803","what":"add-condition","field":"the record's conditions [2]","after":"\"000000000000803FC00100000DB40C00000000000000000000000000FFFFFFFF\""}]}], ...}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000803","what":"add-condition","field":"the record's conditions [2]","after":"\"000000000000803FC00100000DB40C00000000000000000000000000FFFFFFFF\""}]}], ...}
 ```
 
 (Each line is a separate dry run: the property goes onto `AetherialWeapon`, a script the weapon already has.
@@ -107,13 +107,31 @@ The same ops from a file:
 ```
 
 ```powershell
-skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops_scripts.json --dry-run
-skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --ops D:\skqe-work\ops_conditions.json --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --dry-run
+skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops_scripts.json --dry-run
+skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops_conditions.json --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
-{"plugin":"D:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000803","what":"add-condition","field":"the record's conditions [2]","after":"\"000000000000803FC00100000DB40C00000000000000000000000000FFFFFFFF\""}]},{"ok":true,"changes":[{"form":"MyMod.esp:000803","what":"move-condition","field":"the list of CTDA[2]","before":"2","after":"0"}]}],"ok":true,"ms":912}
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000803","what":"add-condition","field":"the record's conditions [2]","after":"\"000000000000803FC00100000DB40C00000000000000000000000000FFFFFFFF\""}]},{"ok":true,"changes":[{"form":"MyMod.esp:000803","what":"move-condition","field":"the list of CTDA[2]","before":"2","after":"0"}]}],"ok":true,"ms":912}
 ```
+
+### The byte order of Object values: `vmad-set-object-format`
+
+An Object value in a script's VMAD is stored in one of two byte orders: format 1 is FormID, alias, unused; format 2 is
+unused, alias, FormID. `vmad-set-object-format --format 1|2` sets the order for every Object value of the record and
+rewrites the scripts' Object values, `Object[]` elements and the alias entries' objects to it; every value keeps its
+FormID and alias. With `--alias ID` it sets that QUST alias entry's own format and its scripts' values instead.
+
+```powershell
+skqeedit vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --format 1 --dry-run
+skqeedit vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --format 2 --dry-run
+```
+
+```json
+{"plugin":"C:\\...\\Data\\MyMod.esp","results":[{"ok":true,"changes":[{"form":"MyMod.esp:000800","what":"vmad-set-object-format","field":"VMAD object format","before":"\"0500020001000F00...\"","after":"\"0500010001000F00...\""}]}], ...}
+```
+
+(The record is at format 2: the second command answers `"what":"unchanged"`.)
 
 ## Every op
 
@@ -160,6 +178,8 @@ skqeedit apply "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Dat
 | `vmad-array-add`, `vmad-array-remove`, `vmad-array-set`, `vmad-array-move` | `form`, `script`, `property`, `value` / `index` (`at`, `to`) | array property items | here |
 | `vmad-add-fragment`, `vmad-remove-fragment`, `vmad-set-fragment-file` | `form` (`fragment`, `file`, `script`, `event`, `phase`, `index`, `stage`, `log`, `dropEmpty`) | script fragments of INFO, PACK, SCEN, PERK, QUST | here |
 | `vmad-add-alias`, `vmad-remove-alias` | `form`, `alias` | a quest alias's script entry | here |
+| `vmad-set-object-format` | `form`, `format` (1 or 2; `alias`) | the byte order of every Object value in the VMAD | [above](#the-byte-order-of-object-values-vmad-set-object-format) |
+| `restore` | `actions` | what `skqeedit log --rollback-plan` writes: [below](#restore) | [[skqeedit log|skqeedit-Log]] |
 | `move-vertex`, `move-edge`, `snap-edge-to-cell-border` | `form`, ... | navmesh geometry | [[Navmesh|skqeedit-Navmesh]] |
 | `finalize-navmesh` | `cell` (...) | what the Creation Kit's Finalize Cell does | [[Navmesh|skqeedit-Navmesh]] |
 | `drop-navmesh`, `undelete-navmesh`, `delete-navmesh` | `navmesh` (...) | a navmesh dropped, restored or removed | [[Navmesh|skqeedit-Navmesh]] |
@@ -202,6 +222,47 @@ Asking for the value a field already holds changes nothing (`"what":"unchanged"`
 - **Placed references**: moving an exterior reference 2 or more cells asks `cell_crossing`; a position with no land
   asks `unknown_area` ([[skqeedit Overview|skqeedit-Overview#refusals-force-and-questions]]).
 - **Localized text** goes into the plugin's string tables, written beside the output in its `Strings` folder.
+- **Text encoding** follows xEdit: translatable text (`FULL`, `DESC` and the other lstring fields, the header's author and
+  description, QUST `FLTR`) and VMAD String values are UTF-8; every other text (file paths such as `MODL` / `ICON`,
+  editor IDs, VMAD script, fragment-file and property names, `MODS` / `DMDS` 3D names, `CIS1` / `CIS2`) is Windows-1252,
+  and a character with no code there is refused (`bad_value`: "has no Windows-1252 code"). Text that is not UTF-8 (an
+  ops file saved as ANSI) or holds a NUL is refused. Text a field already holds keeps its bytes; a copy keeps its
+  source's.
+- **Raw bytes have the size of the value:** a value of a set size (a number, flags, a byte run of a set length) takes
+  exactly that many bytes: `raw:` of another length is refused (`bad_value`, or `force`), also as the last value of a
+  subrecord. A byte run that runs to the end of its subrecord still takes any length.
+- **Text in a fixed-length slot** (STAT `MNAM`: four LOD paths of 260 bytes each) is written into its slot followed by
+  zeros; text longer than the slot is refused (`bad_value`).
+- **Readback:** a value whose bytes would then read through another kind of value at the same place (a union that picks
+  its arm from the bytes: PACK `PNAM` holding `0x55555555` reads as the text "UUUU") is refused (`readback`); `raw:` or
+  `force` write it.
+- **Float kinds:** a colour channel stored as a float takes 0 to 255 (256, -1 and 1000 are refused, the range stated);
+  radians shown as degrees take -360 to 360 as given, rounded once from the exact double; `-0.0` over `0.0` is a write.
+- **add-record:** a subrecord the type holds at several places (PACK `ANAM`) in `subs` goes in the order the list gives;
+  `after` / `before` still place it.
+- **Warnings** are given once per result.
+
+Refusals as the tool words them:
+
+```powershell
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value raw:0A0B0C --dry-run
+skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field MODL --value 'weapons\武器.nif' --dry-run
+```
+
+```text
+"code":"bad_value","message":"DATA.damage is 2 bytes; the value gives 3; use raw on the whole subrecord, or force"
+"code":"bad_value","message":"MODL: a character (U+6B66) has no Windows-1252 code: this text is read in the system code page, not as UTF-8"
+```
+
+(`FULL`, a translatable field, takes the same character as UTF-8.)
+
+## restore
+
+`{"op":"restore","actions":[{"do":"replace-record","id":"..","hex":".."},{"do":"remove-node",...},{"do":"insert-node",...}]}`:
+what `skqeedit log --rollback-plan` writes, one op for each journaled op: records (and groups) put back as the journal
+kept their bytes, what the op added taken out, what it removed inserted again. Nothing follows (no count, no header),
+and no edit rule is checked: it restores a state that was whole once. Not for writing by hand
+([[skqeedit log|skqeedit-Log#undo-a-rollback-plan]]).
 
 ## Error codes
 

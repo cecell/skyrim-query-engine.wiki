@@ -19,8 +19,8 @@ skqe fields "<Data folder>\Skyrim.esm" WEAP
 ```
 
 ```powershell
-skqe fields "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" WEAP
-skqe fields "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" BOOK --names
+skqe fields "C:\...\Skyrim Special Edition\Data\Skyrim.esm" WEAP
+skqe fields "C:\...\Skyrim Special Edition\Data\Skyrim.esm" BOOK --names
 ```
 
 ```text
@@ -74,9 +74,9 @@ Below it, indented, each sub-field path (`DATA.damage`). Every path printed can 
 ### Actors, leveled lists, cells
 
 ```powershell
-skqe fields "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" npc_
-skqe fields "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" LVLI
-skqe fields "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" CELL --names
+skqe fields "C:\...\Skyrim Special Edition\Data\Skyrim.esm" npc_
+skqe fields "C:\...\Skyrim Special Edition\Data\Skyrim.esm" LVLI
+skqe fields "C:\...\Skyrim Special Edition\Data\Skyrim.esm" CELL --names
 ```
 
 ```text
@@ -100,7 +100,7 @@ So `--fields EDID,LVLO.reference,LVLO.level` gives each leveled list's entries (
 ### Placed references of a mod
 
 ```powershell
-skqe fields "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" REFR
+skqe fields "C:\...\Skyrim Special Edition\Data\MyMod.esp" REFR
 ```
 
 ```text

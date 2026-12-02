@@ -4,18 +4,37 @@ User-facing changes per release. Downloads: [Nexus Mods](https://www.nexusmods.c
 and the [releases page](https://github.com/cecell/skyrim-query-engine/releases); the full notes are in the
 repository's `release_notes` folder.
 
-## Next (unreleased)
+## 0.98
 
-- **Rebuild your databases**: many decoded values change, tables and columns were added, split or retyped.
-- **Packed values** (several small values in the bits of one integer) are shown as named values, each with its own
-  column; fields whose meaning depends on their place are read the way the game reads them.
-- **New value types**: 4-byte booleans and 64-bit numbers (stored as 20-digit text in the database).
-- **`skqe export --display`**: values as the Creation Kit shows them (scaled or inverted); `st_columns.disp_transform`
-  in the database.
-- **build-assets and db sync** skip Vortex's bookkeeping files.
-- **Field types corrected** across the catalog; booleans that hold another number keep it.
-- **skqeedit**: new subrecords placed where the Creation Kit writes them, leveled lists kept sorted, `new-plugin`,
-  `convert-text-utf8`, 30 new navmesh rules (`C-NAVM-018` ..), `navmesh-world` and `navmesh-report`.
+**Rebuild your databases** (plugin schema 19, asset schema 6): the plugin database has a new layout (`forms.id` is an
+integer key and every record type has its own table `t_<type>`; the old table names stay as views, so most queries keep
+working), many decoded values change, and `db add` refuses an older database.
+
+- **[[skqe corpus|skqe-corpus]]**: index a whole mod collection (one folder per mod, many copies of a plugin name, no
+  load order) and ask which mods touch a cell (`corpus cell`, persistent references placed by position) or a form
+  (`corpus who`); `--full` dumps every field.
+- **[[skqe dump-strings|skqe-dump-strings]]**: the text of every localized field as two JSON files, by form and by
+  distinct text with the near-duplicates (`--similarity`).
+- **[[skqeedit strings|skqeedit-Strings]]**: `decompile` a plugin's string tables to editable JSON, `compile` them back.
+- **[[skqeedit log|skqeedit-Log]]**: an operation journal of everything the ops saved (including `ripple` changes
+  nobody asked for) and `--rollback-plan` to undo them.
+- **[[skqe db|skqe-db]]**: `db sync`, `db watch` and `assets sync` bring databases up to date in place;
+  **[[Snapshots and Settings|Snapshots-and-Settings]]**: settings, dated snapshot names, an output folder with a size
+  limit; `build-db --early`; **[[skqe invalid-refs|skqe-invalid-refs]]**; **[[skqe bash-tags|skqe-bash-tags]]**.
+- **[[skqe dbq|skqe-dbq]]**: world and city names (`"cells in Solitude"`), one row per record for a field's value,
+  and a question for a database that isn't loaded says which database it needs.
+- **Packed values** (several small values in the bits of one integer) are shown as named values; fields whose meaning
+  depends on their place are read the way the game reads them; 4-byte booleans and 64-bit numbers
+  (`printf('%020d', n)` in SQL); `skqe export --display`; many field types corrected, booleans keep their number.
+- **build-assets and db sync** skip Vortex's bookkeeping files; a whole load order builds faster.
+- **skqeedit**:
+  - new subrecords are placed where the Creation Kit writes them, leveled lists stay sorted by level, fields the Creation
+    Kit never writes are refused;
+  - text follows xEdit (translatable text and VMAD strings UTF-8, every other text Windows-1252);
+  - `check` reports wrong counts (`COUNT_MISMATCH`, fixed by `--fix`), undecodable subrecords and unknown layouts, and
+    has 30 new navmesh rules (`C-NAVM-018` to `049`);
+  - new ops and refusals: `vmad-set-object-format`, `readback`, fixed-length text slots, raw values of the right size;
+  - [[Ops Reference|skqeedit-Ops]]: every op also works in the flag form.
 
 ## 0.97
 

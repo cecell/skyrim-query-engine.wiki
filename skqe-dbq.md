@@ -179,11 +179,87 @@ skqe dbq "load order" --ascii --limit 3
   skqe dbq --next for more
 ```
 
+### Places: worlds and cities
+
+A name of a worldspace or a city works as a place. `"cells in Solitude"` lists every cell of the city's worldspace,
+`"npcs in Solitude"` the NPCs placed in it, `"how many REFR in the city of Whiterun"` counts the placed references
+there, and `"what is placed in the city of Markarth"` summarizes them by type. dbq says which reading it took (the
+worldspace, not the location of the same name) and which cells it searched.
+
+```powershell
+skqe dbq "cells in Solitude" --limit 2
+skqe dbq "how many REFR in the city of Whiterun" --limit 2
+skqe dbq "interior cells of Windhelm" --limit 2
+skqe dbq "what is placed in the city of Markarth" --limit 2
+```
+
+```text
+* cells of Solitude (worldspace SolitudeWorld Skyrim.esm:037EDF); the world was used, not the location Skyrim.esm:018A5A SolitudeLocation "Solitude"
+  63 cells of Solitude (worldspace SolitudeWorld Skyrim.esm:037EDF): every cell of the worldspace; 34 of them hold no placed REFR or NAVM
+  63 rows, showing 1-2
+  ╭───────────────────────────────────────────────┬─────────┬──────────┬────────────────────╮
+  │ cell                                          │ grid    │ location │ placed REFR + NAVM │
+  ├───────────────────────────────────────────────┼─────────┼──────────┼────────────────────┤
+  │ Skyrim.esm:037EE1 SolitudeRow02               │ -13, 25 │          │                 69 │
+  │ Skyrim.esm:037EE2 SolitudeBluePalaceCourtyard │ -13, 24 │          │                362 │
+  ╰───────────────────────────────────────────────┴─────────┴──────────┴────────────────────╯
+  ...
+```
+
+```text
+* references placed in Whiterun (worldspace WhiterunWorld Skyrim.esm:01A26F); the world was used, not the location Skyrim.esm:016772 WhiterunHoldLocation "Whiterun"
+  5150 placed references in Whiterun (worldspace WhiterunWorld Skyrim.esm:01A26F)
+  5,150 rows, showing 1-2
+  ...
+```
+
+### A field's value: one row per record
+
+"which / how many <records> with <field> <value>" gives one row per record, with the field and its value:
+
+```powershell
+skqe dbq "weapons with damage 99"
+skqe dbq "what is the damage of IronSword"
+```
+
+```text
+* weapons with damage 99
+  1 WEAP with Damage exactly 99
+  1 rows
+  ╭──────────────────────────────────────────┬────────┬───────┬──────╮
+  │ record                                   │ field  │ value │ note │
+  ├──────────────────────────────────────────┼────────┼───────┼──────┤
+  │ Skyrim.esm:012EB7 IronSword "Iron Sword" │ Damage │    99 │      │
+  ╰──────────────────────────────────────────┴────────┴───────┴──────╯
+```
+
+(99 is the winning copy's damage in the example setup: a plugin there raises IronSword's damage.)
+
+### Which database a question needs
+
+Every family needs the plugin database, the asset database or both. `skqe dbq --list` says which, and a question
+asked without the database it needs says so instead of guessing:
+
+```powershell
+skqe dbq --list texture
+skqe dbq "which meshes use femalehead.dds" --db C:\skqe-work\lo.db
+```
+
+```text
+  Meshes and textures
+   which meshes use {texture}  (needs the assets db)
+   ...
+```
+
+```text
+  That needs an asset database: skqe build-assets, then skqe db use <assets.db>. (It reads as: meshes using texture {texture}.)
+```
+
 ### Another database for one question
 
 ```powershell
-skqe dbq "broken references" --db D:\skqe-work\lo.db
-skqe dbq "which records use meshes\weapons\iron\longsword.nif" --db D:\skqe-work\lo.db --db D:\skqe-work\assets.db
+skqe dbq "broken references" --db C:\skqe-work\lo.db
+skqe dbq "which records use meshes\weapons\iron\longsword.nif" --db C:\skqe-work\lo.db --db C:\skqe-work\assets.db
 ```
 
 ### Test every family against your databases

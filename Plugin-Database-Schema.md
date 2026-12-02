@@ -11,8 +11,8 @@ not part of skqe; Python's `sqlite3` module works the same). The database docume
 ## Quick examples
 
 ```powershell
-sqlite3 D:\skqe-work\lo.db "SELECT form, recorded_in FROM forms_v WHERE edid = 'IronSword';"
-sqlite3 D:\skqe-work\lo.db ".tables"
+sqlite3 C:\skqe-work\lo.db "SELECT form, recorded_in FROM forms_v WHERE edid = 'IronSword';"
+sqlite3 C:\skqe-work\lo.db ".tables"
 ```
 
 ```text
@@ -60,6 +60,9 @@ keywords).
 The rows live in physical tables `t_<name>` (`st_tables.data_table`): `t_<type>(id, columns...)` with
 `id = forms.id`, and `t_<type>_<subrecord>(form_id, idx, columns...)` WITHOUT ROWID. The views join them to
 `forms`, so queries by `form_key, plugin_no` work; a query by `forms.id` can use the physical tables directly.
+**Coming from an older database** (built before 0.98): the old table names (`weap`, `npc_`, `weap_kwda`...) stay as views,
+so most queries keep working; `forms.id` is now an integer key and the rows live in `t_<type>` tables. Rebuild older databases
+(`db add` refuses them).
 
 Value conventions: FormID columns hold `form_key` integers; other lists, and anything nested below them, are JSON
 text; bitfield flags are a JSON list of names; raw byte runs are BLOBs (`SELECT hex(col)` gives the hex text skqe

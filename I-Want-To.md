@@ -58,6 +58,11 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **See a record's raw bytes, offsets and sizes** — `skqeedit show <plugin> --form F` → [[Inspect a record|skqeedit-Inspect#bytes-and-offsets-show]]
 - **See what a value is, its range, options or flag names** — `skqeedit describe <plugin> --form F --field P` → [[Inspect a record|skqeedit-Inspect#what-a-value-takes-describe]]
 - **List a plugin's groups and record headers in file order** — `skqeedit tree <plugin>` → [[Inspect a record|skqeedit-Inspect#groups-and-records-in-file-order-tree]]
+- **Dump all the text of a plugin (names, descriptions, dialogue) for translation** — `skqe dump-strings <plugin> --out-dir "<out folder>"` → [[skqe dump-strings|skqe-dump-strings]]
+- **Find near-duplicate texts to make them the same** — `skqe dump-strings <plugin> --similarity 0.9` → [[skqe dump-strings|skqe-dump-strings#output]]
+- **Dump the text of several plugins into one list** — `skqe dump-strings A.esm B.esp --no-by-form` → [[skqe dump-strings|skqe-dump-strings#several-plugins-one-list]]
+- **Read a plugin's string tables as editable JSON** — `skqeedit strings decompile <plugin> --out <file.json>` → [[skqeedit strings|skqeedit-Strings]]
+- **Write string tables back from edited JSON** — `skqeedit strings compile <file.json> --out-dir "<mod folder>"` → [[skqeedit strings|skqeedit-Strings#edit-then-compile-and-install-as-a-mod]]
 
 ## C. Compare and find conflicts
 
@@ -77,6 +82,10 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **List what a plugin overrides** — `skqe dbq "what does A.esp override"` → [[dbq Question List|dbq-Questions#records-plugins]]
 - **Find winners and overrides in SQL** — `SELECT ... FROM forms_v` → [[Conflicts and Winners|Conflicts-and-Winners#in-sql]]
 - **Compare two databases (same rows?)** — `skqe db compare a.db b.db` → [[skqe db|skqe-db#compare-two-databases-db-compare]]
+- **Index a whole mod collection (many copies, no load order)** — `skqe corpus build --in "<corpus folder>" --out <corpus.db>` → [[skqe corpus|skqe-corpus]]
+- **Find every mod that adds or edits records in a cell** — `skqe corpus cell Skyrim.esm:0AF227 --db <corpus.db> --summary` → [[skqe corpus|skqe-corpus#which-mods-touch-a-cell]]
+- **Find every mod copy that holds a form** — `skqe corpus who Owner.esm:XXXXXX --db <corpus.db>` → [[skqe corpus|skqe-corpus#which-mods-hold-a-form]]
+- **Dump every field of every copy of a collection** — `skqe corpus build --full --in "<corpus folder>" --out <corpus.db>` → [[skqe corpus|skqe-corpus#the-full-dump---full]]
 
 ## D. Build and maintain databases
 
@@ -133,6 +142,9 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **Find what uses a record, and what it uses** — `skqe dbq "what uses IronSword"` → [[dbq Question List|dbq-Questions#records-plugins]]
 - **Find strings or conditions containing a text** — `skqe dbq "strings containing Ulfric"` → [[dbq Question List|dbq-Questions#records-plugins]]
 - **Find records of one type with a flag** — `skqe dbq 'NPC_ with the flag "Unique"'` → [[dbq Question List|dbq-Questions#records-plugins]]
+- **Ask about a city or a worldspace** — `skqe dbq "cells in Solitude"` / `"how many REFR in the city of Whiterun"` → [[skqe dbq|skqe-dbq#places-worlds-and-cities]]
+- **Find records by a field's value** — `skqe dbq "weapons with damage 99"` → [[skqe dbq|skqe-dbq#a-fields-value-one-row-per-record]]
+- **See which database a question needs** — `skqe dbq --list` → [[skqe dbq|skqe-dbq#which-database-a-question-needs]]
 
 ## G. Files, meshes, textures, mods
 
@@ -230,6 +242,12 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **See what a patch's author decided per field** — `skqeedit patch-decisions <plugin> --data "<Data folder>" --db out.db` → [[Analysis tools|skqeedit-Analysis#patch-decisions-what-a-patchs-author-decided]]
 - **Compare a predicted bashed patch with the real one** — `skqeedit bashed-patch compare ...` → [[Analysis tools|skqeedit-Analysis#bashed-patch-compare]]
 - **Self-test the reader and writer on a plugin** — `skqeedit selfcheck` / `roundtrip` / `mastercheck` → [[Analysis tools|skqeedit-Analysis#rebuild-mastercheck-selfcheck-roundtrip]]
+- **See what my edits changed (including what nobody asked for)** — `skqeedit log --plugin <file>` → [[skqeedit log|skqeedit-Log]]
+- **Find the side effects of an op (counts, ONAM, header)** — `skqeedit log --cause ripple --entries` → [[skqeedit log|skqeedit-Log#only-the-side-effects-since-a-date]]
+- **Undo a saved op** — `skqeedit log --plugin <file> --rollback-plan --out undo.json`, then `skqeedit apply` → [[skqeedit log|skqeedit-Log#undo-a-rollback-plan]]
+- **Keep one op out of the journal, or use another journal folder** — `--no-journal` / `--journal <folder>` → [[skqeedit log|skqeedit-Log#the-journal]]
+- **Set the byte order of script Object values** — `skqeedit vmad-set-object-format <plugin> --form F --format 1` → [[Ops Reference|skqeedit-Ops#the-byte-order-of-object-values-vmad-set-object-format]]
+- **Find and fix wrong counts (KSIZ, COCT...)** — `skqeedit check <plugin> --fix COUNT_MISMATCH --out <file>` → [[check and rules|skqeedit-check#findings-added-in-098]]
 - **Look up an error code** — → [[Ops Reference|skqeedit-Ops#error-codes]]
 
 ## K. Scripting and automation
@@ -242,6 +260,7 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **Check success in a script** — exit codes 0 / 1 / 2 → [[Scripting with JSON|Scripting-with-JSON]]
 - **Get dbq answers as data** — `skqe dbq "<q>" --json` → [[Scripting with JSON|Scripting-with-JSON]]
 - **Get skqeedit results as data** — every op prints JSON (`ok`, `changes`, `code`) → [[skqeedit Overview|skqeedit-Overview#the-result]]
+- **Read the operation journal as data** — `skqeedit log --json` / `--csv` → [[skqeedit log|skqeedit-Log#one-plugins-history]]
 - **Fix accented letters in PowerShell output** — `[Console]::OutputEncoding = [Text.Encoding]::UTF8` → [[Scripting with JSON|Scripting-with-JSON#accented-text-in-powershell]]
 - **Pass JSON to skqeedit (PowerShell 7, Command Prompt, PowerShell 5.1)** — `'{"remove":["Unique"]}'` in PowerShell 7 → [[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqeedit]]
 - **Run the examples in Command Prompt (cmd.exe)** — `%LOCALAPPDATA%`, double quotes → [[Paths and Shells|Paths-and-Shells#command-prompt-cmdexe]]

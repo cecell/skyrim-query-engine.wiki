@@ -20,8 +20,8 @@ skqe build-assets --out "<assets.db>" --data "<Data folder>" --load-order "<plug
 ```
 
 ```powershell
-skqe build-assets --out D:\skqe-work\assets.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt"
-skqe build-assets --out D:\skqe-work\assets_staging.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --staging auto
+skqe build-assets --out C:\skqe-work\assets.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
+skqe build-assets --out C:\skqe-work\assets_staging.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --staging auto
 ```
 
 ```text
@@ -83,19 +83,19 @@ command line.
 ### A Vortex staging folder named explicitly
 
 ```powershell
-skqe build-assets --out D:\skqe-work\assets_staging.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --staging "<staging folder>" --manager vortex
+skqe build-assets --out C:\skqe-work\assets_staging.db --data "C:\...\Skyrim Special Edition\Data" --staging "<staging folder>" --manager vortex
 ```
 
 ### Mod Organizer 2
 
 ```powershell
-skqe build-assets --out D:\skqe-work\assets.db --data "<Data folder>" --mo2 "<MO2 instance>" --profile Default
+skqe build-assets --out C:\skqe-work\assets.db --data "<Data folder>" --mo2 "<MO2 instance>" --profile Default
 ```
 
 ### With file hashes
 
 ```powershell
-skqe build-assets --out D:\skqe-work\assets_hash.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --hash
+skqe build-assets --out C:\skqe-work\assets_hash.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --hash
 ```
 
 `--hash` reads every byte of every file, loose and packed: much slower than a normal build.
@@ -103,7 +103,7 @@ skqe build-assets --out D:\skqe-work\assets_hash.db --data "D:\SteamLibrary\stea
 ### Smaller and quieter
 
 ```powershell
-skqe build-assets --out D:\skqe-work\assets_small.db --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --skip nif_textures --threads 8 --quiet
+skqe build-assets --out C:\skqe-work\assets_small.db --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --skip nif_textures --threads 8 --quiet
 ```
 
 ## Keep it up to date: `skqe assets sync`
@@ -124,9 +124,9 @@ database has another schema version, or when an older skqe built it without file
 built from; the hash setting and skipped extras are always the ones it was built with.
 
 ```powershell
-skqe assets sync --db D:\skqe-work\assets.db --dry-run
-skqe assets sync --db D:\skqe-work\assets.db
-skqe assets sync --db D:\skqe-work\assets.db --load-order "$env:LOCALAPPDATA\play-Skyrim Special Edition\plugins.txt" --no-rebuild
+skqe assets sync --db C:\skqe-work\assets.db --dry-run
+skqe assets sync --db C:\skqe-work\assets.db
+skqe assets sync --db C:\skqe-work\assets.db --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --no-rebuild
 ```
 
 | Option | Meaning |
@@ -145,7 +145,7 @@ and archive), row order, build / edit times and statistics ignored. Exit code 0 
 rows are listed.
 
 ```powershell
-skqe assets compare D:\skqe-work\assets.db D:\skqe-work\assets_small.db
+skqe assets compare C:\skqe-work\assets.db C:\skqe-work\assets_small.db
 ```
 
 ```text

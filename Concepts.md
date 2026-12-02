@@ -54,7 +54,7 @@ first byte "means a different master in every plugin". A null FormID (`00000000`
 Reading Update.esm's copy of a Skyrim.esm weapon still gives `Skyrim.esm:...`:
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Update.esm" --form Skyrim.esm:0139B0 --fields EDID
+skqe export "C:\...\Skyrim Special Edition\Data\Update.esm" --form Skyrim.esm:0139B0 --fields EDID
 ```
 
 ```json
@@ -102,7 +102,7 @@ object ID = form_key & 0xFFFFFF
 It is the same in every table whichever plugin a reference was read from, so joins are plain integer joins.
 
 ```powershell
-sqlite3 D:\skqe-work\lo.db "SELECT form, form_key, form_key >> 24 AS owner_no, printf('%06X', form_key & 0xFFFFFF) AS object_id, recorded_in FROM forms_v WHERE edid = 'IronSword';"
+sqlite3 C:\skqe-work\lo.db "SELECT form, form_key, form_key >> 24 AS owner_no, printf('%06X', form_key & 0xFFFFFF) AS object_id, recorded_in FROM forms_v WHERE edid = 'IronSword';"
 ```
 
 ```text
@@ -116,7 +116,7 @@ Skyrim.esm:012EB7|77495|0|012EB7|TestPatch.esp
 ## Plugin flags: ESM, ESL, localized
 
 ```powershell
-skqe info "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Update.esm" --json
+skqe info "C:\...\Skyrim Special Edition\Data\Update.esm" --json
 ```
 
 ```json

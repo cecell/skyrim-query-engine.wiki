@@ -28,7 +28,7 @@ for detection of that manager, ignoring a saved staging folder.
 
 ```powershell
 skqe staging --manager vortex
-skqe staging --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --manager vortex --json
+skqe staging --data "C:\...\Skyrim Special Edition\Data" --manager vortex --json
 ```
 
 ```text
@@ -39,7 +39,7 @@ deployed: yes
 ```
 
 ```json
-{"data":"D:\\SteamLibrary\\steamapps\\common\\play-Skyrim Special Edition\\Data\\","manager":"vortex","staging":"<staging folder>\\","deployed":true,"source":"Vortex's deployment manifest in Data","also_found":[]}
+{"data":"C:\\...\\Skyrim Special Edition\\Data\\","manager":"vortex","staging":"<staging folder>\\","deployed":true,"source":"Vortex's deployment manifest in Data","also_found":[]}
 ```
 
 ## Options
@@ -60,8 +60,8 @@ deployed: yes
 
 ```powershell
 skqe staging
-skqe staging --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
-skqe staging --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --json
+skqe staging --data "C:\...\Skyrim Special Edition\Data"
+skqe staging --data "C:\...\Skyrim Special Edition\Data" --json
 ```
 
 With a saved staging folder the answer says so:
@@ -79,7 +79,7 @@ skqe staging --manager mo2
 ```
 
 ```text
-staging: no mo2 staging folder found for D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\
+staging: no mo2 staging folder found for C:\...\Skyrim Special Edition\Data\
 Give the folder with --staging <folder> or --mo2 <instance>
 ```
 
@@ -89,13 +89,13 @@ Give the folder with --staging <folder> or --mo2 <instance>
 
 ```powershell
 skqe staging --show
-skqe staging --set-data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data"
+skqe staging --set-data "C:\...\Skyrim Special Edition\Data"
 skqe staging --set-staging "<staging folder>"
 skqe staging --clear
 ```
 
 ```text
-data: D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data
+data: C:\...\Skyrim Special Edition\Data
 staging: <staging folder>
 ```
 

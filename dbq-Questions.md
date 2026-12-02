@@ -1,6 +1,6 @@
 # dbq Question List
 
-Every question family [[skqe dbq|skqe-dbq]] knows in 0.97, grouped as `skqe dbq --list` groups them, each with a
+Every question family [[skqe dbq|skqe-dbq]] knows in 0.98, grouped as `skqe dbq --list` groups them, each with a
 worked example that answers on a typical setup, and the database it needs.
 
 ## What it does
@@ -9,7 +9,7 @@ A family is a sentence with slots: `which meshes use {texture}`. Put a name in t
 not exact paths, where that makes sense (`femalehead.dds` finds every file of that name); when a name matches
 several things dbq asks which one you meant ([[skqe dbq|skqe-dbq#pick-one-of-several-readings]]).
 
-**Needs:** *plugins* = a plugin database ([[skqe build-db|skqe-build-db]]); *assets* = an asset database
+**Needs:** (`skqe dbq --list` prints it after each family, as `(needs the plugins db)`) *plugins* = a plugin database ([[skqe build-db|skqe-build-db]]); *assets* = an asset database
 ([[skqe build-assets|skqe-build-assets]]); *both*. Remember them with `skqe db use` or pass `--db`.
 
 `skqe dbq --list` prints this list, with an example of each, from your copy of `dbq_families.json`; the families may
@@ -253,7 +253,61 @@ answers it.
 --db <file.db>`.
 
 ```powershell
-skqe dbq "itms in Update.esm" --db D:\skqe-work\lo_itm.db
+skqe dbq "itms in Update.esm" --db C:\skqe-work\lo_itm.db
+```
+
+## Places: worlds and cities (plugins)
+
+| Family | Example |
+|---|---|
+| cells in {place} | `skqe dbq "cells in Solitude"` |
+| how many cells are in the city of {place} | `skqe dbq "how many cells are in the city of Windhelm"` |
+| interior cells of {place} | `skqe dbq "interior cells of Windhelm"` |
+| npcs in {place} | `skqe dbq "npcs in Solitude"` |
+| how many {type} in the city of {place} | `skqe dbq "how many REFR in the city of Whiterun"` |
+| what is placed in the city of {place} | `skqe dbq "what is placed in the city of Markarth"` |
+
+A place is a worldspace's name (Solitude, Windhelm, Whiterun, Riften, Markarth, Blackreach, Giant's Grove...) or a
+city. dbq tells you which reading it took ([[skqe dbq|skqe-dbq#places-worlds-and-cities]]).
+
+```powershell
+skqe dbq "cells in Solitude"
+skqe dbq "how many cells are in the city of Windhelm"
+skqe dbq "interior cells of Windhelm"
+skqe dbq "npcs in Solitude"
+skqe dbq "how many REFR in the city of Whiterun"
+skqe dbq "what is placed in the city of Markarth"
+skqe dbq "what is in Blackreach"
+```
+
+## A field's value (plugins)
+
+| Family | Example |
+|---|---|
+| {type} with {field} {value} | `skqe dbq "weapons with damage 99"` |
+| {field} of {form} | `skqe dbq "what is the damage of IronSword"` |
+
+One row per record with the field and its value ([[skqe dbq|skqe-dbq#a-fields-value-one-row-per-record]]).
+
+```powershell
+skqe dbq "weapons with damage 99"
+skqe dbq "what is the damage of IronSword"
+```
+
+## What a record carries: inventory (plugins)
+
+| Family | Example |
+|---|---|
+| how many {type} have {item} in their inventory | `skqe dbq "how many npcs have IronSword in their inventory"` |
+| which {type} have {a kind of item} in their inventory | `skqe dbq "which npcs have a weapon in their inventory"` |
+| how many {filter} {type} in {plugin} have {a kind of item} in their inventory | `skqe dbq "how many female npcs in Skyrim.esm have a weapon in their inventory"` |
+
+One row per record: how many items, whether they are held directly or only through leveled lists, and an example item. The first line gives the counts (directly / only through leveled lists).
+
+```powershell
+skqe dbq "how many npcs have IronSword in their inventory"
+skqe dbq "which npcs have a weapon in their inventory"
+skqe dbq "how many female npcs in Skyrim.esm have a weapon in their inventory"
 ```
 
 ## Plugins and files

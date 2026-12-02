@@ -30,7 +30,7 @@ skqe invalid-refs
 
 ```text
 752 invalid references in 79 plugins
-database: D:\...\2026-11-26_160920_plugin.db (remembered, built 2026-11-26T22:10:56Z)
+database: C:\...\2026-11-26_160920_plugin.db (remembered, built 2026-11-26T22:10:56Z)
 left out: 2 to Skyrim.esm object IDs below 000800 (engine forms; --include-engine-ids keeps them)
 
       56  Skyrim.esm
@@ -82,7 +82,7 @@ whether anything uses the record that holds it.
 | `holder_in_cell` | whether that record sits in a CELL, WRLD or DIAL (a placed object, a cell, a dialogue line) |
 
 ```json
-{"database":"D:\\...\\2026-11-26_160920_plugin.db","database_source":"remembered","built_at":"2026-11-26T22:10:56Z","schema_version":"19","load_order_source":"...\\plugins.txt","stale":false,"plugin_filter":["FollowerMod.esp"],"total":310,"skipped_engine_ids":0,"skipped_unused":0,"plugins":[{"plugin":"FollowerMod.esp","load_order":2117,"count":310}],"refs":[{"plugin":"FollowerMod.esp","form":"FollowerMod.esp:000801","type":"NPC_","edid":"AAEMVilja","field":"VMAD","points_to":"FollowerMod.esp:000033","target_plugin":"FollowerMod.esp","reason":"undefined","holder_used":false,"holder_in_cell":false}, ...]}
+{"database":"C:\\...\\2026-11-26_160920_plugin.db","database_source":"remembered","built_at":"2026-11-26T22:10:56Z","schema_version":"19","load_order_source":"...\\plugins.txt","stale":false,"plugin_filter":["FollowerMod.esp"],"total":310,"skipped_engine_ids":0,"skipped_unused":0,"plugins":[{"plugin":"FollowerMod.esp","load_order":2117,"count":310}],"refs":[{"plugin":"FollowerMod.esp","form":"FollowerMod.esp:000801","type":"NPC_","edid":"AAEMVilja","field":"VMAD","points_to":"FollowerMod.esp:000033","target_plugin":"FollowerMod.esp","reason":"undefined","holder_used":false,"holder_in_cell":false}, ...]}
 ```
 
 ## More examples
@@ -103,9 +103,9 @@ database: ...
 ### As CSV
 
 ```powershell
-skqe invalid-refs --plugin "MyMod.esp;MyPatch.esp" --csv --out D:\skqe-work\refs.csv
+skqe invalid-refs --plugin "MyMod.esp;MyPatch.esp" --csv --out C:\skqe-work\refs.csv
 skqe invalid-refs --csv --summary
-skqe invalid-refs --json --out D:\skqe-work\invalid_refs.json
+skqe invalid-refs --json --out C:\skqe-work\invalid_refs.json
 ```
 
 ### Only what something uses; engine IDs too
@@ -126,7 +126,7 @@ left out: 598 held by records nothing references (--used-only)
 ### A given database
 
 ```powershell
-skqe invalid-refs --db D:\skqe-work\lo.db --summary
+skqe invalid-refs --db C:\skqe-work\lo.db --summary
 ```
 
 ### Filter in PowerShell

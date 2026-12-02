@@ -23,9 +23,9 @@ skqe export "<Data folder>\Skyrim.esm" --type WEAP --fields EDID,FULL,DATA.damag
 ```
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --fields EDID,FULL,DATA.damage,DATA.value --csv
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --form 00012EB7 --fields EDID,DATA
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --fields EDID,FULL,DATA.damage,DATA.value --csv
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form 00012EB7 --fields EDID,DATA
 ```
 
 ```text
@@ -101,9 +101,9 @@ exact match (`SNAM.faction` works too, and the output keeps the name you asked f
 gives `null`.
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:000F60 --fields EDID,CTDA[0].func_idx,CTDA[1]
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:01367B --fields EDID,SNAM.Faction,SNAM[1].Faction
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --fields KWDA[0],KWDA[1]
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:000F60 --fields EDID,CTDA[0].func_idx,CTDA[1]
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:01367B --fields EDID,SNAM.Faction,SNAM[1].Faction
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --fields KWDA[0],KWDA[1]
 ```
 
 ```json
@@ -125,7 +125,7 @@ Brackets need no quoting in PowerShell or Git Bash.
 ### Every weapon to a CSV file
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --fields EDID,FULL,DATA.damage --csv --out D:\skqe-work\weapons.csv
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --fields EDID,FULL,DATA.damage --csv --out C:\skqe-work\weapons.csv
 ```
 
 ### A vanilla record your mod overrides
@@ -133,7 +133,7 @@ skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\S
 Name the form by its owner: `Skyrim.esm:0AF227` is a vanilla cell that the example mod overrides.
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --form Skyrim.esm:0AF227 --fields EDID
+skqe export "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form Skyrim.esm:0AF227 --fields EDID
 ```
 
 ```json
@@ -147,7 +147,7 @@ A form the plugin doesn't hold is reported on stderr (`no such form in MyMod.esp
 ### Several plugins at once
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:0132AA,Skyrim.esm:01367B "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Dawnguard.esm" --form Dawnguard.esm:002B74 --fields EDID,PNAM
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:0132AA,Skyrim.esm:01367B "C:\...\Skyrim Special Edition\Data\Dawnguard.esm" --form Dawnguard.esm:002B74 --fields EDID,PNAM
 ```
 
 ```json
@@ -161,7 +161,7 @@ skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\S
 ### A long list from a file
 
 ```powershell
-skqe export --request D:\skqe-work\npcs.txt --data "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data" --fields EDID,PNAM --out D:\skqe-work\headparts.json
+skqe export --request C:\skqe-work\npcs.txt --data "C:\...\Skyrim Special Edition\Data" --fields EDID,PNAM --out C:\skqe-work\headparts.json
 ```
 
 `npcs.txt` (plugin names are found in `--data`; a path is used as it is):
@@ -170,22 +170,22 @@ skqe export --request D:\skqe-work\npcs.txt --data "D:\SteamLibrary\steamapps\co
 [Skyrim.esm]
 Skyrim.esm:0132AA, Skyrim.esm:01367B
 # comments are fine; a list can span lines
-[D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp]
+[C:\...\Skyrim Special Edition\Data\MyMod.esp]
 MyMod.esp:000800 Skyrim.esm:0AF227
 ```
 
 ### A random sample, and the same sample again
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type NPC_ --limit 25 --random --fields EDID,PNAM
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type NPC_ --limit 25 --random --seed 42 --fields EDID,PNAM
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --limit 5
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type NPC_ --limit 25 --random --fields EDID,PNAM
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type NPC_ --limit 25 --random --seed 42 --fields EDID,PNAM
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --limit 5
 ```
 
 ### Leveled list entries
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type LVLI --fields EDID,LVLO.reference,LVLO.level --limit 10
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type LVLI --fields EDID,LVLO.reference,LVLO.level --limit 10
 ```
 
 ```json
@@ -199,7 +199,7 @@ skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\S
 `--fields LVLO[0]`.
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type LVLI --fields EDID,LVLO[0] --limit 1
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type LVLI --fields EDID,LVLO[0] --limit 1
 ```
 
 ```json
@@ -211,14 +211,14 @@ skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\S
 ### Every faction of every NPC
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type NPC_ --fields EDID,SNAM.Faction --limit 10
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type NPC_ --fields EDID,SNAM.Faction --limit 10
 ```
 
 ### Names beside coded values: `--labels`
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type PACK --fields EDID,PKDT --labels --limit 5
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type COBJ --fields EDID,CTDA --labels --limit 5
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type PACK --fields EDID,PKDT --labels --limit 5
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type COBJ --fields EDID,CTDA --labels --limit 5
 ```
 
 ```json
@@ -235,8 +235,8 @@ skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\S
 ### Numbers as the Creation Kit shows them: `--display`
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type WTHR --fields EDID,DATA.wind_speed,DATA.sun_damage --limit 5
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type WTHR --fields EDID,DATA.wind_speed,DATA.sun_damage --display --limit 5
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type WTHR --fields EDID,DATA.wind_speed,DATA.sun_damage --limit 5
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type WTHR --fields EDID,DATA.wind_speed,DATA.sun_damage --display --limit 5
 ```
 
 ```json
@@ -250,7 +250,7 @@ lists every field that has one ([[Plugin Database Schema|Plugin-Database-Schema]
 ### Book text: `--psv`
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type BOOK --fields EDID,FULL,DESC --psv --out D:\skqe-work\books.psv
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type BOOK --fields EDID,FULL,DESC --psv --out C:\skqe-work\books.psv
 ```
 
 ```text
@@ -263,7 +263,7 @@ Conjure Dremora Lord"
 ### Placed references and their positions
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\MyMod.esp" --type REFR --fields NAME,DATA.pos_x,DATA.pos_y,DATA.pos_z --out D:\skqe-work\refs.json
+skqe export "C:\...\Skyrim Special Edition\Data\MyMod.esp" --type REFR --fields NAME,DATA.pos_x,DATA.pos_y,DATA.pos_z --out C:\skqe-work\refs.json
 ```
 
 ```json
@@ -276,7 +276,7 @@ skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\M
 ### Two types at once
 
 ```powershell
-skqe export "D:\SteamLibrary\steamapps\common\play-Skyrim Special Edition\Data\Skyrim.esm" --type WEAP,ARMO --fields EDID,FULL --csv --limit 20
+skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type WEAP,ARMO --fields EDID,FULL --csv --limit 20
 ```
 
 `--limit` counts records of the plugin in file order, whatever their type.

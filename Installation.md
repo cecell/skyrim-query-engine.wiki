@@ -45,7 +45,7 @@ skqe export --help
 ```
 
 ```text
-skqe 0.97
+skqe 0.98
 GPL-3.0. Credits and third-party notices: THIRD_PARTY_NOTICES.md
 data files (SKQE_DATA, next to the exe, then ...):
   patterns.json        ...
@@ -66,6 +66,7 @@ column is the file it read). `skqe help` lists every command;
 | `ut_reference.sql` | lookup tables: enum names, flag names, condition functions (`--labels`, the databases' `ut_*` tables) |
 | `search_filters.txt` | which folders [[skqe search|skqe-search]] looks in for each file type |
 | `dbq_families.json` | the question templates of [[skqe dbq|skqe-dbq]] |
+| `localized_fields.csv` | the fields [[skqe dump-strings|skqe-dump-strings]] reads (`data\localized_fields.csv` in the repository) |
 
 They are built into the released `skqe.exe`. A copy on disk wins: first in the folder the environment variable
 `SKQE_DATA` names, then next to `skqe.exe`. To use another pattern catalog for one command, add
@@ -86,7 +87,7 @@ skqeedit help
 ```
 
 ```text
-skqeedit 0.97
+skqeedit 0.98
 nif-ffi 1.5.0 (56f2c5e4de18)
 ```
 
