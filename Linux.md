@@ -22,15 +22,18 @@ Not sure? `ldd --version` prints the glibc version on its first line.
 
 ## Download and run
 
-Get `skqe-<version>-linux-x86_64.tar.gz` from [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/198184)
-(the file named "Skyrim Query Engine (Linux)", under Main files) or the
-[releases page](https://github.com/cecell/skyrim-query-engine/releases). Then:
+Get it from [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/198184) (the file named "Skyrim Query
+Engine (Linux)", under Main files) or the [releases page](https://github.com/cecell/skyrim-query-engine/releases). The
+same folder comes two ways: `skqe-<version>-linux-x86_64.zip` (Nexus and GitHub; Nexus takes no `.tar.gz`) and
+`skqe-<version>-linux-x86_64.tar.gz` (GitHub). Then:
 
 ```sh
-tar xzf skqe-<version>-linux-x86_64.tar.gz
+unzip skqe-<version>-linux-x86_64.zip          # or: tar xzf skqe-<version>-linux-x86_64.tar.gz
 cd skqe-<version>-linux-x86_64
 ./skqe --version
 ```
+
+`unzip` and `tar` both keep `skqe` executable. If a graphical archive tool loses that, run `chmod +x skqe`.
 
 So that `skqe` works from any folder, which is how every example on this wiki writes it, add the folder to your
 PATH, for example at the end of `~/.bashrc`:
@@ -39,7 +42,8 @@ PATH, for example at the end of `~/.bashrc`:
 export PATH="$PATH:$HOME/skqe-<version>-linux-x86_64"
 ```
 
-To check the download, compare it with `SHA256SUMS-linux.txt` from the release: `sha256sum -c SHA256SUMS-linux.txt`.
+To check the download, compare it with `SHA256SUMS-linux.txt` from the GitHub release (it lists both files):
+`sha256sum -c --ignore-missing SHA256SUMS-linux.txt`.
 
 **Steam Deck:** switch to Desktop Mode and use Konsole. The home folder is writable, so unpack skqe there; no
 developer mode or `pacman` is needed.

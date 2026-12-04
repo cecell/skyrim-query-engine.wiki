@@ -79,12 +79,12 @@ skqe info "<Data folder>\Skyrim.esm" --patterns "C:\Tools\my-patterns.json"
 ## Linux
 
 skqe runs on 64-bit Linux with glibc 2.38 or newer (Ubuntu 24.04 and later, current SteamOS and Arch). Get
-`skqe-<version>-linux-x86_64.tar.gz` from the same places, unpack it and run `./skqe`. Everything about the Linux
+`skqe-<version>-linux-x86_64.zip` (or the `.tar.gz` from GitHub), unpack it and run `./skqe`. Everything about the Linux
 build is on its own page: **[[Linux]]**.
 
 ## Check the download
 
-Each release has `SHA256SUMS.txt` (the Windows files) and `SHA256SUMS-linux.txt` (the Linux tarball). Compare with
+Each release has `SHA256SUMS.txt` (the Windows files) and `SHA256SUMS-linux.txt` (the Linux zip and tar.gz). Compare with
 `Get-FileHash <file>` in PowerShell, or `sha256sum -c SHA256SUMS.txt` in a Linux or Git Bash shell. The release
 notes link each file's VirusTotal report.
 
