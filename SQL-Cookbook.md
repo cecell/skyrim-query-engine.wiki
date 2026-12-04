@@ -267,7 +267,10 @@ SELECT p.path, d.width, d.height, d.format FROM dds d JOIN files f USING (file_i
 
 ## Both databases together
 
-Open the asset database and attach the plugin database; they join on `path` and plugin names.
+Open the asset database and attach the plugin database; they join on `path` and plugin names. It works the other way
+round too: from the plugin database, `ATTACH 'assets.db'` and join on `path`, to find a form's files or a file's users.
+The plugin database's `asset_refs.path` is normalized exactly like the asset database's paths (lower case, backslashes,
+relative to Data), so the join is a plain equality.
 
 ### 28. The winning file of every mesh IronSword names
 

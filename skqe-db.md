@@ -147,7 +147,7 @@ order, and the database then records that one.
 
 **What it looks at:** every plugin's size and write time, and for localized plugins their strings files (loose or in
 a BSA). A plugin whose write time alone changed is checked by CRC. Then: added and changed plugins are decoded (only
-those) and their old rows removed; removed plugins lose their rows; moved plugins are not re-read (only winners are
+those) and their old rows removed (found through the key indexes); removed plugins lose their rows; moved plugins are not re-read (only winners are
 recomputed); a light-flag change re-reads the plugin and every plugin that lists it as a master. Winners,
 fts_names, asset_refs, plugin facts, invalid_refs, itm and rebuild data follow.
 
@@ -155,8 +155,10 @@ fts_names, asset_refs, plugin facts, invalid_refs, itm and rebuild data follow.
 35% of the load order's bytes (`--max-share`), the schema, catalog or Data folder differ, an index sync uses was
 dropped, or a COED owner changed record type. `--no-rebuild` refuses then instead; `--dry-run` only reports.
 
-Measured on a 2,734-plugin load order (fresh build 118 s): nothing changed 1.4 s, 20 plugins moved 1.2 s, 3 added +
-3 removed + 5 moved 3.6 s.
+Measured on a 2,734-plugin load order (4.98 million forms, 3.4 GB; fresh build 118 s): nothing changed 1.4 s, 20
+plugins moved 1.2 s, 3 added + 3 removed + 5 moved 3.6 s, two large plugins (62,000 forms) removed 7.6 s, 152
+plugins (a quarter of the bytes, 940,000 forms) removed 45 s. Each synced database compared equal to a fresh build
+(718 tables, 33 million rows).
 
 ```powershell
 skqe db sync --db C:\skqe-work\lo.db --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --dry-run
@@ -197,7 +199,16 @@ Runs in the foreground (Ctrl+C stops) and watches, read-only, the folders each d
 When files change it waits until nothing has changed for `--quiet-ms` (default 3000) and no changed file is still
 open for writing, so a mod manager deploying thousands of files, or the game rewriting plugins.txt at launch, is one
 change. Then it prints what changed and syncs (`db sync` / `assets sync`), or asks first. plugins.txt rewritten with
-the same lines is no change.
+the same lines is no change. A folder whose change notices overflow is reported as "look again", and the sync finds
+what changed. A plugin database ignores files it doesn't read (meshes, textures). Without `--auto` or `--ask` it
+uses the saved choice in `%LOCALAPPDATA%\skqe\settings.json` and asks for it the first time.
+
+On a scratch load order, an edited plugin was reported 0.41 s after the write (0.4 s quiet period) and synced in
+0.1 s; 3,000 files written over 2.3 s gave one report 0.9 s after the last.
+
+**For programs that embed it.** The watching engine is also C++ library code (`src/db_watch.h`): a `DbWatcher` with a
+"changes pending" callback, and `Sync`. The dbq console and other host programs use it. You don't need it to run
+`skqe db watch`.
 
 ```powershell
 skqe db watch --db C:\skqe-work\lo.db --db C:\skqe-work\assets.db
@@ -235,7 +246,8 @@ watch.mode = ask (...\skqe\settings.json)
 ## Compare two databases: `db compare`
 
 Whether two databases of the same kind hold the same rows: plugin numbers, form keys and ids are compared by what
-they name; row ids, build times and ANALYZE statistics are left out. Lists the tables that differ with sample rows.
+they name (also the form keys, field paths and FormIDs inside JSON and union columns); every table is compared; row
+ids, build times, timestamps and ANALYZE statistics are left out. Lists the tables that differ with sample rows.
 Exit code 0 = the same. (This is how sync is tested against fresh builds.)
 
 ```powershell

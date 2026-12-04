@@ -6,8 +6,13 @@ files: each form's texts, and each distinct text once with the texts that are ne
 ## What it does
 
 `skqe dump-strings <plugin> [<plugin>...] [options]` reads every field that holds player-visible text (the fields
-listed in `data\localized_fields.csv`: `FULL`, `DESC`, `INFO.NAM1` and so on) and writes two files you can translate,
-proofread or normalize:
+listed in `data/localized_fields.csv`: `FULL`, `DESC`, `INFO.NAM1` and so on) and writes two files you can translate,
+proofread or normalize. `data/localized_fields.csv` holds 83 `RECORD.SIGNATURE` paths on 53 record types, each with
+the string table it reads (names, descriptions, dialogue lines, messages, quest log entries...). Every string of the
+80 Bethesda plugins' tables (all 9 languages) is reached by one of them, except a few orphans the Creation Kit left
+in the tables (`lstring_audit` checks this). The two files, written to `--out-dir` and named after the first plugin,
+are `<name>.strings_by_form.json` and `<name>.strings.json` (`<name>` is the base name; `--name` changes it). Where
+the text comes from:
 
 - a **localized plugin**'s text is read from its `.STRINGS`, `.DLSTRINGS` and `.ILSTRINGS` tables (loose, or in its
   `.bsa`);
@@ -48,7 +53,8 @@ wrote C:\skqe-work\strings\HearthFires.strings.json (0.3 MB)
 | `--quiet` | no summary |
 
 `--no-by-form` together with `--no-by-string` leaves nothing to write: skqe says so and writes nothing. With
-`--no-forms` and `--no-similar` the by-string file is the plain numbered list of texts.
+`--no-forms` and `--no-similar` the by-string file is the plain numbered list of texts. `skqe dump-strings --help`
+has the details.
 
 ## Output
 
@@ -82,6 +88,10 @@ replace the earlier ones.
 | `text` | the text |
 | `forms` | every form and field the text is in (with `plugin` when several plugins are dumped) |
 | `similar` | the numbers of the other texts that are at least `--similarity` like it: near-duplicates worth making the same |
+
+The similarity search only compares texts whose lengths allow the ratio, and passes them through a cheap
+character-count filter first, on up to 16 threads: Skyrim.esm's 56,000 distinct texts take a fraction of a second.
+Plugins are numbered in the order given and records in file order.
 
 ## More examples
 

@@ -99,7 +99,9 @@ owner    = form_key >> 24
 object ID = form_key & 0xFFFFFF
 ```
 
-It is the same in every table whichever plugin a reference was read from, so joins are plain integer joins.
+It is computed from the bytes, and it is the same in every table whichever plugin a reference was read from, so
+joins are plain integer joins. `plugin_no` is a stable id, not a position: after a `db sync` it no longer follows
+load order (`plugins.load_order` does).
 
 ```powershell
 sqlite3 C:\skqe-work\lo.db "SELECT form, form_key, form_key >> 24 AS owner_no, printf('%06X', form_key & 0xFFFFFF) AS object_id, recorded_in FROM forms_v WHERE edid = 'IronSword';"

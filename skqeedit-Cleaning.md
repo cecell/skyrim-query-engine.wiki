@@ -15,9 +15,15 @@ Remove ITM (identical to master) records, undelete deleted references, and fix w
 All of them need the masters' files (`--data`): an ITM is judged against the master's copy, and a deleted reference
 is restored from it. Each writes a new file (`--out`) or reports (`--dry-run`); the input is never changed.
 
+Cleaning reads the masters' records, so it needs `--data` (or `data` in the op) and every master of the plugin there.
+Without them it is refused: `needs_data` when no data folder is given, `master_missing` when a master's file is not in
+it.
+
 ## Clean: ITMs and deleted references
 
-`clean` runs `undelete-refs`, then `clean-itm` on the result. With `--dry-run`: the report of what it would change.
+`clean` runs `undelete-refs`, then `clean-itm` on the result, in that order, so a cell that holds an undeleted
+reference stays. With `--dry-run`: the report of what it would change. The result lists every change (`remove-itm`,
+`undelete-ref`, the header facts), the records left and why (`skipped`), and `counts`.
 
 ```powershell
 skqeedit clean "<Data folder>\MyMod.esp" --data "<Data folder>" --out "<out folder>\MyMod.esp"
@@ -56,7 +62,8 @@ and each change, for example:
 
 Removes every record skqe's ITM detection lists (compared as xEdit's Quick Auto Clean does, minus its known false
 positives): children first, a parent only once no record is left under it, empty groups with them. HEDR's count,
-INCC and ONAM follow; masters stay. Refused while a master is missing.
+INCC and ONAM follow; masters stay. Refused while a master is missing. An ITM here is an override identical to the
+master's record that no master in between changes. The op runs again on its result until nothing is listed.
 
 ```powershell
 skqeedit clean-itm "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
@@ -72,6 +79,14 @@ Every deleted placed reference (REFR, ACHR and the other placed types) that over
 as the latest master version that is not deleted, **initially disabled**, with the player as its enable parent
 (opposite); `z` is set to -30000 unless the reference is persistent. Skipped and listed: injected references, a base
 form that does not exist, the plugin's own references. Deleted NAVM, LAND and other records are counted, never touched.
+
+More exactly:
+
+- The restored body is the latest master version that is not deleted (FormIDs as the plugin stores them, the form
+  version of that version).
+- `XTEL` and any other enable parent go. `ONAM` follows.
+- Also skipped and listed in `skipped`: what the op does not write, namely a master version without `DATA`, a text
+  field such as a map marker's name, and a FormID of a plugin that is not a master.
 
 ```powershell
 skqeedit undelete-refs "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
@@ -108,6 +123,21 @@ fix: {"ok":true,"changes":[{"form":"MyMod.esp","what":"set-header","field":"vers
 ```
 
 `--fix` alone fixes errors only (here there are none: "nothing to fix"); naming a code fixes it at any severity.
+Several codes are separated by commas:
+
+```powershell
+skqeedit check X.esp --fix MASTER_ORDER,HEDR_170 --out Y.esp
+```
+
+- Fixes run only when asked. Each is an ordinary op, listed with its before and after.
+- Warnings and notes are fixed only when their codes are named.
+- What was asked for and not done is listed as `not fixed`, with the reason: a count whose field is too narrow for its
+  list (`COUNT_MISMATCH`), Skyrim.esm (never removed as an unused master), and a plugin with `HEDR` 0.94 (made for the
+  2011 game), which never gets a 1.71 header stamp, since its records need converting to the SE layout first
+  ([[Ops Reference|skqeedit-Ops]], `upgrade-le`).
+- When nothing can be fixed safely, nothing is saved and the exit code is 1. When the saved result still has errors,
+  the exit code is 1 too.
+- Data that a tool other than the Creation Kit wrote is reported, never adopted and never "restored".
 
 ```powershell
 skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix NOPE --dry-run

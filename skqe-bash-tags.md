@@ -8,7 +8,15 @@ The Wrye Bash tags of plugins, computed from their records, as a `BashTags.csv`.
 plugin's overrides with the copy they override and writes the tags that describe what it changes: the columns
 `"Plugin","Bash Tags"`, one row per plugin that has tags, the tags in one quoted cell separated by `", "`. It only
 reads. `skqe --bash-tags ...` is the same command. `skqeedit profile --bash-tags-csv` is the same engine and writes the
-same bytes ([[skqeedit Analysis|skqeedit-Analysis#profile-what-a-mod-does]]).
+same bytes ([[skqeedit Analysis|skqeedit-Analysis#profile-what-a-mod-does]]). It is a thin wrapper over the tag
+engine of `skqeedit profile`: the same code, the same tag table and the same writer, so `skqeedit profile --no-itm
+--bash-tags-csv` and this command write the same bytes.
+
+The tags are the Wrye Bash tag names (`Names`, `Stats`, `Delev`, `C.Water`...). The tag table is
+`data/bash_tags.csv`: one rule per row (`tag`, `record`, `field`, `flag_bit`, `mode`, `fid`), saying which record
+type and field a tag looks at and how it compares them (the `mode` column: against any master's copy, against the
+winning copy, list entries added, removed or changed, and so on). `Delev`, for example, looks at the leveled list
+entries only. With `--tags-compat analyzer` the rules come from `data/bash_tags_analyzer.csv` instead.
 
 **The input** is one of:
 
@@ -58,7 +66,7 @@ On stderr: `bash-tags: 1 plugin(s) read, 0 not, 0 skipped, 1.4 s`.
 | `--data <folder>` | the Data folder: for names, and for the masters of a plugin (after the plugin's own folder). Default: the saved one, else the installed game's, else the plugin's own folder |
 | `--load-order <file>` | plugins.txt, for picking the copy of a record a plugin overrides (the last in load order among its masters). Default: the input `.txt`, else the game's own plugins.txt (5 vanilla + `Skyrim.ccc` + plugins.txt), else the masters' own list order. Needs the Data folder |
 | `--out <file>` | write the CSV there (default: the console). Refused in the game's folder or a Data folder |
-| `--tags-compat analyzer` | the rules of the earlier analyzer instead of Wrye Bash's meanings (the default); a tag that is a substring of an earlier one is left out of the row, as that analyzer's writer does |
+| `--tags-compat analyzer` | the rules of the earlier analyzer (`data/bash_tags_analyzer.csv`) instead of Wrye Bash's meanings (the default, `data/bash_tags.csv`); a tag that is a substring of an earlier one is left out of the row, as that analyzer's writer does |
 | `--all-plugins` | with a `.txt`: every plugin it lists, active or not |
 | `--threads N` | default: one per core, at most 16 |
 | `--include-bethesda` | also scan the Bethesda plugins |
@@ -123,6 +131,8 @@ Write it elsewhere and copy it where Wrye Bash or your mod manager wants it your
 ## Exit codes
 
 0; 1 when no plugin could be read; 2 for a refused command line.
+
+`skqe bash-tags --help` has the details.
 
 ## See also
 - [[skqeedit Analysis|skqeedit-Analysis]] — `skqeedit profile`: the tags with their evidence

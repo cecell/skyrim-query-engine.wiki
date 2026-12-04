@@ -29,11 +29,22 @@ skqeedit has its own test program (`skqeedit_tests.exe`), and `skqeedit selfchec
 
 ## Damaged and hostile files
 
-A damaged plugin is refused with the reason (exit code 1). A subrecord whose bytes don't fit its pattern comes out as
-raw hex. Sizes and counts from the file are checked before use, so a damaged or crafted file cannot make skqe read out
-of bounds or allocate gigabytes. The project's CI fuzzes the reader for 5 minutes on every push. skqe only reads; skqeedit never writes
+Every size and count skqe reads from a file is checked before it is used, so a damaged or crafted file cannot make
+skqe read out of bounds or allocate gigabytes:
+- group and record sizes, against their parent group and the file;
+- a compressed record's claimed size, against what deflate can produce (and 256 MB);
+- list counts, against the bytes left;
+- strings files and plugin headers, against sane limits.
+
+BSAs are read with [bsa-reader](https://github.com/cecell/bsa-reader), which validates every table.
+
+- **A plugin that can't be read** is refused with a reason, for example "damaged plugin: a group at offset 1234 has
+  an impossible size" (exit code 1). `build-db` reports it, records the reason in `plugins.load_error`, leaves its
+  rows out entirely, and builds the rest.
+- **A subrecord whose bytes don't fit its pattern** is kept raw: `"#0A1B..."` in exports, a BLOB in
+  `subrecord_raw.bytes` in a database. The rest of the record still decodes. The project's CI fuzzes the reader for 5 minutes on every push. skqe only reads; skqeedit never writes
 into a Data folder or the game folder and never replaces its input.
 
 ## See also
 - [[Concepts]] · [[Troubleshooting and FAQ|Troubleshooting]]
-- [README: how far to trust it](https://github.com/cecell/skyrim-query-engine/blob/main/README.md#how-far-to-trust-it)
+- [[Pattern Catalog|Pattern-Catalog]] — how fields are decoded

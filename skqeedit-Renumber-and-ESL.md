@@ -32,6 +32,28 @@ Every renumbering writes a **FormID map document** (`skqe-ESLification\<plugin>.
 `--map-doc <file>` elsewhere; `--no-map-doc` skips it, not recommended): later runs (apply-map on dependents,
 `--dependents`, undo) follow the renumbering through it.
 
+More rules of the ranges:
+
+- The range follows the number of own records, even when the header would allow `0x001`: 2,048 or fewer take
+  `0x800`-`0xFFF`, so no dependent needs `HEDR` 1.71. For 2,049 to 4,095 records, an older header is refused with
+  "resave in the Creation Kit first (header 1.71)", and a plugin with no master with "does not fit".
+- Own records: records injected under a master's index are not own. With `HEDR` below 1.71 (or with no master),
+  records below 0x800 are not own either (Skyrim.esm forms, or the engine's own), so they are neither counted nor
+  moved.
+- Own IDs that references name but no record holds (broken references) are never given out. If they leave too little
+  room in `0x800`-`0xFFF`, the range falls back to `0x001`-`0xFFF` when `HEDR` 1.71 and a master allow it (`0x800`-`0xFFF`
+  is filled first and only the overflow goes below `0x800`), else the run is refused.
+- `already_light`: `--force true` passes that refusal and nothing else. `--force-identity` and `--force-possible` are
+  separate flags.
+- With `--dependents`, IDs that patches of the load order inject into the plugin are not kept free: such a patch is
+  anomalous, reported and never honoured.
+- The next object ID of a light plugin (`HEDR` 1.71, a master) is always set, also when nothing moved: the lowest free
+  ID from 0x800 (from 0x001 when the plugin holds IDs below 0x800), past IDs that broken references name, so a new
+  record stays in `0x800`-`0xFFF` (0x1000 and a warning when the range is full). `refresh-header` and `check` use the
+  same rule.
+- `NAVI` navmesh info entries keep their order.
+- `--esl` without a successful compact sets no flag.
+
 ## Compact a plugin to the light range
 
 ```powershell
@@ -85,6 +107,58 @@ already in that range keep their IDs. With `--dependents`, IDs patches inject in
 skqeedit renumber "C:\...\Skyrim Special Edition\Data\MyMod.esp" --start 000900 --out C:\skqe-work\renumbered\MyMod.esp
 ```
 
+`renumber --start <hex>` works for a full (not light) plugin too, and is otherwise as `compact-light`: the same map
+document (map source `skqeedit renumber`), `--dependents`, cells moved to their new block.
+
+- N is the number of records it renumbers plus the IDs patches inject into it (with `--dependents`).
+- With `HEDR` 1.70 or no masters, records below 0x800 are left alone and not counted, and the start must be 0x800 or
+  more.
+- Records already at start through start + N keep their IDs. The rest, lowest old ID first, take the free IDs from the
+  start upward.
+- Refused when start + N - 1 would pass 0xFFFFFF (0xFFF for a light plugin).
+- The next object ID follows the last new ID (from 0x800 again past 0xFFFFFF) and is past every own record the map
+  keeps.
+- An own object ID that references point at but no record holds is never given out: renumbered, they would name the
+  record that takes it.
+
+## What a renumbering does to the rest of the plugin
+
+- **Interior cells follow their new ID.** An interior `CELL` lives in the block (object ID mod 10) and sub-block
+  ((object ID / 10) mod 10) of its object ID. A renumbered cell moves to the block and sub-block of its new ID, its
+  child group (references, navmeshes) with it, in the renumbered plugin and in every dependent that overrides it.
+  Blocks and sub-blocks are made in ascending order and removed when left empty; `HEDR`'s count follows.
+- **Duplicate FormIDs are refused.** A plugin with two records of one FormID (`duplicate_formids`) is not renumbered by
+  `apply-map` or `compact-light`: both would take one new ID.
+- **Files named by FormIDs are not renamed.** Renumbered `NPC_` (FaceGen `.nif` / `.dds` under `facegendata`), `INFO`
+  (voice files under `sound\voice\<plugin>`) and `QUST` (`seq\<plugin without extension>.seq`) records leave those
+  files on the old IDs. The result (`files_to_rename`, a warning) and the map document list them, old and new path.
+  Renaming them, and regenerating the seq file, is up to you. A dependent that overrides a renumbered `NPC_` or `INFO`
+  is told the same.
+- **Map rows are checked.** A renumbered record's new ID is never 0, never past 0xFFF, and not below 0x800 when the
+  plugin's `HEDR` is 1.70 or it has no masters (1.71 with a master allows 0x001 up). A map that renumbers rather than
+  compacts says so (`renumber` in its map source or in the row's `how`): its new IDs may go past 0xFFF, unless the
+  plugin is light (ESL flag or `.esl`). After a renumbering `HEDR`'s next object ID is past every own ID that a broken
+  reference names (no record holds it), so no new record takes one. IDs are hex, 1 to 6 digits (7 to 8 only with the
+  top byte 00), no sign, no spaces.
+
+## The map document
+
+The map document is always written. `--no-map-doc` skips it, which is not recommended: without it later runs
+(`apply-map` on dependents, `--dependents` updates, undo) cannot follow the renumbering, and the result carries a note
+saying so.
+
+- It is `skqe-ESLification\<plugin>.json` and `.csv` beside the output plugin (`--map-doc <file>` puts it elsewhere);
+  the result says where.
+- The map document, the string tables and the plugin move into place together. When any of them can't, none is
+  replaced (an earlier map document, tables and plugin stay as they were) and no output is left behind.
+- It holds the map with the size, time and CRC32 of the file before and after, and for each dependent updated its own
+  before and after and the part of the map it uses, and the anomalous patches with what they hold.
+- Keep it and publish it with the plugin: it is what updates plugins made against the old IDs later.
+- An existing document is added to only when it renumbers the same records to the same IDs. One of another map is
+  refused (move it away, or use `--map-doc`).
+- Editor IDs are written as UTF-8 (the plugin's Windows-1252 converted). An older document with the raw bytes reads
+  the same.
+
 ## Apply a map to a dependent
 
 `apply-map` applies a FormID map document (`.json` or `.csv`) to a plugin: on the map's own plugin its records take
@@ -124,6 +198,64 @@ skqeedit apply-map "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --map C:
 Other options: `--force-identity true`, `--force-possible true` (values holding a renumbered ID where the catalog marks
 no FormID), `--map-doc`, `--no-map-doc`, `--dependents` (as above), `--allow-missing`, `--accept-injections <patch>`.
 
+### What `apply-map` does and checks
+
+- Applied to the plugin itself, a map renumbers its records and sets `HEDR`'s next object ID after the last new ID (at
+  least 0x800, past any ID a record already holds). Applied to a plugin that has it as a master, it points every
+  reference and override at the new IDs.
+- With `--dependents --load-order <plugins.txt> --data <folder>` it does both in one go: the plugin (the one given must
+  be the map's plugin), then every plugin of the load order that has it as a master.
+- **All is checked first:** the ops, and every file that would be written (an existing output without `--overwrite`, an
+  output over an input, a game Data folder, a folder that can't be made). If any is refused, nothing is written.
+- Plugins the load order lists that are missing from `--data`, or don't read, refuse the run too (their dependents
+  would stay on the old IDs) unless `--allow-missing`. The result lists them either way.
+- A copy of the map's plugin that already holds the map's records at their new IDs (with the map's types and editor
+  IDs) is taken as renumbered and left alone. Partly renumbered, a new ID holding another record, or a map without
+  types to confirm it: refused (`map_mismatch`), never renumbered a second time.
+
+**Which copy.**
+
+- The plugin itself must be the copy the map was made from (CRC32), else it is refused unless `force-identity`. The
+  renumbered copy is left alone.
+- A dependent is checked against your copy of the renumbered plugin (`--target-file <file>`, or the one in `--data`).
+  It must be the compacted copy the map names (CRC32), or hold every renumbered record at its new ID with the map's type
+  and editor ID. In the second case a warning says it is not the file the map names and lists the records the map
+  doesn't know: an edited compacted copy.
+- Compactions of one plugin differ (which plugins were loaded changes which IDs are free), so a map fits only the
+  compacted file it was made with. A mismatch (`target_mismatch`) is refused unless `force-identity`.
+- Values holding a renumbered record's ID where the catalog marks no FormID (a field that does not belong in that
+  record, or a gap in the catalog: report it) are refused unless `force-possible`.
+- `force` alone means `force-identity` only. With `--dependents` the force flags given apply to the plugin and to every
+  dependent alike, so what was checked is what is written.
+
+**What a dependent may hold of the renumbered plugin** (its index on a record or in a field). An old ID of the map (one
+of the plugin's records) is rewritten. Anything else did not exist in the copy the map was made from:
+
+- A record at an ID the map doesn't list as an old ID is injected. That includes an ID that is only a *new* ID of the
+  map, with one exception, which is the rule: when the record has the type and editor ID the map gives the record at
+  that new ID, the dependent was made for a compacted copy of the plugin (it overrides that record at its new place).
+  It is reported as `made_for_compacted_copy`, not as an injection. A copy the map lists as already updated (by CRC32)
+  holds new IDs by right and is left alone.
+- A reference to an ID that is only a new ID (`new_id_references`), or to an ID the map doesn't list inside the range
+  of its new IDs (`dangling_references`), is refused: once renumbered it would name whatever record the map puts there.
+  Outside that range it is a warning (a record this version of the plugin doesn't have).
+- An injected record on an ID the map gives one of the plugin's records is listed with that record (the two would
+  collide).
+- These plugins are anomalous patches, almost always made for another version. They are left as they were and
+  reported, in the result and in the map document, as patches to replace. With `--dependents` the other plugins are
+  still updated.
+
+**`--accept-injections <patch>`** (once per patch). If you review an injecting patch and decide the injections are
+valid, this gives the injected records IDs counting down from 0xFFF, lowest old ID first, provided every one of those
+IDs is free in the renumbered plugin (else nothing is written).
+
+- They join the map as rows marked `injected by <patch>; accepted by the user`, so the patch and everything that points
+  at those records follow the same map.
+- They don't count for the plugin's next object ID. The result and the map document say how many IDs the next object ID
+  has left before it reaches them.
+- With `compact-light`, the patch's injections are found against the plugin as it is (what the run without the flag
+  reports), not against the new map.
+
 ## Which plugins depend on it
 
 ```powershell
@@ -137,7 +269,10 @@ that is a mod of its own** (never into Data), and can be undone.
 
 ### 1. Plan (read-only)
 
-Is the plugin eligible, and what would it touch? Writes `<dir>\plan.json` (a stamp of every plugin read: size, CRC32,
+Is the plugin eligible (not light already, the records fit a light range, no dependent that needs a Creation Kit
+resave first), and what would it touch in every dependent of Data, active or not? The plan lists records to visit,
+overrides, expected changes, injected records (anomalous patches) and CRITICAL references no record answers (told
+apart from patches made for the compacted copy when the catalog holds the map). Writes `<dir>\plan.json` (a stamp of every plugin read: size, CRC32,
 SHA-256) and the map as `X.esp.json`, `X.esp.csv` and `X.esp_FormIDMap.txt`. Exit 0 eligible, 2 with the STOP
 reasons (`already_light`, `too_many_records`, `bad_master_index`, `dependent_header`, `dependent_unreadable`).
 
@@ -160,8 +295,8 @@ eslify plan: MyMod.esp
 plan-check: C:\skqe-work\plan-mymod\plan.json still describes Data
 ```
 
-`plan-check` (read-only): does the plan still describe Data (every stamped plugin, the listing of Data's plugins,
-plugins.txt, patterns.json, the exe and the plan's own map files)? Exit 0 yes, 2 with what changed.
+`plan-check <dir>` (read-only) says whether the plan still describes Data. It checks every stamped plugin, the listing of Data's plugins,
+plugins.txt, patterns.json, the exe and the plan's own map files. Exit 0 yes, 2 with what changed.
 
 ### 2. Run
 
@@ -223,7 +358,10 @@ Then deploy the out folder as a mod (after the original mod, so its plugins win)
 `eslify verify <plan dir> --compacted <folder>`: first `plan-check`, then every plugin of the folder against the
 originals the plan stamped: records the plan did not list byte-identical, listed ones decode to the planned values,
 no old FormID left, the groups as they were, all of TES4, the ESL flag on the target. Writes `<plan dir>\verify.txt`;
-exit 0 passed, 2 failed.
+exit 0 passed, 2 failed. It also checks the subrecord order of the listed records, that every plugin of the plan is
+accounted for, that nothing was added, lost or taken twice, and the next object ID. The folder can come from
+`compact-light --esl --dependents --out` as well as from `eslify run`. (`apply-map --map` also reads the catalog's own
+`X.esp_FormIDMap.txt`.)
 
 ```powershell
 skqeedit eslify verify C:\skqe-work\plan-mymod --compacted C:\skqe-work\eslified

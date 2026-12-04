@@ -23,7 +23,7 @@ and examples for PowerShell, Git Bash with jq, and Python.
 | `skqe diff` | one object: `copies`, `header`, `summary`, `forms` ([[skqe diff|skqe-diff#output]]) |
 | `skqe search --json` | one object per path: `path`, `copies` (`archive`, `in`, `size`) |
 | `skqe invalid-refs --json` | one object: `database`, `stale`, `total`, `plugins`, `refs` ([[skqe invalid-refs|skqe-invalid-refs#output]]) |
-| `skqe dbq --json` | one object: `interpreted`, `result`, `total`, `columns`, `rows` |
+| `skqe dbq --json` | one object: `interpreted`, `result`, `total`, `columns`, `rows`. Scripts use `skqe dbq "..." --db x.db --json`: no state is kept |
 | `skqe staging --json` | one object: `data`, `manager`, `staging`, `source`, `deployed`, `also_found` |
 | `skqe db sync --json` | one object: `action`, `added`, `changed`, `removed`, `moved`, `seconds` |
 | skqeedit ops | one object: `plugin`, `results` (`ok`, `changes`, `warnings`, `code`, `message`), `ok`, `saved` ([[skqeedit Overview|skqeedit-Overview#the-result]]) |

@@ -76,7 +76,7 @@ So `--value '{"remove":["Is CharGen Face Preset"]}'` (or bit number `2`) is what
 
 ## Why a reference must be persistent
 
-`skqeedit why <plugin> --form F [--data <folder>] [--load-order <plugins.txt> | --db <x.db>] [--json]`. A placed
+`skqeedit why X.esp --form F` (full form: `skqeedit why <plugin> --form F [--data <folder>] [--load-order <plugins.txt> | --db <x.db>] [--json]`). A placed
 reference (REFR, ACHR, PGRE and the other placed types) is persistent when record flag 0x400 is set. The Creation Kit
 makes one persistent for a fixed set of reasons: its base object (map markers, X markers and the other built-in
 markers...), its own data (a teleport door...), and every form that points at it (linked references, enable parents,
@@ -107,6 +107,15 @@ No reason found: nothing searched needs this reference to be persistent.
 Exit 0 (reasons or none), 1 (not a placed reference, not found), 2 (usage). The same reasons are check rules
 `P-001` .. `P-062` ([[check and rules|skqeedit-check]]).
 
+- The reasons' texts are `persistence_reasons.csv`, next to the exe.
+- `check` reports a temporary reference that has a reason (one rule per reason id, `P-001` to `P-062`), a persistent
+  exterior reference where no cell has land in a world that has land (`P-090`), and, at `--validation info`, a
+  persistent reference with no reason (`P-091`).
+- Ops ask two questions through `confirm` ([[skqeedit Overview|skqeedit-Overview#refusals-force-and-questions]]):
+  `persistence_needed` (clearing Persistent on a reference that has a reason; `force` does not pass it) and
+  `make_persistent` (a field now points at a temporary reference: confirmed, it is made persistent). Both carry the
+  reasons in the result.
+
 ## Groups and records in file order: `tree`
 
 One line per group and record: group type and label; record type, stored FormID, flags, form version and the
@@ -127,10 +136,11 @@ GRUP 0 MGEF
 
 ## Edit a record from a menu: `edit`
 
-`skqeedit edit <plugin> --form F [--data <folder>] [--load-order <plugins.txt>] [--db <x.db>].. [--overwrite]
-[--keep-going] [--ascii] [--no-color]`: a terminal menu over one record, for people. Its values are numbered and grouped
-by subrecord; a number edits one (an enum: pick an option; flags: toggle; others: a value checked against its range).
-Every change is one `set` op. A question (`cell_crossing`, `unknown_area`) is asked: 1 Yes, 2 Yes and don't show this
+`skqeedit edit X.esp --form F` (full form: `skqeedit edit <plugin> --form F [--data <folder>] [--load-order <plugins.txt>] [--db <x.db>].. [--overwrite]
+[--keep-going] [--ascii] [--no-color]`): a terminal menu over one record, for people. Its values are numbered and grouped
+by subrecord 1..N; a number edits one (an enum: lists its options with the current one marked; flags: a `[x]` / `[ ]`
+list to toggle; others: a prompt that states the valid range). A bad value is refused with the reason and asked again.
+Every change is one `set` op, as `apply` runs it. A question (`cell_crossing`, `unknown_area`) is asked: 1 Yes, 2 Yes and don't show this
 again, 3 No, 4 No and don't show this again.
 
 | Command | Does |
@@ -157,8 +167,8 @@ skqeedit edit "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:00
 `skqeedit nif inspect <mesh> [--what header,bounds,textures,strings,skin,extra,collision|all] [--data <folder>]
 [--load-order <plugins.txt>] [--game-winner]`: the NIF library's facts about one mesh as JSON on stdout (default
 sections: header, bounds, textures); the file it came from on stderr (`source: ...`). `<mesh>` is a file, a path under
-the Data folder (the loose file, else the archive of the Data folder that holds it), or `<archive>.bsa:<path in the
-archive>`. A name that could mean two files is refused with the choices; `--game-winner` takes the one the game loads.
+the Data folder (the loose file, else the archive of the Data folder that holds it), or 
+`<archive>.bsa:<path in the archive>`. A name that could mean two files is refused with the choices; `--game-winner` takes the one the game loads.
 Exit 1 when the mesh is refused (not found, ambiguous, over 64 MiB, damaged, not Skyrim LE/SE), 2 usage.
 
 ```powershell
@@ -179,6 +189,23 @@ source: C:\...\Skyrim Special Edition\Data\Skyrim - Meshes0.bsa:meshes\armor\iro
 ```text
 nif-ffi 1.5.0 (56f2c5e4de18)
 ```
+
+`nif version` says which NIF library this build has (`skqeedit --version` says it too). The command is read-only. A
+mesh the library cannot read (damaged, another game's format) exits 1 with the reason. The sections:
+
+| Section | Holds |
+|---|---|
+| `header` | versions, engine, block types, string table |
+| `bounds` | the box of the renderable geometry in raw floats, with the variants that include the root node's own transform or leave hidden shapes out, and the shapes it skipped with the reason |
+| `textures` | per shape, in file order, every slot of its texture set, its material file, an effect shader's texture |
+| `strings` | every string with where it lives |
+| `skin` | bones and body-part slots |
+| `extra` | addon nodes, furniture markers, `BSXFlags`, `BSBound`, ... |
+| `collision` | Havok collision objects, their shapes and box |
+
+The NIF library is a Rust static library (`nif-ffi`) built from a pinned source checkout. A build without it still
+works and says "NIF support not built" ([[Building from Source|Building-from-Source]]). The library also has a
+byte-exact whole-string replacement, meant for the FaceGen files of an ESLified plugin. No command uses it yet.
 
 ## See also
 - [[Ops Reference|skqeedit-Ops]] — what `set` takes, by kind

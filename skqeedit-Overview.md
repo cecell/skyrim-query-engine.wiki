@@ -13,6 +13,23 @@ it) or into the game's folder itself, never replaces its input, and leaves every
 it was. The same rule covers every file it writes: string tables, FormID map documents, CSV reports. Every op is
 all or nothing.
 
+**Saving.** The output goes to a temp file, which is read again, and only then renamed into place. skqeedit refuses
+the input itself (judged by file ID, so a hard link to it counts), any `Skyrim Special Edition\Data` folder, and an
+existing file without `--overwrite`.
+
+**A separate program.** `skqe` only reads. `skqeedit` is a separate exe and library (`skqe_edit`), and nothing that
+links `skqe` links it. It writes `.esm`, `.esp` and `.esl`.
+
+**Bytes are the truth.** A plugin is a tree over its original bytes. Nothing is rebuilt from decoded values: an
+unedited group or record is copied from the input, compressed ones included, and an edit changes the smallest run of
+bytes. So what a Creation Kit save loses (`REFR.XLOC` lock counts, `WRLD.OFST`, `RNAM`, `NAM0` / `NAM9`, `TES4.ONAM`,
+`XCLW` fractions) cannot be lost here: no code path rewrites them.
+
+**One path for every caller.** Every op is a JSON object, so a script, the command line and a later UI share one entry
+(`Editor::Apply` in `src/edit/ops.h`), with undo, redo and structured results. A compact reference for scripts and
+assistants (the ops, the one input syntax of each value kind, the error codes, `describe`) is
+[SKQEEDIT_REFERENCE.md](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md).
+
 **Two ways to run ops:**
 
 - **One op from flags:** `skqeedit <op> <plugin> --key value ... (--out <file> | --dry-run)`. Each `--key value`

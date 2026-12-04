@@ -1,6 +1,6 @@
 # Installation
 
-Download, unzip, run in a terminal. skqe needs 64-bit Windows 10 or 11, or 64-bit Linux ([Linux](#linux)), and nothing else.
+Download, unzip, run in a terminal. skqe needs 64-bit Windows 10 or 11, or 64-bit Linux ([[Linux]]), and nothing else.
 
 ## What it does
 
@@ -78,32 +78,15 @@ skqe info "<Data folder>\Skyrim.esm" --patterns "C:\Tools\my-patterns.json"
 
 ## Linux
 
-skqe runs on 64-bit Linux with **glibc 2.38 or newer**: Ubuntu 24.04 and later, current SteamOS and Arch (Ubuntu
-22.04 is too old). Get `skqe-<version>-linux-x86_64.tar.gz` from [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/198184)
-(the Linux file) or the [releases page](https://github.com/cecell/skyrim-query-engine/releases), then:
+skqe runs on 64-bit Linux with glibc 2.38 or newer (Ubuntu 24.04 and later, current SteamOS and Arch). Get
+`skqe-<version>-linux-x86_64.tar.gz` from the same places, unpack it and run `./skqe`. Everything about the Linux
+build is on its own page: **[[Linux]]**.
 
-```sh
-tar xzf skqe-<version>-linux-x86_64.tar.gz
-cd skqe-<version>-linux-x86_64
-./skqe --version
-```
+## Check the download
 
-Put the folder on your PATH (for example in `~/.bashrc`: `export PATH="$PATH:$HOME/skqe-<version>-linux-x86_64"`)
-so that `skqe` works from anywhere. The data files are built in, as on Windows.
-
-Every command works as on Windows; the examples on this wiki are written for PowerShell, so on Linux use `/` in
-paths and your shell's quoting. What differs:
-
-- **Case:** Skyrim's paths ignore case, and skqe matches plugin, master, `Strings`, BSA and asset names ignoring
-  case on Linux too.
-- **The game and plugins.txt** are found in your Steam library (`~/.steam/steam`, `~/.local/share/Steam`, Flatpak
-  Steam) and its Proton prefix (`steamapps/compatdata/489830/pfx/...`); `--data` and `--load-order` always work.
-- **Settings and databases** live in `~/.config/skqe` and `~/.local/share/skqe` instead of `%LOCALAPPDATA%\skqe`.
-- **skqeedit** is Windows-only for now.
-
-The full list, and how to build it yourself, is in the repository's
-[BUILDING-LINUX.md](https://github.com/cecell/skyrim-query-engine/blob/main/BUILDING-LINUX.md). This is the first
-Linux release: feedback is welcome on the Nexus page or as a GitHub issue.
+Each release has `SHA256SUMS.txt` (the Windows files) and `SHA256SUMS-linux.txt` (the Linux tarball). Compare with
+`Get-FileHash <file>` in PowerShell, or `sha256sum -c SHA256SUMS.txt` in a Linux or Git Bash shell. The release
+notes link each file's VirusTotal report.
 
 ## skqeedit
 

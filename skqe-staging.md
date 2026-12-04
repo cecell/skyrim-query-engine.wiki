@@ -49,7 +49,7 @@ deployed: yes
 | `--data <folder>` | the game's Data folder. Default: the saved one, else the installed game, from the registry |
 | `--manager vortex\|mo2` | only look for that manager (a saved staging folder is ignored) |
 | `--json` | one JSON object: `data`, `manager`, `staging`, `instance`, `profile`, `source`, `deployed`, and `also_found` for anything else found |
-| `--set-data <folder>` | save the Data folder for every later command |
+| `--set-data <folder>` | save the Data folder for every later command (`skqe staging --set-data <folder>`; it beats detection) |
 | `--set-staging <folder>` | save the staging folder for every later command |
 | `--clear` | forget the saved folders |
 | `--show` | list the saved folders |

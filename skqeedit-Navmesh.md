@@ -88,6 +88,26 @@ skqeedit finalize-navmesh "C:\...\Skyrim Special Edition\Data\HearthFires.esm" -
 {"plugin":"C:\\...\\Data\\HearthFires.esm","results":[{"ok":true,"counts":{"doors_changed":0,"navi_entries":0,"navmeshes_changed":0,"splits":0},"finalize":{"cell":"HearthFires.esm:011CB3","exterior":false,"grid":"ck","plan":true,"navmeshes_changed":[],"navmeshes_unchanged":["HearthFires.esm:011CC8", ...],"doors_changed":[],"doors_linked":[{"door":"HearthFires.esm:012027", ...}], ...}}], ...}
 ```
 
+The full form: `finalize-navmesh --cell Owner.esm:XXXXXX --data <Data> --load-order <plugins.txt> [--plugin out.esp]`.
+What it does, in detail:
+
+- The stale portals and door links are stripped.
+- The portals along an exterior cell's four borders are made again. A neighbour's vertex that lies along a border edge
+  splits that edge first, after the `split_tjunction` question.
+- The triangle grids are rebuilt (`--grid ck|safe`).
+- The doors whose teleport marker lies in the cell are linked (door link, triangle flag, `XNDP`).
+- A changed navmesh gets the cover list and the door `XNDP` that saving gives it.
+- The cell's `NAVI` entries and island bounds are rebuilt. `NVPP` is copied and no `NVSI` is written. The simplified
+  bounds of overlapping navmeshes are not computed, and a warning names them.
+- The load order is the game's (`--load-order` plugins.txt: starred lines, Skyrim.ccc, masters first).
+- It writes only the records whose bytes change, as overrides of what the load order has.
+- It reports instead of acting on: disconnected parts (with what the Creation Kit would split off) and one-way portals.
+- A navmesh with no triangles is the `empty_navmesh` question (`--empty-navmeshes ask|delete|keep`). Only an override
+  the plugin holds is deleted. A new empty navmesh is dropped, as the Creation Kit does not save it.
+- Clockwise triangles are listed. `--clockwise rewind` turns over the observed cases.
+- `--plan true` reports without writing.
+- `add-sub` and `remove-sub` of a whole navmesh `NVNM` are refused (`navmesh_geometry`) unless `force`.
+
 Reference: [finalize a cell](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#finalize-a-cell-finalize-navmesh).
 
 ## Drop, undelete or delete a navmesh
@@ -128,6 +148,24 @@ skqeedit move-vertex "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --form
 ```json
 {"plugin":"C:\\...\\Data\\HearthFires.esm","results":[{"ok":false,"code":"folded_triangle","message":"HearthFires.esm:011CC8: 1 triangle(s) would turn over (their points run the other way round): 1012 (confirm folded_triangle, or force folded_triangle, to write it)","confirm":"folded_triangle"}],"ok":false,"ms":158}
 ```
+
+More on the geometry ops:
+
+- A NAVM's `NVNM` decodes with `{x, y, z}` vertices. `move-edge` takes `triangle`, `edge`, `a`, `b`: both end points of
+  a triangle's edge. `snap-edge-to-cell-border` puts an open edge of an exterior navmesh onto the nearest cell line,
+  and only takes an open edge that faces the border.
+- `set` of `NVNM.vertices[i]` (or `.x` / `.y` / `.z`), of `NVNM.triangles[i].v0..v2`, and of the whole `NVNM` by `--raw`
+  is the same op, with the same checks.
+- They refuse indices out of range and non-finite values.
+- They ask a question where a move would leave a triangle degenerate (also seen from above) or turn it over, take a
+  vertex out of an exterior navmesh's cell, or carry the end of a portal edge past its 16-unit tolerance. `confirm`
+  names the question, or `force` names it: `"force":"too_far"`. A bare `force` passes none.
+- The result's `stale` lists the derived data now out of date: the triangle grid, edge links and door links on the moved
+  vertices, portals other navmeshes hold into those triangles, the neighbour cells of a border, the NAVI entry. Nothing
+  is rebuilt.
+- `check` has rules for broken geometry (`C-NAVM-002` to `006`, `012` to `017`; `C-NAVM-017` is what judges an
+  undecodable `NVNM`) and for the links, portals, info map, doors and overlap of navmeshes (`C-NAVM-018` and up,
+  to 055 with the road paths; `navmesh-world`, `navmesh-report`).
 
 Reference: [navmesh geometry](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#navmesh-geometry-move-vertex-move-edge-snap-edge-to-cell-border).
 

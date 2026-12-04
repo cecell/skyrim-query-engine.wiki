@@ -143,6 +143,136 @@ The rule families: `A-...` value rules per record type, `P-001` .. `P-091` persi
 ([[Inspect a record|skqeedit-Inspect#why-a-reference-must-be-persistent]]), `X-...-CYCLE` cycles, `C-NAVM-018` ..
 `C-NAVM-055` navmesh integrity ([[Navmesh|skqeedit-Navmesh]]).
 
+## The structural finding codes
+
+Checking never changes the file. Every finding has a stable code, a severity, the form and field, one line on what was
+found, what the game or the Creation Kit does with it, and its fix if there is one. `--json` gives one object per
+plugin with the same fields. Severity: **error**, the game or the Creation Kit crashes, or data is lost; **warning**, it
+reads something other than what was written; **note**, harmless (or nothing known to read it).
+
+| Code | Severity | What | Fix |
+|---|---|---|---|
+| `NOT_A_PLUGIN` | error | no TES4 header: zero-filled, a web page, an archive, ... | |
+| `DAMAGED_STRUCTURE` | error | a group or record size that runs past its group or the file | |
+| `DAMAGED_RECORD` | error (warning for trailing bytes) | a record whose fields don't add up to its size | |
+| `COMPRESSED_WONT_INFLATE` | error | a compressed record that will not inflate | |
+| `MASTER_MISSING` | error | a master not in the `--data` folder (default: the plugin's own) | |
+| `MASTER_ORDER` | warning | a master listed after masters that depend on it (one finding per misplaced master; not the Creation Kit's order, but no crash from it is established: such plugins are found active in real load orders) | `sort-masters` |
+| `MASTER_GROUP_ORDER` | warning | a plugin of the masters group (`.esm`, `.esl`, the ESM flag) listed after ones that aren't (masters whose files are missing are not judged) | `sort-masters` |
+| `MASTER_UNUSED` | note | no FormID points at it | `clean-masters` (never removes Skyrim.esm) |
+| `MASTER_DUPLICATE` | note | the same master listed twice | |
+| `HEADER_DAMAGED` | error | a damaged header: `HEDR` missing, twice, not first or not 12 bytes; a `MAST` empty, without NUL, twice or naming the plugin; a master without its 8-byte `DATA`; two `CNAM` / `SNAM` or one without NUL. One finding with the list; every op refuses the plugin (`bad_header`) | |
+| `LOCALIZED_DAMAGE` | error | a localized plugin with text fields that hold no 4-byte string ID (another size, or four bytes of text that are no ID of its table): a Creation Kit save of a localized plugin leaves it so. One finding with the count and the first fields | |
+| `LOW_ID_WITHOUT_171` | error | an own record with an object ID below 0x800 while `HEDR` is below 1.71: read as Skyrim.esm's | `set-header` 1.71 (none for `HEDR` 0.94) |
+| `LOW_ID_REF_WITHOUT_171` | error | a reference to such an ID of a master other than Skyrim.esm (index 00 below 0x800 is the engine's own) | `set-header` 1.71 (none for `HEDR` 0.94) |
+| `LOW_ID_NO_MASTER` | error (a record), warning (a reference) | a plugin with no masters (other than Skyrim.esm) holds a record, or a reference to an object ID, below 0x800: the game reads it as the engine's own form, whatever the version | |
+| `HEDR_170` | note | `HEDR` 1.70: a Creation Kit save writes 1.71 and changes nothing else | `set-header` 1.71 |
+| `HEDR_094` | note | a 2011-game header | |
+| `HEDR_VERSION_UNKNOWN` | error | a version other than 0.94, 1.70 and 1.71 (the Creation Kit refuses one newer than 1.71) | |
+| `HEDR_COUNT` | note | the record count is not the number of records and groups | `refresh-header` |
+| `NEXT_OBJECT_ID` | note | the next object ID is not past the highest own object ID | `refresh-header` |
+| `NEXT_OBJECT_ID_LIGHT` | note | a light plugin (ESL flag or `.esl`) whose next object ID (low 24 bits) is past 0xFFF: the next new form would not fit (every Creation Club light plugin has one) | |
+| `TOP_GROUP_LABEL` | error | a top group whose label is not the type of the records directly in it | |
+| `ONAM_MISSING`, `ONAM_EXTRA` | warning, note | master-group plugins: `ONAM` lists every override of a non-persistent placed reference (actors included), `LAND` and `NAVM` that isn't deleted, as Bethesda's masters do; deleted ones and `DIAL` / `INFO` / `SCEN` / `DLBR` overrides may be listed too | `refresh-header` |
+| `PARTIAL_FORM` | warning | record flag 0x4000 on a `CELL`, `WRLD` or `DIAL` (the types it is Partial Form on): the Creation Kit reads none of the override's fields | |
+| `UNNAMED_RECORD_FLAG` | note | record flag 0x4000 on any other type, where it has no name | |
+| `INVALID_REF` | warning | a FormID that names no record: in this plugin, or (with the masters' files) in its owner or a later master. Skyrim.esm's object IDs below 0x800 (the engine's own forms) are not looked for | |
+| `WRONG_TYPE` | warning | a FormID naming a record of a type its field doesn't hold, where that is known (the table `set` and `add-item` check against; a condition's parameters by its function, its run-on reference a placed reference, a global comparison value a `GLOB`, as `set` and `add-condition` check them) | |
+| `LEVELED_CYCLE` | error | see [Cycles](#cycles-in-detail) | |
+| `TEMPLATE_CYCLE` | error | see [Cycles](#cycles-in-detail) | |
+| `WORLD_PARENT_CYCLE` | error | see [Cycles](#cycles-in-detail) | |
+| `LOCATION_PARENT_CYCLE` | error | see [Cycles](#cycles-in-detail) | |
+| `PERK_CHAIN_CYCLE` | error | see [Cycles](#cycles-in-detail) | |
+| `CK_CRASH_FIELD` | error | a field signature the Creation Kit crashes on when it loads it there: `XPPA` on cells and placed projectiles, `XAPR` on cells, `PACK` `PKDD`, `PKPT`, `PKE2` with `PKFD` | |
+| `COUNT_MISMATCH` | error or warning | see [Count mismatches](#count-mismatches-in-detail) | `set` of the count |
+| `SUBRECORD_UNDECODABLE` | warning | a subrecord that does not decode with the catalog, or has bytes left past its layout: names the subrecord and how many bytes are left over (or the reason it does not read). Navmeshes (`NVNM`) are judged by `C-NAVM-017`, and text stored where a localized plugin keeps a string ID by `LOCALIZED_DAMAGE`. It can mean damage, or a layout the catalog does not know | |
+| `SUBRECORD_UNKNOWN_LAYOUT` | warning | a subrecord that only decodes through a catalog raw fallback: a size or value union with explicit cases (SNDR `FNAM`: 1 and 4 bytes) whose default is raw bytes under the reserved id `unexpected_size`. Names the subrecord, its size and the cases the catalog knows. A field named `unknown` (an undocumented field) is never reported | |
+| `ITEM_NOT_CLOSED` | warning | an item that runs to an end marker (a quest alias `ALST` / `ALLS` .. `ALED`, a perk entry `PRKE` .. `PRKF`) whose end marker never comes: another such item opens first, or the record ends | |
+| `MEMBER_OUTSIDE_ITEM` | warning | a field written only inside an item that runs to an end marker (a quest alias's `ALRT`, `ALFL`, ...; a perk entry point's `EPFT`, `PRKC`, ...) standing outside every such item | |
+| `PERSISTENT_GROUP_NOT_FLAGGED` | warning | a reference in a cell's persistent group without the Persistent flag | |
+| `FLAGGED_IN_TEMPORARY_GROUP` | note | the Persistent flag on a reference in a temporary group | |
+
+### Cycles in detail
+
+- **`LEVELED_CYCLE`**: leveled lists that reach themselves through their entries (`LVLO` entries of count 1 or more
+  naming a leveled list of any type: `LVLI`, `LVLN`, `LVSP`; the game's evaluator recurses into an entry of any of
+  them, so LVLI -> LVLN -> LVLI is a cycle too), a list that holds itself included. It is judged within the plugin or,
+  with the masters' files, through the masters' lists (each form's winning copy). One finding per strongly connected
+  group, with a shortest cycle and the members (shortened past 100). A group the game can't leave (chance none 0, from
+  `LVLD` or a readable `LVLG` global; and every list uses all its entries, `LVLF` exactly 0x04, or has only entries that
+  lead back into the group) is described as a crash, any other as not a certain crash. A spell list (`LVSP`) says no
+  crash was found in the game code and the list can never resolve. Rules `X-LVLI-CYCLE`, `X-LVLN-CYCLE`,
+  `X-LVSP-CYCLE`.
+- **`TEMPLATE_CYCLE`**: an `NPC_` whose template chain (`TPLT`, through `NPC_` records only; a leveled actor list ends
+  it) returns to a member (one finding per group), itself included. The game copies every template at startup and
+  crashes. Rule `X-NPC_-TPLT-CYCLE`.
+- **`WORLD_PARENT_CYCLE`**: a world whose parent chain (`WNAM`) returns to a member while every world in the loop takes
+  its parent's land, LOD or climate (`PNAM` bits 0x01, 0x02, 0x10). The game freezes or crashes when it asks a world of
+  the loop for it. Rule `X-WRLD-WNAM-CYCLE`.
+- **`LOCATION_PARENT_CYCLE`**: a location whose parent chain (`PNAM`) returns to a member. The game freezes on a
+  location test or a cell's music lookup. Rule `X-LCTN-PNAM-CYCLE`.
+- **`PERK_CHAIN_CYCLE`**: a perk whose next-perk chain (`NNAM`) returns to a member. The game freezes when the skills
+  menu shows it. Rule `X-PERK-NNAM-CYCLE`.
+
+### Count mismatches in detail
+
+`COUNT_MISMATCH` is a structural count that disagrees with its list, in every record, changed or not: one finding per
+record and count field, naming both numbers (`KSIZ is 2, the record holds 3 KWDA`).
+
+- The severity is the matching validation rule's (so editing its row changes it). For a count no rule covers, it is an
+  **error** where the game reads the list through the count or crashes on a wrong one, and a **warning** where the game
+  repairs or ignores it or no game read was found (the reference lists each family and its evidence).
+- Errors: `KSIZ`, `COCT` above its entries (the game uses every counted slot: a crash), `PRKZ`, `CITC`, `XRMR`,
+  `XWCN` / `XWCS`, `QNAM` and IMAD's key array counts.
+- Warnings: `LLCT` (the game keeps its own counter and repairs it), `COCT` below its entries, `SPCT`, `DEST.count`,
+  `PKCU`, `PRCB`, `IDLC` and MGEF's counter effects.
+- A quest alias that holds `CNTO` with no `COCT` is by design, not a finding.
+- The validation rules that say the same of the same count are left out, so a count is reported once.
+- Fix: `set` of the count to the list's length (`--fix`: the errors with no code named, the warnings when
+  `COUNT_MISMATCH` is named; no `force` needed), each as its own fix. One that is refused is listed as not fixed and
+  the others are saved. Listed as not fixed, with the reason: a list longer than its count's field holds (a one-byte
+  `LLCT` with more than 255 entries), a missing count (add it), a count the catalog has no field for, the procedure
+  tree.
+
+## Cycles across a load order, in detail
+
+`check X.esp --data <Data> --load-order <plugins.txt>` judges the cycles with every active plugin of the order, the
+last copy of each form winning.
+
+- The order is the game's and `skqe build-db`'s, from one shared function (`skqe::LoadOrder`): the five base masters,
+  `Skyrim.ccc` beside the Data folder, then the starred (`*`) lines of `plugins.txt` (an unstarred line is inactive, so
+  a list with no star has no active plugin), with every master (ESM flag, `.esm`, `.esl`) before the other plugins
+  whatever the file says. `why --load-order`, `list-dependents` and the dependents options use the same function.
+- A finding is reported for a plugin when its copy is the winner of one of the group's members. It shows an example
+  cycle through one of them, and names every plugin whose copies make the group.
+- Without `--load-order` a plugin is judged with its own masters only (a plugin missing from the order says so in
+  `skipped`).
+- `--cycles-only` (with `--load-order`) builds the graph once for the whole order and reports only the cycles, skipping
+  the per-plugin checks. It takes seconds for the whole order. With no plugin named, every plugin of the order is
+  reported.
+- A check run that names several plugins reads each base master once.
+
+## The validation layer in detail
+
+`check` judges each value: is it one the Creation Kit and the game can use? The rules are data: `validation_rules.csv`
+next to `skqeedit.exe` (`data/` in the repository), one row per rule.
+
+- A row has the rule's id, its severity (`error`, `warning`, `info`), the fields it applies to, where the value sits in
+  the field (a path through the catalog's pattern), the condition, and what a valid value is in plain English.
+- The condition is a small expression in `v`: `0 <= v <= 100`, `v in {0, 1, 2}`, `v & ~0x3F == 0`,
+  `v is None or target_type(v) in {'KYWD'}`, `v == count('LVLO')`, and so on.
+- A severity is changed by editing its row.
+- Rules an expression can't say are checked in code, each tied to its rule id (`status` `code`). Rows with `status`
+  `off` are not checked and say why.
+- Each value a rule rejects is a finding whose code is the rule id, with the form, the field, the value, what a valid
+  one is and why it matters in the Creation Kit or the game.
+- A rule on a FormID's target reads the masters' files (`--data`). A value that can't be judged (a FormID naming no
+  record, a target in a master that can't be read) is counted per cause in the report.
+- A bad row of the rule file (a severity other than the three, an expression that does not parse or is nested too deep)
+  is skipped and named. Every other rule still runs.
+- `--fix` fixes structural findings only. Rule findings have no automatic fix, and naming a rule id says so. It exits 1
+  on what it could not fix structurally.
+
 ## Findings added in 0.98
 
 | Code | Severity | Reports |

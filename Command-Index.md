@@ -187,7 +187,8 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `--json`, `--csv` | for scripts |
 | `--sql`, `--new`, `--ascii`, `--selftest` | show SQL; not a follow-up; plain lines; self-test |
 
-(Its help also names `db build --in`.)
+(Its help also names `db build --in`.) In the console: `/sql`, `/csv`, `/json`, `/good`, `/bad`, `/what <word>`, and
+`teach <word> = key:value ...` ([[skqe-dbq#teach-it-your-own-words]]).
 
 ### skqe build-assets and skqe assets
 

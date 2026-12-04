@@ -156,7 +156,11 @@ A normal (header-only) corpus database holds:
 | `ref_pos` | placed references with their position and grid: `x`, `y`, `grid_x`, `grid_y`, `cell_owner`, `cell_obj` |
 | `grid_cells` | `world_owner`, `world_obj`, `grid_x`, `grid_y`, `cell_owner`, `cell_obj` |
 
-`owners.id` names form owners; the `*_named` views show the names.
+`owners.id` names form owners; the `*_named` views (`records_named`, `cells_named`) show the names. The tables are
+plain SQLite with integer keys, so they load into another database as they are. `skqe help corpus` lists their
+columns. A header-only corpus holds, for each record, its type, FormID (owner + object ID), flags, the WRLD / CELL /
+DIAL it sits in and whether it is new or an override; for each CELL its EditorID, world and grid; for each WRLD its
+EditorID; and the position of the placed references in a world's persistent cell.
 
 ## The full dump: `--full`
 

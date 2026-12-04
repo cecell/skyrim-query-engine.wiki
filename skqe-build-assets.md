@@ -13,6 +13,12 @@ database and join on `paths.path` and plugin names ([[SQL Cookbook|SQL-Cookbook#
 Files are only read: Data and staging folders are never written. The database is built as `<file.db>.building`
 and moved over `<file.db>` when the build succeeds.
 
+How it reads: folders are walked from directory listings with their NTFS file IDs (no file is opened for that), file
+headers are read by a thread pool, largest work first, and one thread writes. The real Data folder (870,401 loose
+files, 892 BSAs, 1.53 million rows) builds in about 100 seconds and 1.3 GB. To use it with a plugin database, run
+`ATTACH` on one from the other and join on `paths.path` and plugin names. With `--mo2` it does for every asset file
+what `skqe build-db --mo2` does for plugins.
+
 ## Quick examples
 
 ```powershell
@@ -41,7 +47,7 @@ skqe build-assets --out C:\skqe-work\assets_staging.db --data "C:\...\Skyrim Spe
 | `--mo2 <instance> --profile <name>` | an MO2 instance (the folder with `ModOrganizer.ini`): every mod folder, enabled flags and priority from the profile's `modlist.txt`, overwrite highest, the profile's plugins.txt and inis. With nothing deployed in Data, winners come from the virtual Data |
 | `--load-order <file>` | plugins.txt (its active plugins, after the base masters and `Skyrim.ccc`): which plugin BSAs load. Default: the MO2 profile's, else every plugin in Data |
 | `--hash` | SHA-256 of every file (packed: of its unpacked bytes). Off by default: it reads everything |
-| `--skip e1,e2` | leave out extras: `nif_textures`, and the indexes `files_path`, `files_root`, `files_archive`, `paths_kind` |
+| `--skip e1,e2` | leave out extras (on by default): `nif_textures`, and the indexes `files_path`, `files_root`, `files_archive`, `paths_kind`, `paths_name` (a file by its name alone) and `nif_textures_path` (which meshes use a texture) |
 | `--threads <n>` | read threads. Default: the `build.threads` setting, else logical cores - 1 |
 | `--quiet` | no progress output |
 | `--desc`, `--stamp`, `--diagnostic`, `--no-diagnostic`, `--comment` | snapshot names and the stats file, as in build-db ([[Snapshots and Settings|Snapshots-and-Settings]]) |
@@ -68,15 +74,30 @@ command line.
 |---|---|
 | `roots` | where files come from: `kind` (data / staging / overwrite), `name`, `path`, `manager`, `enabled`, `priority`, `file_count`, `total_size`, `max_mtime` |
 | `paths` | every normalized relative path once (lower case, backslashes, relative to Data): `dir`, `name`, `ext`, `kind` (texture, mesh, audio, voice, script, animation, plugin, archive, strings, interface, facegen, bodyslide, other) |
-| `files` | every copy of every file: `path_id`, `root_id`, `archive_id` (the BSA it is packed in; NULL = loose), `size` (packed: unpacked), `packed_size`, `mtime`, `in_data`, `is_winner`, `hash`, `error` |
-| `archives` | per BSA: `version`, `flags`, `file_flags`, `file_count`, `compressed`, `loaded_by` (ini / plugin / NULL), `plugin`, `load_rank` |
-| `dds`, `tga`, `nif`, `audio`, `pex`, `hkx`, `tri`, `tri_morphs` | header facts by type, keyed by `files.file_id`, loose and packed alike. `nif.game`: `se`, `le` (strips: SE cannot use them), `both`, `unknown` (Cathedral Assets Optimizer's rule, not the BS version) |
+| `files` | every copy of every file: `path_id`, `root_id`, `archive_id` (the BSA it is packed in; NULL = loose), `size` (packed: unpacked), `packed_size`, `mtime`, `in_data`, `is_winner`, `hash` (optional SHA-256), `error` (why the file or its header could not be read), and for loose files `file_ref` (the NTFS file ID) and `write_time` (in 100 ns units), which `assets sync` compares |
+| `archives` | per BSA: `version`, `flags`, `file_flags`, `file_count`, `compressed`, `loaded_by` (ini / plugin / NULL: whether and why the game loads it), `plugin`, `load_rank` (in which order) |
+| `dds`, `tga`, `nif`, `audio`, `lip`, `pex`, `hkx`, `hkx_names`, `tri`, `tri_morphs` | header facts by type, keyed by `files.file_id`, loose and packed alike. `nif.game`: `se`, `le` (strips: SE cannot use them), `both`, `unknown` (Cathedral Assets Optimizer's rule, not the BS version) |
 | `voice` | `Sound\Voice\<plugin>\<voicetype>\...`: `plugin`, `voice_type`, `object_id` (the INFO), `response` |
 | `facegen` | `FaceGenData\FaceGeom\|FaceTint\<plugin>\<formid>`: `kind`, `plugin`, `object_id` |
 | `winning_files` | view: the copy of each path the game loads (`path`, `kind`, `root`, `archive`, `size`, ...) |
 | `conflicts` | view: paths with more than one copy, the winner marked |
 | `nif_textures` | (extra) every texture path a mesh expects; `path_id` NULL when no such file exists anywhere |
 | `skqe_meta`, `st_tables`, `st_columns` | settings and counts; the dictionary |
+
+The header facts per type. The `dds`, `tga`, `nif`, `audio`, `lip`, `hkx` and `hkx_names` facts all come from
+[beth-asset-metadata](https://github.com/cecell/beth-asset-metadata):
+
+- `nif`: with vertex and triangle counts and skin-partition strips;
+- `audio`: with a FUZ's lip units; `lip`;
+- `hkx`: Havok version, pointer size (LE or SE), content kind, animation duration, frames and tracks, and counts of
+  annotations, behaviour events and variables, clip animations and a character's animations; `hkx_names` holds each
+  of those names: annotations with their times, variables with their types, object classes;
+- `pex`: script and parent;
+- `tri` / `tri_morphs`: FaceGen and BodySlide morph names;
+- `voice` and `facegen` come from their path conventions (plugin and object ID), not from file contents.
+
+The extra indexes are `files_path`, `files_root`, `files_archive`, `paths_kind`, `paths_name` (a file by its name
+alone) and `nif_textures_path` (which meshes use a texture).
 
 ## More examples
 
@@ -114,14 +135,20 @@ skqe assets sync --db <assets.db> [--data <folder>] [--staging <root>|auto | --m
 ```
 
 Brings an asset database up to date in place: the result equals a fresh build-assets of the same inputs, apart from
-row ids, timestamps and statistics. It walks every root as the build does and compares each loose file with its row
+row ids, timestamps and ANALYZE statistics. It walks every root as the build does and compares each loose file with its row
 by path, size, mtime, NTFS file ID and write time; only new and changed files are read (a changed BSA has every packed
 file read again); gone files are deleted with their detail rows. Hardlinks, the archive load plan, winners,
 `nif_textures.path_id`, roots and counts are recomputed. One transaction: a failure leaves the database as it was.
 
 It builds fresh (into the same file) instead, saying why, when that is faster (more than half the reads), when the
 database has another schema version, or when an older skqe built it without file stamps. Defaults are what it was
-built from; the hash setting and skipped extras are always the ones it was built with.
+built from (Data, staging or MO2, the load-order file, `--hash`, skipped extras: all recorded in `skqe_meta`); the
+hash setting and skipped extras are always the ones it was built with. `--no-rebuild` makes those cases an error, and
+`--dry-run` only reports the plan. `skqe db sync` given an asset database syncs it this way.
+
+Measured on the real Data folder above (874k loose files, 831 BSAs, 1.53 million rows; a fresh build takes 143 s): a
+sync with nothing changed takes 2.4 s (the walk is 0.8 s), a plugins.txt reorder that re-ranks 409 archives 7.6 s,
+and adding a 1,926-file mod with a BSA to a staging folder 5.6 s. Each compared equal to a fresh build.
 
 ```powershell
 skqe assets sync --db C:\skqe-work\assets.db --dry-run

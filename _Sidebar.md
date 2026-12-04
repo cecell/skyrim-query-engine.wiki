@@ -3,6 +3,7 @@
 
 **Start here**
 - [[Installation]]
+- [[Linux]]
 - [[Quick Start|Quick-Start]]
 - [[Paths and Shells|Paths-and-Shells]]
 - [[Concepts]]
@@ -56,5 +57,6 @@
 - [[Troubleshooting and FAQ|Troubleshooting]]
 - [[Limits and Trust|Limits-and-Trust]]
 - [[Glossary]]
+- [[Pattern Catalog|Pattern-Catalog]]
 - [[Building from Source|Building-from-Source]]
 - [[Changelog]]

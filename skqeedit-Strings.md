@@ -75,7 +75,7 @@ written C:\skqe-work\strings\compiled\Strings\HearthFires_english.ILSTRINGS
 | `notes` | damage in a table, repeated IDs, IDs whose entries disagree |
 
 Text that is valid UTF-8 is a JSON string; any other bytes are written as `{"hex":"..."}`, so `compile` gives the same
-bytes back. `compile` refuses a non-numeric ID, ID 0, text with a NUL, and (without `--overwrite`) an existing file.
+bytes back: tables written by skqe come back byte for byte. `compile` refuses a non-numeric ID, ID 0, text with a NUL, and (without `--overwrite`) an existing file.
 
 ## More examples
 

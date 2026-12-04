@@ -1,7 +1,7 @@
 # Building from Source
 
-How to build `skqe.exe` and `skqeedit.exe` yourself. Needed for skqeedit, which is not in the release zip yet. The
-repository's [README](https://github.com/cecell/skyrim-query-engine/blob/main/README.md#building) has the details.
+How to build `skqe.exe` and `skqeedit.exe` yourself, test them, and find your way around the source. You need this
+for skqeedit, which is not in the release zip yet.
 
 ## What it does
 
@@ -37,9 +37,43 @@ cd skyrim-query-engine
 .\build\skqeedit.exe --version
 ```
 
-Build options (CMake cache variables): `SKQE_MIMALLOC=AUTO|ON|OFF` (the allocator; AUTO builds without it when it is
-missing and says so), `SKQE_NIF=AUTO|ON|OFF` (NIF support), `SKQE_EMBED_DATA=ON` (compile the data files into the exe,
-as releases do).
+Build options (CMake cache variables):
+
+| Option | What it does |
+|---|---|
+| `SKQE_MIMALLOC=AUTO\|ON\|OFF` | The allocator (default AUTO). AUTO builds without a missing mimalloc and says so (`mimalloc: OFF (...)`); ON stops the configure; OFF uses the system allocator. |
+| `SKQE_NIF=AUTO\|ON\|OFF` | NIF support for skqeedit (below). |
+| `SKQE_EMBED_DATA=ON` | Compiles `patterns.json`, `ut_reference.sql` and `search_filters.txt` into the exe, as releases do. |
+
+## NIF support (optional, Rust)
+
+skqeedit's NIF features (`skqeedit nif`, and the mesh checks to come) use `nif-ffi`, a Rust static library with a C
+ABI.
+
+**The source checkout:**
+- It is pinned by one commit, `SKQE_NIF_FFI_COMMIT` in `CMakeLists.txt`.
+- Make it with `git -C <repo> worktree add --detach <dir> <commit>`.
+- The cache variable `SKQE_NIF_FFI_DIR` names it (default `C:/projects/nif-ffi-<first 7 of the commit>`).
+
+**`SKQE_NIF` decides what a problem means:**
+- AUTO (the default) builds NIF support when everything works. Otherwise it warns at configure time and builds
+  without it.
+- ON stops the configure with the reason.
+- OFF skips it, and so does an empty `SKQE_NIF_FFI_DIR`.
+
+**What the configure checks and builds:**
+- It checks that the checkout is at the pinned commit with no changed tracked file.
+- It builds the crate once as a probe, into the build folder's `nif-ffi-target`:
+  `cargo build --release --locked --offline -p nif-ffi --target x86_64-pc-windows-msvc`, with
+  `RUSTFLAGS="-C target-feature=+crt-static"` (the static runtime, like the rest of the project).
+- The checkout's `rust-toolchain.toml` selects Rust 1.92.0.
+- The library is linked with kernel32, ntdll, userenv, ws2_32 and dbghelp.
+
+**A build without it still works:**
+- The NIF features report "NIF support not built", and the tests that need it say they are skipped.
+- That is a failure only if NIF was required: `-DSKQE_NIF=ON`, or `SKQE_REQUIRE_NIF=1` when running the tests.
+- `skqeedit --version` names the library or says it is missing.
+- The release workflow builds without it.
 
 ## Linux
 
@@ -59,7 +93,9 @@ the binary needs only glibc). Details:
 
 A local build reads `patterns.json`, `ut_reference.sql` and `search_filters.txt` from disk, so editing one needs no
 build. Set `SKQE_DATA` to the repository's `data` folder and an edit takes effect on the next run; otherwise the copies
-next to the exe are used (the build refreshes them). `skqe --version` lists where each file came from.
+next to the exe are used (the build refreshes them). Releases are built with `-DSKQE_EMBED_DATA=ON`, which compiles
+the three files into the exe; a copy on disk still wins over the built-in one. `skqe --version` lists where each file
+came from. The catalog's format is on [[Pattern Catalog|Pattern-Catalog]].
 
 ## Tests
 
@@ -67,10 +103,75 @@ next to the exe are used (the build refreshes them). `skqe --version` lists wher
 ctest --test-dir build
 ```
 
-`skqe_tests.exe` and `skqeedit_tests.exe` run unit tests on hand-built valid and damaged plugins, strings files and
-compressed streams, and the asset readers on synthetic bytes. The README describes the fuzzing build too.
+**`skqe_tests.exe`:**
+- The snapshot tests run on temp folders and the built `skqe.exe`: names, stamps, settings precedence, stats files,
+  and pruning through a fake recycle function.
+- Unit tests use hand-built valid and damaged plugins, strings files and zlib streams.
+- The asset readers are tested on synthetic bytes.
+- build-assets' winners are tested on a fixture tree (hardlinks, BSAs, an MO2 instance), written to
+  `%TEMP%\skqe_tests_assets`.
+
+**Running the test programs yourself:** pass the data, as in `build\skqe_tests.exe data\patterns.json` and
+`build\skqeedit_tests.exe data`. Tests that need something the system lacks print `skipped: <test>: <reason>`.
+CI runs them on every push: both on Windows, `skqe_tests` on Linux.
+
+**Checking a database:** `tools/verify_tables.py <db> build/skqe.exe <data dir> <plugin> <TYPE>...` checks a
+database cell for cell against `skqe export`.
+
+### Fuzzing
+
+The fuzzer uses MSVC's libFuzzer and AddressSanitizer:
+
+```powershell
+cmake -S . -B build-fuzz -G Ninja -DCMAKE_BUILD_TYPE=Release -DSKQE_FUZZ=ON
+cmake --build build-fuzz --target skqe_fuzz
+build-fuzz\skqe_fuzz.exe <corpus dir> -max_total_time=600 -max_len=262144
+```
+
+- **Inputs:** every input is tried as a plugin (every field of every record decoded), a strings file and a zlib
+  stream.
+- **Seeds:** seed the corpus with small plugins, or with `skqe_tests --seeds <dir>` from a normal build.
+- **Running it:** run it from a vcvars prompt, so that the ASan runtime DLL is found.
+- **Scope:** a fuzz build only builds `skqe_fuzz`. CI fuzzes for 5 minutes on every push.
+
+## Source layout
+
+| Path | What |
+|---|---|
+| `src/plugin.*` | the Plugin / Record / Field objects and path selection |
+| `src/pattern_engine.*`, `src/pattern_value.*` | the pattern decoder and its value type |
+| `src/inflate.*` | zlib for compressed records, altered from Mark Adler's puff |
+| `src/strings.*` | localized strings, from loose files or BSAs |
+| `src/platform/` | everything that differs between Windows and Linux (paths, case-insensitive lookup, processes) |
+| `src/db_build.*`, `src/db_schema.*`, `src/db_util.h` | `skqe build-db`: the builder, the per-record-type tables (generated from the catalog), SQLite and queue helpers |
+| `src/db_watch.h` | `DbWatcher`, the folder watching behind `skqe db watch` |
+| `src/dump_strings.*` | `skqe dump-strings`; `tools/lstring_audit.cpp` checks the localized-field list against the string tables |
+| `src/corpus.*`, `tools/corpus_cli.cpp` | `skqe corpus` |
+| `src/snapshot.*`, `src/settings.*` | standard names, stamps, the stats file and the output-folder limit; the settings file |
+| `src/asset_build.*`, `src/asset_readers.*` | `skqe build-assets`; the PEX, HKX, TRI and NIF-texture readers and asset path rules |
+| `src/edit/`, `tools/skqeedit.cpp`, `tests/test_edit.cpp` | the plugin writer, skqeedit |
+| `src/nif/`, `tools/skqeedit_nif.inc`, `tests/test_nif.inc` | the NIF library's C++ wrapper (`nif_lib`), mesh bytes from files and BSAs (`nif_source`), `skqeedit nif` and its tests |
+| `tools/skqe.cpp` | the `skqe` command line |
+| `tools/export_catalog_meta.py` | adds `_multi` (repeating subrecords) and `_display` (display names) to the catalog |
+| `tools/verify_tables.py` | checks a built database against `skqe export` |
+| `tools/nif_obnd_study.py` | fits the OBND rule from the table the tests write |
+| `tests/test_skqe.cpp`, `tests/fuzz_plugin.cpp` | unit tests; the libFuzzer target |
+| `third_party/sqlite` | the SQLite amalgamation (public domain) |
+| `data/patterns.json` | the [[pattern catalog|Pattern-Catalog]], with the strings file each localized field uses |
+
+## Making a release
+
+A version tag runs `.github/workflows/release.yml`. It builds the Windows and Linux packages on GitHub's runners,
+tests, hashes and scans them, publishes the GitHub release, and uploads both to Nexus Mods. To release:
+
+1. Set the version in `CMakeLists.txt`.
+2. Add `release_notes/<version>.md`. Its first line and its `## ` sections become the Nexus changelog.
+3. Update this wiki: the Nexus file notes point readers here.
+4. Push the commit, then the tag: `git tag v<version>` and `git push origin v<version>`.
+
+Running the workflow by hand from the Actions page does everything except publish.
 
 ## See also
-- [[Installation]] — the released zip and the Linux tarball
+- [[Installation]] — the released zip; [[Linux]] — the Linux tarball
 - [[Changelog]] — what is in each release
 - [[Command Index|Command-Index]]

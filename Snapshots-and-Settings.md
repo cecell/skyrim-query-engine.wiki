@@ -56,7 +56,7 @@ skqe settings [list] | get <key> | set <key> <value> | unset <key>
 | `output.max_gb` | that folder's size limit in GB (fractions ok; 0 or not set: no limit) |
 | `diagnostic` | `on` or `off` (default off): write a stats `.txt` next to each database build-db and build-assets make |
 | `build.data` | `--data` of build-db and build-assets |
-| `build.load_order` | `--load-order` of build-db and build-assets |
+| `build.load_order` | `--load-order` of build-db and build-assets (`--plugins` on the command line leaves it unused; with `--mo2` on the command line the profile's plugins.txt beats it, in both) |
 | `build.threads` | `--threads` of build-db and build-assets |
 | `build.staging` | `--staging` of build-assets (a folder, or `auto`) |
 | `build.mo2` | `--mo2` of build-db and build-assets (build-db: not used when `--mo2`, `--profile`, `--load-order` or `--plugins` is given; build-assets: not used when `--staging` or `--mo2` is) |
@@ -134,7 +134,8 @@ skqe build-assets --stamp 2026-11-26_120000 --desc "before patch"
 ### One stamp for both databases
 
 Build the plugin and the asset database of one snapshot with the same stamp and they sort together: `--stamp`, or
-the environment variable `SKQE_BUILD_STAMP` (the flag wins).
+the environment variable `SKQE_BUILD_STAMP` (the flag wins). A script that builds both gives them the same stamp, so
+the two databases and their stats files sort together. A malformed stamp is refused.
 
 ```powershell
 $env:SKQE_BUILD_STAMP = "2026-11-26_120001"; skqe build-db; skqe build-assets
@@ -152,6 +153,11 @@ SKQE_BUILD_STAMP=2026-11-26_120002 skqe build-db && SKQE_BUILD_STAMP=2026-11-26_
 command line, settings file, inputs, threads, total and per-phase times, file size, every table with its row count,
 total rows, indexes, what was moved to the Recycle Bin, and comments. `--comment <text>` adds a comment line
 (repeatable). `--no-diagnostic` turns it off for one run.
+
+The file also gives the file name, kind and stamp. For a plugin database the inputs are the Data folder and load order
+file with the plugin count; for an asset database they are the roots, archives and files counts. The row counts are
+read from the finished database with one read connection. The plugin and the asset database each get their own stats
+file. Progress lines still go to stderr as always; the builders have no other profiling output.
 
 ```powershell
 skqe build-db --diagnostic --comment "after installing the armor pack"
@@ -189,9 +195,12 @@ moved to the Recycle Bin: none
 After a build, when `output.max_gb` is set and the `output.dir` folder is over it, the oldest snapshot sets (all files
 of one stamp) go to the **Recycle Bin** until it fits. The set just written, the newest set in the folder and any file
 without a standard name stay. A `<stamp>_*.db.building` / `.early` file an interrupted build left (over an hour old,
-not in use) goes with its set; it is listed on stderr and in the stats file. A file the Recycle Bin cannot take (no
-bin on the drive, a NoRecycleFiles policy, a path over about 250 characters, a file over the bin's size) is never
-deleted: a warning, and the pruning stops.
+not in use) goes with its set; it is listed on stderr and in the stats file. Only files with a standard name are ever
+candidates; the stats file also says how many bytes of the folder skqe never removes (other names, subfolders, young
+temp files). The removal is the shell's undoable delete, never a permanent one. A file the Recycle Bin cannot take (no
+bin on the drive, the bin set to delete at once, a file over the bin's size limit, which Windows would delete for
+good, a NoRecycleFiles policy, a path over about 250 characters) is left alone: a warning is printed and the pruning
+stops. What was moved is reported on stderr and in the stats file.
 
 ## See also
 - [[skqe build-db|skqe-build-db]] · [[skqe build-assets|skqe-build-assets]]

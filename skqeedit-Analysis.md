@@ -144,6 +144,22 @@ skqeedit generate-seq "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --out C:
 - `roundtrip <plugin|folder>... [--csv out.csv] [--recompress] [--threads n]`: each plugin read and written back in
   memory at three levels, compared with the input.
 
+`skqe build-db --with rebuild` also stores what the decoded tables can't say about a file: the `rb_` tables (group
+layout, header words, field order, and each field's residuals such as string IDs, non-zero padding or text encoding).
+`skqeedit rebuild` then writes a plugin back from the database alone and compares it with the original at three
+levels: decoded data, field order, bytes. The whole chain, from the repository (the last line, a helper script, checks
+the results against the plugins):
+
+```powershell
+skqe build-db --out x.db --data "<Skyrim>\Data" --with rebuild
+skqeedit rebuild --db x.db --out-dir out --smallest 500 --csv results.csv
+python -I tools\rebuild_check.py results.csv out "<Skyrim>\Data" out.csv
+```
+
+`roundtrip`, `selfcheck` and `mastercheck` below are read-only. The helper `python -I tools\check_edits.py build <work dir>`
+makes real edits and checks each with `skqe diff --include-unknown`. The generated data files `data/field_order.csv` and
+`data/catalog_open.csv` come from `tools/gen_edit_data.py`.
+
 ```powershell
 skqeedit rebuild --db C:\skqe-work\rebuild.db --out-dir C:\skqe-work\rebuilt --smallest 5
 ```

@@ -21,6 +21,19 @@ ambiguous, it lists the readings and asks you to pick one.
 
 The question families are listed on [[dbq Question List|dbq-Questions]] (`skqe dbq --list`).
 
+You don't need to know the tables. dbq finds the names in the question (files, paths, plugins, `Plugin.esm:XXXXXX`,
+8-digit load-order FormIDs, editor IDs, display names), picks the question it matches and runs that question's
+tested SQL template, read-only. Each answer starts with how it read the question (`● meshes using texture
+"femalehead.dds"`), so a misreading shows at once. When a name matches several things it asks; for a record name like
+"Lydia" it uses the NPC and lists the hair part and the others to pick by number.
+
+The questions cover every column and details pane of the
+[WHAM](https://github.com/cecell/wham-asset-manager) shell extension (plugins, BSAs, meshes, textures, sounds,
+animations, scripts) and what the other skqe commands return: a plugin's header, masters, dependents and record
+counts; every copy of a record with the winner, the fields that differ between copies, one field across copies;
+references to and from a record; the files a record names and which of them the game can't find; textures a mesh
+needs and which are missing; loose files that override archives, and more.
+
 ## Quick examples
 
 ```powershell
@@ -83,7 +96,20 @@ the page, then a table. `--json` gives one object: `interpreted`, `interpretatio
 skqe dbq
 ```
 
-The console pages with Enter, takes follow-ups, and has `/help`.
+The console pages with Enter, takes follow-ups, and has `/help`. It keeps follow-ups and paging: Enter shows the next
+page, a number picks a choice. Slash commands:
+
+| Command | Does |
+|---|---|
+| `/sql` | show the SQL of the last answer |
+| `/csv`, `/json` | the whole last answer as CSV or JSON |
+| `/good`, `/bad` | mark the last answer as right or wrong |
+| `/what <word>` | what a word means to dbq (same as `skqe dbq --what <word>`) |
+
+Scripts don't use the console: `skqe dbq "..." --db x.db --json` keeps no state.
+
+Other follow-ups: `skqe dbq "only the ones in bsas"` narrows the last question, `skqe dbq "how many"` counts it, and
+`skqe dbq "same for malehead.dds"` asks the same question about another name.
 
 ### Pick one of several readings
 
@@ -279,13 +305,50 @@ ok         8 ms  a_archives_of_plugin  "archives of Dawnguard.esm"
 75 of 75 tests passed
 ```
 
+## Teach it your own words
+
+At the console prompt, teach dbq a word in plain English or exactly with keys:
+
+```text
+teach women = female                          a word for a word or value it knows
+draw a connection between "person", "actor" -> NPC_
+teach greatsword = type:WEAP kywd:WeapTypeGreatsword
+teach shieldmaidens = race:nord sex:female    (race: and sex: alone mean NPC_)
+teach iron gear = type:WEAP,ARMO material:iron
+teach pack = word:archive
+```
+
+The `draw a connection` line makes both words mean the record type `NPC_`. The keys (a `key:value` filter each):
+
+| Key | Means |
+|---|---|
+| `type:` | record codes or a type word (`type:WEAP,ARMO`) |
+| `kywd:` | a keyword. `kywd:A,B` = A or B; `kywd:A kywd:B` = both |
+| `name:` | the name or editor ID contains the text (quote text with spaces) |
+| `sex:`, `race:`, `material:` | an NPC's sex or race; a material |
+| `word:` | on its own: the word means another word |
+
+`race:` and `sex:` alone mean `NPC_`. Taught words are saved in `%LOCALAPPDATA%\skqe\dbq\taught.json`; edit or delete
+entries there to forget them. `/what <word>` (or `skqe dbq --what <word>`) shows what a word means to dbq, in the same
+`key:value` form, and whether it is built in or taught:
+
+```text
+weapon = type:WEAP  (built in)
+```
+
+## History and self-test
+
+Every question is saved, with how it was read, in `%LOCALAPPDATA%\skqe\dbq\history.jsonl`, so the wording can be tuned
+from real questions. Nothing leaves your PC. `skqe dbq --selftest` runs every question family's tests against the
+databases. The families are `dbq_families.json` next to `skqe.exe` (built into releases).
+
 ## Where its files are
 
 | File | In `%LOCALAPPDATA%\skqe\dbq` (or the folder `SKQE_DBQ_STATE` names) |
 |---|---|
 | `state.json` | the databases `skqe db use` remembers, the last answer and its choices |
 | `history.jsonl` | every question asked |
-| `taught.json` | words you taught it |
+| `taught.json` | words you taught it (`%LOCALAPPDATA%\skqe\dbq\taught.json`) |
 | `build.log` | the log of a background `db build` |
 
 The question families and their SQL are in `dbq_families.json` (built into `skqe.exe`, or the copy on disk:

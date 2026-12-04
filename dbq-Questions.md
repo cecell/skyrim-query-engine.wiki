@@ -15,6 +15,11 @@ several things dbq asks which one you meant ([[skqe dbq|skqe-dbq#pick-one-of-sev
 `skqe dbq --list` prints this list, with an example of each, from your copy of `dbq_families.json`; the families may
 grow between versions.
 
+Your own words: at the console, `teach greatsword = type:WEAP kywd:WeapTypeGreatsword` makes a word stand for a
+filter (`type:`, `kywd:`, `name:`, `sex:`, `race:`, `material:`, `word:`). Taught words go to
+`%LOCALAPPDATA%\skqe\dbq\taught.json`, and `/what <word>` shows what a word means
+([[Teach it your own words|skqe-dbq#teach-it-your-own-words]]). `kywd:A,B` means A or B; `kywd:A kywd:B` means both.
+
 ## Quick examples
 
 ```powershell

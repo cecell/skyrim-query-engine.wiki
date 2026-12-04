@@ -22,8 +22,8 @@ and for scripts and AI assistants, so nobody has to parse plugin bytes by hand.
   ITMs, compact to ESL, check a plugin for errors ([[skqeedit Overview|skqeedit-Overview]]). It never writes into
   your Data folder. skqeedit is not in the release zip yet: build it from source
   ([[Building from Source|Building-from-Source]]).
-- **Windows and Linux.** skqe runs on 64-bit Windows 10 and 11 and on 64-bit Linux, SteamOS included
-  ([[Installation]]).
+- **Windows and Linux.** skqe runs on 64-bit Windows 10 and 11 ([[Installation]]) and on 64-bit Linux, SteamOS
+  included ([[Linux]]).
 
 ## Three-line quick start
 
@@ -51,7 +51,7 @@ examples in this wiki write paths.
 | find the command for a task | **[[I want to ...|I-Want-To]]** (216 tasks, one line each) |
 | get going in ten minutes | [[Quick Start|Quick-Start]] |
 | see every command and option | [[Command Index|Command-Index]] |
-| install it | [[Installation]] |
+| install it | [[Installation]] (Windows), [[Linux]] |
 | understand FormIDs, winners and field paths | [[Concepts]] |
 | fix a problem | [[Troubleshooting and FAQ|Troubleshooting]] |
 

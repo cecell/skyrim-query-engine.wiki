@@ -132,7 +132,7 @@ skqe search "*.nif" --limit 10 --threads 4
 skqe search --show-filters
 ```
 
-The rules are in `search_filters.txt`, built into `skqe.exe`. To change them, put your own copy in
+The rules are in `search_filters.txt`, built into `skqe.exe` (and a copy next to it). To change them, put your own copy in
 `%LOCALAPPDATA%\skqe\search_filters.txt` (start from the one in the source, `data\search_filters.txt`).
 `--show-filters` says which is in use, and how many rules it has.
 

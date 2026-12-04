@@ -6,8 +6,9 @@ One SQLite database of a whole load order, for any app or script to query with p
 
 `skqe build-db --out <file.db> --data <Data folder> [options]` decodes every plugin of a load order (in parallel)
 and writes every record, every field, every FormID reference, the strings, the winners and a set of plugin facts
-into one database. The Bethesda plugins take about 20 seconds; a 2,769-plugin load order took 97 seconds with 16
-threads on the author's PC.
+into one database. Plugins are decoded in parallel and one thread writes. The Bethesda plugins take about 20 seconds
+(640 MB); a 2,769-plugin load order took 97 seconds with 16 threads on the author's PC. A 4,883-plugin load order
+(5.6 million forms, 19 million field rows, 13 million references) took about 85 seconds and 3.6 GB.
 
 - **Inputs:** the Data folder, and the load order from plugins.txt (`--load-order`), an explicit list
   (`--plugins`), a Mod Organizer 2 profile (`--mo2 --profile`), or neither: every plugin in the Data folder. Either
@@ -22,7 +23,19 @@ threads on the author's PC.
   ([[Snapshots and Settings|Snapshots-and-Settings]]).
 
 What is in the database: [[Plugin Database Schema|Plugin-Database-Schema]]. Queries: [[SQL Cookbook|SQL-Cookbook]].
-Plain-English questions: [[skqe dbq|skqe-dbq]]. It only reads plugins.
+Plain-English questions: [[skqe dbq|skqe-dbq]]. It only reads plugins. To combine it with the asset database, run
+`ATTACH 'assets.db'` in SQLite and join on `path` ([[skqe build-assets|skqe-build-assets]]).
+
+**With `--mo2`** it builds what the game sees when Mod Organizer 2 starts it, without MO2 running. Each plugin is read
+from the highest of Overwrite, the profile's enabled mods (`modlist.txt`: the first line wins) and the real Data
+folder, and the load order is the profile's `plugins.txt`. `skqe_meta.data_source` records this, and `mo2_instance` /
+`mo2_profile` let `db sync` and `db watch` resolve the same virtual Data again. `build-assets --mo2` does the same for
+every asset file.
+
+**Every form has one integer key**, `form_key = owner plugin_no * 16777216 + object ID`, computed from the bytes. It
+is the same whichever plugin a reference is read from, so joins are plain integer joins. `plugin_no` is a stable id,
+not a position: after a `db sync` it no longer follows load order (`plugins.load_order` does)
+([[Plugin Database Schema|Plugin-Database-Schema#keys]]). `skqe build-db --help` has the details.
 
 ## Quick examples
 
@@ -109,7 +122,9 @@ skqe build-db --out C:\skqe-work\lo_itm.db --data "C:\...\Skyrim Special Edition
 ```
 
 ITM detection reads every plugin and its masters: the slowest extra. Both can also be added later:
-`skqe db add navmesh --db <file.db>`, `skqe db add itm --db <file.db>` ([[skqe db|skqe-db]]).
+`skqe db add navmesh --db <file.db>`, `skqe db add itm --db <file.db>` ([[skqe db|skqe-db]]). The navmesh module is
+about 0.5 GB for the Bethesda plugins and landscape about 1.5 GB; `wrld_large_refs` is small. Their tables exist in
+every build and stay empty until the module is built.
 
 ### A smaller database
 
