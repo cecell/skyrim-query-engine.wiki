@@ -4,6 +4,24 @@ User-facing changes per release. Downloads: [Nexus Mods](https://www.nexusmods.c
 and the [releases page](https://github.com/cecell/skyrim-query-engine/releases); the full notes are in the
 repository's `release_notes` folder.
 
+## 0.98.1
+
+**Rebuild your plugin databases** (dml 11): a few decoded values change.
+
+- **Linux:** skqe for 64-bit Linux (glibc 2.38+: Ubuntu 24.04 and later, current SteamOS and Arch), a tarball on
+  Nexus Mods and the releases page; Skyrim's paths are matched ignoring case and the game is found in Steam's Proton
+  prefix ([[Installation]]). skqeedit is Windows-only for now.
+- **skqeedit refuses the shapes the game crashes on:** half-built subrecord groups (XPRD/XPPA patrols, XCZC/XCZA,
+  XWCN/XWCU, XRMR room markers, quest alias fill types), a fifth weather DALC, a perk PRKC past its tabs, a package
+  input past PKCU, an interior cell with MHDT, an empty XRGD, and enumeration values outside their lists. Every op is
+  judged, and the save refuses an unfinished group even when forced. Findings a plugin already had are kept, not
+  blamed on the edit. [[skqeedit check|skqeedit-Inspect]] reports these as `R-` rules on existing plugins.
+- **[[skqeedit log|skqeedit-Log]]:** refused ops and refused saves are journaled too (`--status`, `--code`).
+- **skqeedit localize** `"ids"` takes string IDs from a [[skqe dump-strings|skqe-dump-strings]] file, so equal
+  texts share one ID.
+- **Catalog:** PERK EPFD with no function type is shown as raw bytes.
+- **[[skqe dbq|skqe-dbq]]:** answers keep the question's spelling and article.
+
 ## 0.98
 
 **Rebuild your databases** (plugin schema 19, asset schema 6): the plugin database has a new layout (`forms.id` is an

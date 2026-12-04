@@ -41,6 +41,20 @@ Build options (CMake cache variables): `SKQE_MIMALLOC=AUTO|ON|OFF` (the allocato
 missing and says so), `SKQE_NIF=AUTO|ON|OFF` (NIF support), `SKQE_EMBED_DATA=ON` (compile the data files into the exe,
 as releases do).
 
+## Linux
+
+skqe (not skqeedit yet) builds on Linux with GCC 13 or newer, CMake and Ninja:
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+ninja -C build
+./build/skqe_tests data/patterns.json
+```
+
+Release builds add `-DSKQE_EMBED_DATA=ON -DSKQE_STATIC_LIBSTDCXX=ON` (data files built in, libstdc++ linked in, so
+the binary needs only glibc). Details:
+[BUILDING-LINUX.md](https://github.com/cecell/skyrim-query-engine/blob/main/BUILDING-LINUX.md).
+
 ## Data files
 
 A local build reads `patterns.json`, `ut_reference.sql` and `search_filters.txt` from disk, so editing one needs no
@@ -57,6 +71,6 @@ ctest --test-dir build
 compressed streams, and the asset readers on synthetic bytes. The README describes the fuzzing build too.
 
 ## See also
-- [[Installation]] — the released zip
+- [[Installation]] — the released zip and the Linux tarball
 - [[Changelog]] — what is in each release
 - [[Command Index|Command-Index]]

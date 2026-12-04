@@ -22,6 +22,8 @@ and for scripts and AI assistants, so nobody has to parse plugin bytes by hand.
   ITMs, compact to ESL, check a plugin for errors ([[skqeedit Overview|skqeedit-Overview]]). It never writes into
   your Data folder. skqeedit is not in the release zip yet: build it from source
   ([[Building from Source|Building-from-Source]]).
+- **Windows and Linux.** skqe runs on 64-bit Windows 10 and 11 and on 64-bit Linux, SteamOS included
+  ([[Installation]]).
 
 ## Three-line quick start
 
