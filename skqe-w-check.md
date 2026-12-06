@@ -1,11 +1,11 @@
-# skqeedit check and rules
+# skqe-w check and rules
 
 Scan plugins and advise: every finding with a code, a severity, the form and field, what the game does, and the fix
-if there is one. Plus the validation rules (`skqeedit rules`) and loops across a whole load order.
+if there is one. Plus the validation rules (`skqe-w rules`) and loops across a whole load order.
 
 ## What it does
 
-`skqeedit check <plugin|folder>... [--data <masters folder>] [--json] [--csv out.csv] [--summary]` reads each plugin,
+`skqe-w check <plugin|folder>... [--data <masters folder>] [--json] [--csv out.csv] [--summary]` reads each plugin,
 changes nothing, and lists every finding:
 
 | Severity | Means |
@@ -19,17 +19,17 @@ per value a rule rejects, its code the rule id, its severity the rule's (error, 
 valid one is and why it matters. A rule on a FormID's target reads the masters' files (`--data`).
 
 Exit code 1 when any plugin has a structural error. Validation findings do not change it unless `--strict` (then an
-error-severity rule finding counts too). Fixes: [[Cleaning|skqeedit-Cleaning#fix-what-check-found-check---fix]].
+error-severity rule finding counts too). Fixes: [[Cleaning|skqe-w-Cleaning#fix-what-check-found-check---fix]].
 
 ## Quick examples
 
 ```powershell
-skqeedit check "<Data folder>\MyMod.esp" --data "<Data folder>"
+skqe-w check "<Data folder>\MyMod.esp" --data "<Data folder>"
 ```
 
 ```powershell
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data"
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --json
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data"
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --json
 ```
 
 ```text
@@ -57,15 +57,15 @@ MyMod.esp: 417 records, 0 error(s), 0 warning(s), 2 note(s)
 | `--strict` | an error-severity rule finding sets exit code 1 too |
 | `--load-order <plugins.txt>` | (with `--data`) cycles judged across the whole load order; with no plugin named, every plugin of the load order is checked |
 | `--cycles-only` | (with `--load-order`) only the cycles, none of the per-plugin checks: seconds for the whole order |
-| `--fix [CODE,..]` | fix findings ([[Cleaning|skqeedit-Cleaning#fix-what-check-found-check---fix]]) |
+| `--fix [CODE,..]` | fix findings ([[Cleaning|skqe-w-Cleaning#fix-what-check-found-check---fix]]) |
 
 ## More examples
 
 ### Several plugins, or a folder, with a summary
 
 ```powershell
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --data "C:\...\Skyrim Special Edition\Data" --summary
-skqeedit check C:\skqe-work\plugins --data "C:\...\Skyrim Special Edition\Data" --csv C:\skqe-work\check.csv --summary
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --data "C:\...\Skyrim Special Edition\Data" --summary
+skqe-w check C:\skqe-work\plugins --data "C:\...\Skyrim Special Edition\Data" --csv C:\skqe-work\check.csv --summary
 ```
 
 ```text
@@ -78,10 +78,10 @@ plugins: 2   without findings: ...
 ### Validation level and chosen rules
 
 ```powershell
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --validation info
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --no-validation
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --rule P-*,X-LVLI-CYCLE
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --strict
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --validation info
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --no-validation
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --rule P-*,X-LVLI-CYCLE
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --strict
 ```
 
 With `--rule P-*`, stderr says which named rules are below the severity filter:
@@ -90,7 +90,7 @@ With `--rule P-*`, stderr says which named rules are below the severity filter:
 In Git Bash quote a pattern with `*` so the shell leaves it alone (PowerShell passes `P-*` as written):
 
 ```bash
-skqeedit check 'C:\...\Skyrim Special Edition\Data\MyMod.esp' --data 'C:\...\Skyrim Special Edition\Data' --rule 'P-*,X-LVLI-CYCLE'
+skqe-w check 'C:\...\Skyrim Special Edition\Data\MyMod.esp' --data 'C:\...\Skyrim Special Edition\Data' --rule 'P-*,X-LVLI-CYCLE'
 ```
 
 ### Cycles
@@ -107,24 +107,24 @@ that closes through plugins that are not masters of one another is found; each f
 make it. Without it a plugin is judged with its own masters only. The edit ops refuse to create a cycle (`cycle`).
 
 ```powershell
-skqeedit check --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --cycles-only
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data"
+skqe-w check --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --cycles-only
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data"
 ```
 
 ### Fix
 
 ```powershell
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix --out C:\skqe-work\MyMod.esp
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix --out C:\skqe-work\MyMod.esp
 ```
 
-## The validation rules: `skqeedit rules`
+## The validation rules: `skqe-w rules`
 
-`skqeedit rules [--all] [--json]`: how each rule is checked (an expression, in code, or not, and why), and the fields
+`skqe-w rules [--all] [--json]`: how each rule is checked (an expression, in code, or not, and why), and the fields
 it is placed on. Without `--all` only the rules that are not plain expressions are listed, then the counts.
 
 ```powershell
-skqeedit rules
-skqeedit rules --all --json
+skqe-w rules
+skqe-w rules --all --json
 ```
 
 ```text
@@ -140,8 +140,8 @@ rules: 1340   code 125   expr 1148   expr (by member id) 26   off 41
 ```
 
 The rule families: `A-...` value rules per record type, `P-001` .. `P-091` persistence
-([[Inspect a record|skqeedit-Inspect#why-a-reference-must-be-persistent]]), `X-...-CYCLE` cycles, `C-NAVM-018` ..
-`C-NAVM-055` navmesh integrity ([[Navmesh|skqeedit-Navmesh]]).
+([[Inspect a record|skqe-w-Inspect#why-a-reference-must-be-persistent]]), `X-...-CYCLE` cycles, `C-NAVM-018` ..
+`C-NAVM-055` navmesh integrity ([[Navmesh|skqe-w-Navmesh]]).
 
 ## The structural finding codes
 
@@ -255,7 +255,7 @@ last copy of each form winning.
 ## The validation layer in detail
 
 `check` judges each value: is it one the Creation Kit and the game can use? The rules are data: `validation_rules.csv`
-next to `skqeedit.exe` (`data/` in the repository), one row per rule.
+next to `skqe-w.exe` (`data/` in the repository), one row per rule.
 
 - A row has the rule's id, its severity (`error`, `warning`, `info`), the fields it applies to, where the value sits in
   the field (a path through the catalog's pattern), the condition, and what a valid value is in plain English.
@@ -292,7 +292,7 @@ entries) and a missing count are listed as not fixed. The edit ops themselves ne
 its list:
 
 ```powershell
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field KSIZ --value 9 --force true --out C:\skqe-work\bad\MyMod.esp
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field KSIZ --value 9 --force true --out C:\skqe-work\bad\MyMod.esp
 ```
 
 ```text
@@ -305,7 +305,7 @@ skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000
 finding); 2 usage or unreadable input.
 
 ## See also
-- [[Cleaning|skqeedit-Cleaning]] — `--fix`, clean, clean-itm
+- [[Cleaning|skqe-w-Cleaning]] — `--fix`, clean, clean-itm
 - [[Load Order Health|Load-Order-Health]]
-- [Persistence and cycles in the reference](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#cycles-check-and-the-ops)
+- [Persistence and cycles in the reference](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#cycles-check-and-the-ops)
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

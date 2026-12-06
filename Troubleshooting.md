@@ -39,7 +39,7 @@ Output is always UTF-8. In a PowerShell script that reads it (`| ConvertFrom-Jso
 ```
 
 A plugin whose text is in another code page than Windows-1252 (a Russian mod's, say) reads as the wrong letters in
-any case; `skqeedit convert-text-utf8` can rewrite such a plugin's text as UTF-8.
+any case; `skqe-w convert-text-utf8` can rewrite such a plugin's text as UTF-8.
 
 ## "The command line is too long"
 
@@ -52,18 +52,18 @@ file: `skqe export --request <file>`, or `--form-file <file>` with `--load-order
 skqe couldn't open it or it isn't a plugin; the message says why. With several plugins the others still come out. A
 damaged plugin is refused with the reason, never half-read.
 
-## JSON values don't work (skqeedit)
+## JSON values don't work (skqe-w)
 
 Use PowerShell 7 (7.3 or later) or Git Bash with the JSON in single quotes: `'{"remove":["Unique"]}'`. Windows
 PowerShell 5.1 strips the double quotes inside an argument, so the same value arrives broken (`bad_value`); there use
 `--% --value "{\"remove\":[...]}"` at the end of the line. In Command Prompt write
-`"{\"remove\":[\"Unique\"]}"`. Or put the op in a file: `skqeedit apply --ops`
-([[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqeedit]]).
+`"{\"remove\":[\"Unique\"]}"`. Or put the op in a file: `skqe-w apply --ops`
+([[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqe-w]]).
 
 
-## skqeedit "refuses to write into Data" / "the output exists"
+## skqe-w "refuses to write into Data" / "the output exists"
 
-skqeedit never writes into a game Data folder or the game folder, and never replaces its input. Write to another
+skqe-w never writes into a game Data folder or the game folder, and never replaces its input. Write to another
 folder (`--out D:\Work\MyMod.esp`), check the result, then install it like a mod. An existing `--out` file is kept
 unless you add `--overwrite`. The same rule applies to `skqe bash-tags --out`.
 
@@ -92,7 +92,7 @@ leftover, or let the next snapshot build with `output.max_gb` move it to the Rec
 ## eslify run fails with "the game is running"
 
 The outside-files step (scripts) refuses while `SkyrimSE.exe` runs. Close the game, or add `--no-scripts`
-([[Renumber and ESL|skqeedit-Renumber-and-ESL#2-run]]).
+([[Renumber and ESL|skqe-w-Renumber-and-ESL#2-run]]).
 
 ## `db add`: "already built" or "refused: a plugin changed"
 

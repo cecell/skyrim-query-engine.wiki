@@ -1,4 +1,4 @@
-# skqeedit: Cleaning
+# skqe-w: Cleaning
 
 Remove ITM (identical to master) records, undelete deleted references, and fix what `check` finds.
 
@@ -6,11 +6,11 @@ Remove ITM (identical to master) records, undelete deleted references, and fix w
 
 | Goal | Command |
 |---|---|
-| [ITMs and deleted references in one step](#clean-itms-and-deleted-references) | `skqeedit clean <plugin> --data "<Data folder>" --out <file>` |
-| [only ITMs](#only-itms-clean-itm) | `skqeedit clean-itm <plugin> --data ... --out ...` |
-| [only deleted references](#only-deleted-references-undelete-refs) | `skqeedit undelete-refs <plugin> --data ... --out ...` |
-| [deleted navmeshes](#deleted-navmeshes) | `skqeedit undelete-navmesh` / `drop-navmesh` ([[Navmesh|skqeedit-Navmesh]]) |
-| [what check found](#fix-what-check-found-check---fix) | `skqeedit check <plugin> --fix [CODE,..] --out <file>` |
+| [ITMs and deleted references in one step](#clean-itms-and-deleted-references) | `skqe-w clean <plugin> --data "<Data folder>" --out <file>` |
+| [only ITMs](#only-itms-clean-itm) | `skqe-w clean-itm <plugin> --data ... --out ...` |
+| [only deleted references](#only-deleted-references-undelete-refs) | `skqe-w undelete-refs <plugin> --data ... --out ...` |
+| [deleted navmeshes](#deleted-navmeshes) | `skqe-w undelete-navmesh` / `drop-navmesh` ([[Navmesh|skqe-w-Navmesh]]) |
+| [what check found](#fix-what-check-found-check---fix) | `skqe-w check <plugin> --fix [CODE,..] --out <file>` |
 
 All of them need the masters' files (`--data`): an ITM is judged against the master's copy, and a deleted reference
 is restored from it. Each writes a new file (`--out`) or reports (`--dry-run`); the input is never changed.
@@ -26,13 +26,13 @@ reference stays. With `--dry-run`: the report of what it would change. The resul
 `undelete-ref`, the header facts), the records left and why (`skipped`), and `counts`.
 
 ```powershell
-skqeedit clean "<Data folder>\MyMod.esp" --data "<Data folder>" --out "<out folder>\MyMod.esp"
+skqe-w clean "<Data folder>\MyMod.esp" --data "<Data folder>" --out "<out folder>\MyMod.esp"
 ```
 
 ```powershell
-skqeedit clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
-skqeedit clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
-skqeedit clean "C:\...\Skyrim Special Edition\Data\MyDirtyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqe-w clean "C:\...\Skyrim Special Edition\Data\MyDirtyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 A plugin with 55 deleted references and 125 ITMs (the `counts` of the third line):
@@ -66,7 +66,7 @@ INCC and ONAM follow; masters stay. Refused while a master is missing. An ITM he
 master's record that no master in between changes. The op runs again on its result until nothing is listed.
 
 ```powershell
-skqeedit clean-itm "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqe-w clean-itm "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
@@ -89,7 +89,7 @@ More exactly:
   field such as a map marker's name, and a FormID of a plugin that is not a master.
 
 ```powershell
-skqeedit undelete-refs "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqe-w undelete-refs "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 A restored reference keeps the position of its master copy. When that position lies 2 or more cells from the cell the
@@ -99,18 +99,18 @@ it): Update.esm's own deleted references do this.
 ## Deleted navmeshes
 
 A deleted navmesh can't be undeleted like a reference: other navmeshes link into it. See `undelete-navmesh`,
-`drop-navmesh` and `delete-navmesh` on [[Navmesh|skqeedit-Navmesh]].
+`drop-navmesh` and `delete-navmesh` on [[Navmesh|skqe-w-Navmesh]].
 
 ## Fix what check found: `check --fix`
 
-`skqeedit check <plugin> --fix [CODE,..] (--out <file> | --dry-run) [--overwrite]` runs the fixes of the findings (the
+`skqe-w check <plugin> --fix [CODE,..] (--out <file> | --dry-run) [--overwrite]` runs the fixes of the findings (the
 errors, or those codes of any severity), each listed with its before and after, saves, and checks the result. What
 can't be fixed safely is listed as not fixed (Skyrim.esm is never removed, HEDR 0.94 never gets a 1.71 stamp). A code
 no check has is refused (exit code 2, nothing done). Exit code 1 when errors are left in the saved result.
 
 ```powershell
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix --out C:\skqe-work\MyMod.esp
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix HEDR_170 --dry-run
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix --out C:\skqe-work\MyMod.esp
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix HEDR_170 --dry-run
 ```
 
 ```text
@@ -126,7 +126,7 @@ fix: {"ok":true,"changes":[{"form":"MyMod.esp","what":"set-header","field":"vers
 Several codes are separated by commas:
 
 ```powershell
-skqeedit check X.esp --fix MASTER_ORDER,HEDR_170 --out Y.esp
+skqe-w check X.esp --fix MASTER_ORDER,HEDR_170 --out Y.esp
 ```
 
 - Fixes run only when asked. Each is an ordinary op, listed with its before and after.
@@ -134,13 +134,13 @@ skqeedit check X.esp --fix MASTER_ORDER,HEDR_170 --out Y.esp
 - What was asked for and not done is listed as `not fixed`, with the reason: a count whose field is too narrow for its
   list (`COUNT_MISMATCH`), Skyrim.esm (never removed as an unused master), and a plugin with `HEDR` 0.94 (made for the
   2011 game), which never gets a 1.71 header stamp, since its records need converting to the SE layout first
-  ([[Ops Reference|skqeedit-Ops]], `upgrade-le`).
+  ([[Ops Reference|skqe-w-Ops]], `upgrade-le`).
 - When nothing can be fixed safely, nothing is saved and the exit code is 1. When the saved result still has errors,
   the exit code is 1 too.
 - Data that a tool other than the Creation Kit wrote is reported, never adopted and never "restored".
 
 ```powershell
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix NOPE --dry-run
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix NOPE --dry-run
 ```
 
 ```text
@@ -148,6 +148,6 @@ skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --fix NOPE --dry-r
 ```
 
 ## See also
-- [[check and rules|skqeedit-check]] — the findings
+- [[check and rules|skqe-w-check]] — the findings
 - [[Load Order Health|Load-Order-Health]] — finding dirty plugins across the load order
-- [[Ops Reference|skqeedit-Ops]] · [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]
+- [[Ops Reference|skqe-w-Ops]] · [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

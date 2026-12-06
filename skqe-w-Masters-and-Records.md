@@ -1,4 +1,4 @@
-# skqeedit: Masters and Records
+# skqe-w: Masters and Records
 
 Add, remove, redirect, clean and sort masters; copy records between plugins, duplicate, renumber one, delete or
 remove; move a placed reference; set the header; make a new empty plugin.
@@ -7,21 +7,21 @@ remove; move a placed reference; set the header; make a new empty plugin.
 
 | Goal | Command |
 |---|---|
-| [add a master](#add-a-master) | `skqeedit add-master <plugin> --name X.esm --data "<Data folder>" --out <file>` |
-| [remove a master, or redirect it](#remove-a-master) | `skqeedit remove-master <plugin> --name X.esm [--redirect Y.esm] --data ... --out ...` |
-| [remove unneeded masters](#remove-masters-it-doesnt-need) | `skqeedit clean-masters <plugin> --data ... --out ...` |
-| [sort masters](#sort-masters-into-load-order) | `skqeedit sort-masters <plugin> --data ... --load-order ... --out ...` |
-| [copy a record as an override](#copy-a-record-into-your-plugin) | `skqeedit copy-as-override <plugin> --from <source> --form F --data ... --out ...` |
-| [copy a record as a new one](#copy-a-record-into-your-plugin) | `skqeedit copy-as-new <plugin> --from <source> --form F --edid New ...` |
-| [duplicate / renumber one record](#duplicate-a-record-or-give-it-another-formid) | `skqeedit duplicate ...` / `change-formid ...` |
-| [delete a record / remove an override](#delete-a-record-or-remove-an-override) | `skqeedit delete-record ...` / `remove-override ...` |
-| [move a placed reference](#move-a-placed-reference) | `skqeedit move-ref <plugin> --form F --cell C` or `--position '[x,y,z]'` |
-| [set the header](#set-the-header) | `skqeedit set-header <plugin> --author "..." ...` |
-| [a new empty plugin](#a-new-empty-plugin) | `skqeedit new-plugin <file> --master Skyrim.esm [--esl]` |
-| [plugins that depend on a plugin](#which-plugins-depend-on-a-plugin) | `skqeedit list-dependents <plugin> --load-order ... --data ...` |
+| [add a master](#add-a-master) | `skqe-w add-master <plugin> --name X.esm --data "<Data folder>" --out <file>` |
+| [remove a master, or redirect it](#remove-a-master) | `skqe-w remove-master <plugin> --name X.esm [--redirect Y.esm] --data ... --out ...` |
+| [remove unneeded masters](#remove-masters-it-doesnt-need) | `skqe-w clean-masters <plugin> --data ... --out ...` |
+| [sort masters](#sort-masters-into-load-order) | `skqe-w sort-masters <plugin> --data ... --load-order ... --out ...` |
+| [copy a record as an override](#copy-a-record-into-your-plugin) | `skqe-w copy-as-override <plugin> --from <source> --form F --data ... --out ...` |
+| [copy a record as a new one](#copy-a-record-into-your-plugin) | `skqe-w copy-as-new <plugin> --from <source> --form F --edid New ...` |
+| [duplicate / renumber one record](#duplicate-a-record-or-give-it-another-formid) | `skqe-w duplicate ...` / `change-formid ...` |
+| [delete a record / remove an override](#delete-a-record-or-remove-an-override) | `skqe-w delete-record ...` / `remove-override ...` |
+| [move a placed reference](#move-a-placed-reference) | `skqe-w move-ref <plugin> --form F --cell C` or `--position '[x,y,z]'` |
+| [set the header](#set-the-header) | `skqe-w set-header <plugin> --author "..." ...` |
+| [a new empty plugin](#a-new-empty-plugin) | `skqe-w new-plugin <file> --master Skyrim.esm [--esl]` |
+| [plugins that depend on a plugin](#which-plugins-depend-on-a-plugin) | `skqe-w list-dependents <plugin> --load-order ... --data ...` |
 
-Every op writes a new file (`--out`) or reports (`--dry-run`); see [[skqeedit Overview|skqeedit-Overview]]. Each op's
-full rules: `skqeedit ops` and [[Ops Reference|skqeedit-Ops]].
+Every op writes a new file (`--out`) or reports (`--dry-run`); see [[skqe-w Overview|skqe-w-Overview]]. Each op's
+full rules: `skqe-w ops` and [[Ops Reference|skqe-w-Ops]].
 
 ## Add a master
 
@@ -31,12 +31,12 @@ before every `.esp` without the ESM flag, and every master before the plugins th
 so every FormID pointing at them is rewritten. Adding a master it already has is "unchanged".
 
 ```powershell
-skqeedit add-master "<Data folder>\MyMod.esp" --name Dawnguard.esm --data "<Data folder>" --out "<out folder>\MyMod.esp"
+skqe-w add-master "<Data folder>\MyMod.esp" --name Dawnguard.esm --data "<Data folder>" --out "<out folder>\MyMod.esp"
 ```
 
 ```powershell
-skqeedit add-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Dragonborn.esm --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
-skqeedit add-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Dragonborn.esm --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w add-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Dragonborn.esm --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqe-w add-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Dragonborn.esm --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
@@ -71,11 +71,11 @@ there as the same record type. Redirecting a base master (Skyrim.esm, Update.esm
 `--force true` (`base_master`).
 
 ```powershell
-skqeedit remove-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Update.esm --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqe-w remove-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Update.esm --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 ```powershell
-skqeedit remove-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Dawnguard.esm --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w remove-master "C:\...\Skyrim Special Edition\Data\MyMod.esp" --name Dawnguard.esm --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
@@ -88,7 +88,7 @@ master rules above. A base master's forms are their own, which is why redirectin
 Redirect a mod master's records to another master (for example after two mods were merged into one):
 
 ```powershell
-skqeedit remove-master "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --name QuestModAddon.esp --redirect MyMaster.esm --data "C:\...\Skyrim Special Edition\Data" --force true --dry-run
+skqe-w remove-master "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --name QuestModAddon.esp --redirect MyMaster.esm --data "C:\...\Skyrim Special Edition\Data" --force true --dry-run
 ```
 
 ## Remove masters it doesn't need
@@ -101,7 +101,7 @@ With `HEDR` below 1.71 every object ID below 0x800 reads as Skyrim.esm's, whatev
 FormID keeps Skyrim.esm too.
 
 ```powershell
-skqeedit clean-masters "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqe-w clean-masters "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
@@ -111,7 +111,7 @@ skqeedit clean-masters "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:
 ## Sort masters into load order
 
 ```powershell
-skqeedit sort-masters "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\MyMod.esp
+skqe-w sort-masters "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\MyMod.esp
 ```
 
 The masters group first, every master before the plugins that depend on it, then `--load-order` (or the current
@@ -126,8 +126,8 @@ CELL, a CELL its WRLD); FormIDs are remapped where the master lists differ and m
 `--edid` for its editor ID. Text from a localized source into a plain plugin is written inline.
 
 ```powershell
-skqeedit copy-as-override "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --from "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyPatch_new.esp
-skqeedit copy-as-new "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --from "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --edid MyIronSword --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyPatch_new2.esp
+skqe-w copy-as-override "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --from "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyPatch_new.esp
+skqe-w copy-as-new "C:\...\Skyrim Special Edition\Data\MyPatch.esp" --from "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --form Skyrim.esm:012EB7 --edid MyIronSword --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyPatch_new2.esp
 ```
 
 ```json
@@ -155,11 +155,11 @@ Details:
 `duplicate` copies a record of this plugin as a new form in the same group. Without `--edid` it is named as the
 Creation Kit names a duplicate (`IronDagger` → `IronDaggerDUPLICATE001`). `change-formid` gives an own record a new
 object ID and updates every FormID in the plugin that points at it; it writes a FormID map document beside the output
-for the plugins that depend on it ([[Renumber and ESL|skqeedit-Renumber-and-ESL#apply-a-map-to-a-dependent]]).
+for the plugins that depend on it ([[Renumber and ESL|skqe-w-Renumber-and-ESL#apply-a-map-to-a-dependent]]).
 
 ```powershell
-skqeedit duplicate "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --edid MyCopy --out C:\skqe-work\MyMod.esp
-skqeedit change-formid "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --objectId 000900 --out C:\skqe-work\MyMod.esp
+skqe-w duplicate "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --edid MyCopy --out C:\skqe-work\MyMod.esp
+skqe-w change-formid "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --objectId 000900 --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
@@ -194,8 +194,8 @@ of the plugin in that folder is kept: the new one is named `<plugin>.change-form
 A CELL / WRLD / DIAL with a child group needs `--withChildren true`.
 
 ```powershell
-skqeedit delete-record "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --out C:\skqe-work\MyMod.esp
-skqeedit remove-override "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form Skyrim.esm:0AF227 --withChildren true --out C:\skqe-work\MyMod.esp
+skqe-w delete-record "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --out C:\skqe-work\MyMod.esp
+skqe-w remove-override "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form Skyrim.esm:0AF227 --withChildren true --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
@@ -214,11 +214,11 @@ inside the removed group don't count, any other refuses it, listed as `reference
 
 To another cell (an interior cell, or a world's cell), or to a position (the grid cell that holds it, copied from a
 master when the plugin lacks it: needs `--data`). An exterior move of 2 or more cells is a question
-(`--confirm cell_crossing`, [[skqeedit Overview|skqeedit-Overview#refusals-force-and-questions]]).
+(`--confirm cell_crossing`, [[skqe-w Overview|skqe-w-Overview#refusals-force-and-questions]]).
 
 ```powershell
-skqeedit move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --cell Skyrim.esm:0AF227 --dry-run
-skqeedit move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --position '[1024,2048,0]' --confirm cell_crossing --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --cell Skyrim.esm:0AF227 --dry-run
+skqe-w move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --position '[1024,2048,0]' --confirm cell_crossing --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 `move-ref` takes a cell named in `"cell"`, or the cell that holds a new position (`"position":[x,y,z]`, in the
@@ -254,7 +254,7 @@ in, as the Creation Kit does, with a note. That covers a `set` of `DATA.pos_x` /
 ## Set the header
 
 ```powershell
-skqeedit set-header "C:\...\Skyrim Special Edition\Data\MyMod.esp" --author "Me" --description "My mod" --out C:\skqe-work\MyMod.esp
+skqe-w set-header "C:\...\Skyrim Special Edition\Data\MyMod.esp" --author "Me" --description "My mod" --out C:\skqe-work\MyMod.esp
 ```
 
 Keys: `author`, `description`, `version` (1.71, 1.70 or 0.94), `esm`, `esl` (true sets the flag, false clears it),
@@ -288,8 +288,8 @@ also gives each master's file size). An existing file is kept unless `--overwrit
 `DEFAULT`, as the Creation Kit writes it.
 
 ```powershell
-skqeedit new-plugin C:\skqe-work\MyNew.esp --master Skyrim.esm --data "C:\...\Skyrim Special Edition\Data"
-skqeedit new-plugin C:\skqe-work\MyNew2.esp --master Skyrim.esm --master Update.esm --esl --author "Me" --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
+skqe-w new-plugin C:\skqe-work\MyNew.esp --master Skyrim.esm --data "C:\...\Skyrim Special Edition\Data"
+skqe-w new-plugin C:\skqe-work\MyNew2.esp --master Skyrim.esm --master Update.esm --esl --author "Me" --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
 skqe info C:\skqe-work\MyNew2.esp
 ```
 
@@ -340,7 +340,7 @@ plugins of `Skyrim.ccc` (beside the Data folder), then `plugins.txt`. `--data` i
 `--load-order` and `--data` but without `--dependents` lists the dependents too, as not updated.
 
 ```powershell
-skqeedit list-dependents "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data"
+skqe-w list-dependents "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data"
 ```
 
 ```json
@@ -348,6 +348,6 @@ skqeedit list-dependents "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --loa
 ```
 
 ## See also
-- [[Ops Reference|skqeedit-Ops]] · [[skqeedit Overview|skqeedit-Overview]]
-- [[Renumber and ESL|skqeedit-Renumber-and-ESL]] — renumber many records, and update the plugins that depend on them
+- [[Ops Reference|skqe-w-Ops]] · [[skqe-w Overview|skqe-w-Overview]]
+- [[Renumber and ESL|skqe-w-Renumber-and-ESL]] — renumber many records, and update the plugins that depend on them
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

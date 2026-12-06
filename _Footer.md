@@ -1,1 +1,1 @@
-skqe 0.98 · [Repository](https://github.com/cecell/skyrim-query-engine) · [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/198184) · GPL-3.0 · Pages match the help texts of skqe 0.98 / skqeedit 0.98.
+skqe 0.98 · [Repository](https://github.com/cecell/skyrim-query-engine) · [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/198184) · GPL-3.0 · Pages match the help texts of skqe 0.98 / skqe-w 0.98.

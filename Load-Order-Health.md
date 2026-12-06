@@ -2,23 +2,23 @@
 
 The checks that find trouble in a load order: references to forms that don't exist, missing masters, ITM records,
 deleted references and navmeshes, plugins that could be ESL-flagged, old (LE) plugins, loops in leveled lists and
-templates, and structural errors. For each: the read command, the dbq question, the SQL, and the skqeedit fix.
+templates, and structural errors. For each: the read command, the dbq question, the SQL, and the skqe-w fix.
 
 ## At a glance
 
 | Check | Read it | Ask it | Fix it |
 |---|---|---|---|
 | [invalid references](#references-to-forms-that-dont-exist) | `skqe invalid-refs` | `skqe dbq "broken references"` | edit the record, or add the missing master |
-| [missing masters](#missing-masters) | SQL `missing_masters` | `skqe dbq "missing masters"` | install the master, or `skqeedit remove-master` |
-| [ITM records](#itm-records-and-dirty-plugins) | SQL `itm_forms` (`--with itm`) | `skqe dbq "itms in MyMod.esp"`, `"dirty plugins"` | `skqeedit clean-itm` / `clean` |
-| [deleted references](#deleted-references-and-navmeshes) | SQL `plugin_facts.deleted_refs` | `skqe dbq "deleted records in MyMod.esp"` | `skqeedit undelete-refs` / `clean` |
-| [ESL candidates](#plugins-that-could-be-esl-flagged) | SQL `plugin_facts.eslable` | `skqe dbq "eslable plugins"` | `skqeedit eslify` / `compact-light --esl` |
-| [old headers](#old-plugins-le-headers-form-versions) | SQL `plugins.hedr_version` | `skqe dbq "le plugins"`, `"plugins with form version 43"` | `skqeedit upgrade-le`; `eslify check-headers` |
-| [cycles](#leveled-list-template-and-parent-cycles) | `skqeedit check --load-order ... --cycles-only` | | edit the list or template |
-| [structural errors](#scan-a-plugin-for-errors) | `skqeedit check <plugin>` | | `skqeedit check --fix` |
+| [missing masters](#missing-masters) | SQL `missing_masters` | `skqe dbq "missing masters"` | install the master, or `skqe-w remove-master` |
+| [ITM records](#itm-records-and-dirty-plugins) | SQL `itm_forms` (`--with itm`) | `skqe dbq "itms in MyMod.esp"`, `"dirty plugins"` | `skqe-w clean-itm` / `clean` |
+| [deleted references](#deleted-references-and-navmeshes) | SQL `plugin_facts.deleted_refs` | `skqe dbq "deleted records in MyMod.esp"` | `skqe-w undelete-refs` / `clean` |
+| [ESL candidates](#plugins-that-could-be-esl-flagged) | SQL `plugin_facts.eslable` | `skqe dbq "eslable plugins"` | `skqe-w eslify` / `compact-light --esl` |
+| [old headers](#old-plugins-le-headers-form-versions) | SQL `plugins.hedr_version` | `skqe dbq "le plugins"`, `"plugins with form version 43"` | `skqe-w upgrade-le`; `eslify check-headers` |
+| [cycles](#leveled-list-template-and-parent-cycles) | `skqe-w check --load-order ... --cycles-only` | | edit the list or template |
+| [structural errors](#scan-a-plugin-for-errors) | `skqe-w check <plugin>` | | `skqe-w check --fix` |
 
-The **read** and **ask** columns need a plugin database ([[skqe build-db|skqe-build-db]]); the skqeedit checks read
-the plugins directly. Nothing here changes a plugin: the fixes write a new file ([[skqeedit Overview|skqeedit-Overview]]).
+The **read** and **ask** columns need a plugin database ([[skqe build-db|skqe-build-db]]); the skqe-w checks read
+the plugins directly. Nothing here changes a plugin: the fixes write a new file ([[skqe-w Overview|skqe-w-Overview]]).
 
 ## References to forms that don't exist
 
@@ -68,11 +68,11 @@ skqe dbq "dirty plugins"
 skqe dbq "itms in MyMod.esp" --db C:\skqe-work\lo_itm.db
 ```
 
-To remove them from a plugin: `skqeedit clean-itm` ([[Cleaning|skqeedit-Cleaning]]). A dry run reports what it
+To remove them from a plugin: `skqe-w clean-itm` ([[Cleaning|skqe-w-Cleaning]]). A dry run reports what it
 would do:
 
 ```powershell
-skqeedit clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
@@ -83,15 +83,15 @@ skqeedit clean "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Sky
 
 A deleted placed reference that overrides a master's can crash the game when something still points at it; the
 usual fix undeletes it and disables it instead. Deleted navmeshes need a navmesh fix of their own
-([[Navmesh|skqeedit-Navmesh]]).
+([[Navmesh|skqe-w-Navmesh]]).
 
 ```powershell
 skqe dbq "deleted records in MyMod.esp"
 skqe dbq "deleted records in Update.esm"
 ```
 
-SQL: [[SQL Cookbook|SQL-Cookbook#12-deleted-references-and-navmeshes]]. Fix: `skqeedit undelete-refs` or `clean`
-([[Cleaning|skqeedit-Cleaning]]).
+SQL: [[SQL Cookbook|SQL-Cookbook#12-deleted-references-and-navmeshes]]. Fix: `skqe-w undelete-refs` or `clean`
+([[Cleaning|skqe-w-Cleaning]]).
 
 ## Plugins that could be ESL-flagged
 
@@ -112,7 +112,7 @@ when the plugin could not be read. To compact one and
 update every plugin that depends on it:
 
 ```powershell
-skqeedit eslify plan --data "C:\...\Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out-plan C:\skqe-work\plan-mymod
+skqe-w eslify plan --data "C:\...\Skyrim Special Edition\Data" --plugin MyMod.esp --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out-plan C:\skqe-work\plan-mymod
 ```
 
 ```text
@@ -125,7 +125,7 @@ eslify plan: MyMod.esp
   eligible
 ```
 
-The whole workflow: [[Renumber and ESL|skqeedit-Renumber-and-ESL]].
+The whole workflow: [[Renumber and ESL|skqe-w-Renumber-and-ESL]].
 
 ## Old plugins: LE headers, form versions
 
@@ -138,7 +138,7 @@ A plugin with HEDR below 1.71 reads every object ID below 0x800 as a Skyrim.esm 
 FormID carries. `eslify check-headers` lists the values that are affected:
 
 ```powershell
-skqeedit eslify check-headers --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --csv C:\skqe-work\headers.csv
+skqe-w eslify check-headers --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --csv C:\skqe-work\headers.csv
 ```
 
 ```text
@@ -149,7 +149,7 @@ check-headers  C:\...\Skyrim Special Edition\Data
 CSV: C:\skqe-work\headers.csv
 ```
 
-An LE plugin (HEDR 0.94) is converted with `skqeedit upgrade-le` ([[Ops Reference|skqeedit-Ops]]).
+An LE plugin (HEDR 0.94) is converted with `skqe-w upgrade-le` ([[Ops Reference|skqe-w-Ops]]).
 
 ## Leveled list, template and parent cycles
 
@@ -157,7 +157,7 @@ A leveled list that contains itself, an NPC template chain that loops, a world, 
 comes back to its start: the game recurses or loops. Checked across the whole load order, each form's winning copy:
 
 ```powershell
-skqeedit check --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --cycles-only
+skqe-w check --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --cycles-only
 ```
 
 ```text
@@ -167,12 +167,12 @@ Update.esm: 0 records, 0 error(s), 0 warning(s), 0 note(s)
 ```
 
 One line per plugin (5 seconds for 2,769 plugins); a cycle is an error listed under the plugin whose copy wins one of
-its members. [[check and rules|skqeedit-check#cycles]].
+its members. [[check and rules|skqe-w-check#cycles]].
 
 ## Scan a plugin for errors
 
 ```powershell
-skqeedit check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --summary
+skqe-w check "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --summary
 ```
 
 ```text
@@ -184,7 +184,7 @@ plugins: 1   without findings: 0   with errors: 0
   note     MASTER_UNUSED                         1 findings in 1 plugin(s)
 ```
 
-Severities, validation rules and `--fix`: [[check and rules|skqeedit-check]].
+Severities, validation rules and `--fix`: [[check and rules|skqe-w-check]].
 
 ## In SQL
 
@@ -192,7 +192,7 @@ Missing masters, invalid references, ESL candidates, ITMs and deleted references
 [[SQL Cookbook|SQL-Cookbook]].
 
 ## See also
-- [[skqe invalid-refs|skqe-invalid-refs]] · [[check and rules|skqeedit-check]] · [[Cleaning|skqeedit-Cleaning]]
-- [[Renumber and ESL|skqeedit-Renumber-and-ESL]]
+- [[skqe invalid-refs|skqe-invalid-refs]] · [[check and rules|skqe-w-check]] · [[Cleaning|skqe-w-Cleaning]]
+- [[Renumber and ESL|skqe-w-Renumber-and-ESL]]
 - [[Conflicts and Winners|Conflicts-and-Winners]]
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

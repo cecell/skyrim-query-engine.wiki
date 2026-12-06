@@ -18,9 +18,9 @@ and for scripts and AI assistants, so nobody has to parse plugin bytes by hand.
   ([[skqe build-assets|skqe-build-assets]], [[skqe search|skqe-search]]).
 - **Plain-English questions.** `skqe dbq "which meshes use femalehead.dds"` answers from those databases with
   tested SQL ([[skqe dbq|skqe-dbq]]).
-- **skqeedit** is the companion that *writes* plugins: change a value, add or clean masters, copy records, clean
-  ITMs, compact to ESL, check a plugin for errors ([[skqeedit Overview|skqeedit-Overview]]). It never writes into
-  your Data folder. skqeedit is not in the release zip yet: build it from source
+- **skqe-w** is the companion that *writes* plugins: change a value, add or clean masters, copy records, clean
+  ITMs, compact to ESL, check a plugin for errors ([[skqe-w Overview|skqe-w-Overview]]). It never writes into
+  your Data folder. skqe-w is not in the release zip yet: build it from source
   ([[Building from Source|Building-from-Source]]).
 - **Windows and Linux.** skqe runs on 64-bit Windows 10 and 11 ([[Installation]]) and on 64-bit Linux, SteamOS
   included ([[Linux]]).

@@ -1,4 +1,4 @@
-# skqeedit: Navmesh
+# skqe-w: Navmesh
 
 The navmesh tools: move vertices and edges, finalize a cell as the Creation Kit does, drop, undelete or delete a
 navmesh (in a patch for your load order if needed), mend road paths, and report navmesh problems across many plugins.
@@ -8,16 +8,16 @@ This is an advanced area; the full rules are in the repository's reference, link
 
 | Goal | Command / op |
 |---|---|
-| [report navmesh problems over many plugins](#reports-over-many-plugins) | `skqeedit navmesh-report <plugin\|folder\|--list file>... --out <folder>` |
-| [judge a whole load order's navmeshes](#reports-over-many-plugins) | `skqeedit navmesh-world --plugins <list> --csv <out.csv>` |
-| [check one plugin's navmeshes](#reports-over-many-plugins) | `skqeedit check <plugin> --data ... --rule C-NAVM-*` |
-| [finalize a cell](#finalize-a-cell) | `skqeedit finalize-navmesh <plugin> --cell C --data ... --load-order ...` |
+| [report navmesh problems over many plugins](#reports-over-many-plugins) | `skqe-w navmesh-report <plugin\|folder\|--list file>... --out <folder>` |
+| [judge a whole load order's navmeshes](#reports-over-many-plugins) | `skqe-w navmesh-world --plugins <list> --csv <out.csv>` |
+| [check one plugin's navmeshes](#reports-over-many-plugins) | `skqe-w check <plugin> --data ... --rule C-NAVM-*` |
+| [finalize a cell](#finalize-a-cell) | `skqe-w finalize-navmesh <plugin> --cell C --data ... --load-order ...` |
 | [drop, undelete or delete a navmesh](#drop-undelete-or-delete-a-navmesh) | `drop-navmesh`, `undelete-navmesh`, `delete-navmesh` |
 | [move a vertex or an edge](#move-vertices-and-edges) | `move-vertex`, `move-edge`, `snap-edge-to-cell-border` |
 | [mend the road paths (NVPP)](#road-paths) | `repair-nvpp` |
 | [primitive geometry ops](#primitive-ops) | `add-triangles`, `remove-triangles`, `flip-triangle`, `set-navmesh-geometry`, `add-navmesh`, `trim-navi`, `remove-navi`, `move-record` |
 
-Every op works like any skqeedit op ([[skqeedit Overview|skqeedit-Overview]]): `--dry-run` or `--out`, never into
+Every op works like any skqe-w op ([[skqe-w Overview|skqe-w-Overview]]): `--dry-run` or `--out`, never into
 Data. The examples use HearthFires.esm's house navmeshes read-only (cell `HearthFires.esm:011CB3`, navmesh
 `HearthFires.esm:011CC8`).
 
@@ -35,9 +35,9 @@ holds a record of, against the list that wins among it and its masters; one whos
 is not judged for these rules, and `navmesh-world` says so.
 
 ```powershell
-skqeedit navmesh-report "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --out C:\skqe-work\navreport --cap 50
-skqeedit navmesh-report --list C:\skqe-work\navlist.txt --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\navreport2
-skqeedit navmesh-world --plugins C:\skqe-work\navlist.txt --csv C:\skqe-work\navworld.csv
+skqe-w navmesh-report "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --out C:\skqe-work\navreport --cap 50
+skqe-w navmesh-report --list C:\skqe-work\navlist.txt --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\navreport2
+skqe-w navmesh-world --plugins C:\skqe-work\navlist.txt --csv C:\skqe-work\navworld.csv
 ```
 
 `navlist.txt`: one plugin path per line, in load order:
@@ -64,12 +64,12 @@ HearthFires.esm,C-NAVM-045,Skyrim.esm:0CB4F4,Skyrim.esm:0165A8 (interior),-1,112
 ```
 
 ```powershell
-skqeedit check "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --data "C:\...\Skyrim Special Edition\Data" --rule C-NAVM-*
-skqeedit check "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --data "C:\...\Skyrim Special Edition\Data" --rule C-NAVM-* --validation info
+skqe-w check "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --data "C:\...\Skyrim Special Edition\Data" --rule C-NAVM-*
+skqe-w check "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --data "C:\...\Skyrim Special Edition\Data" --rule C-NAVM-* --validation info
 ```
 
 Many navmesh rules are `info` (shown only with `--validation info`); stderr names them. Reference:
-[navmesh integrity](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#navmesh-integrity-check-rules-c-navm-018-to-055-navmesh-report-navmesh-world).
+[navmesh integrity](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#navmesh-integrity-check-rules-c-navm-018-to-055-navmesh-report-navmesh-world).
 
 ## Finalize a cell
 
@@ -81,7 +81,7 @@ navmesh info entries in NAVI. Needs `--data` and `--load-order`. `--plan true` r
 options: `--clockwise report|rewind`, `--grid ck|safe`.
 
 ```powershell
-skqeedit finalize-navmesh "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --cell HearthFires.esm:011CB3 --plan true --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --dry-run
+skqe-w finalize-navmesh "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --cell HearthFires.esm:011CB3 --plan true --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --dry-run
 ```
 
 ```json
@@ -108,7 +108,7 @@ What it does, in detail:
 - `--plan true` reports without writing.
 - `add-sub` and `remove-sub` of a whole navmesh `NVNM` are refused (`navmesh_geometry`) unless `force`.
 
-Reference: [finalize a cell](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#finalize-a-cell-finalize-navmesh).
+Reference: [finalize a cell](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#finalize-a-cell-finalize-navmesh).
 
 ## Drop, undelete or delete a navmesh
 
@@ -124,14 +124,14 @@ Road paths through the navmesh are re-routed. Options: `--from`, `--scope ask|pa
 `--door-marker-collision auto|mesh|obnd`, and the finalize options.
 
 ```powershell
-skqeedit drop-navmesh "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --navmesh HearthFires.esm:011CC8 --patch explain --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --dry-run
+skqe-w drop-navmesh "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --navmesh HearthFires.esm:011CC8 --patch explain --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --dry-run
 ```
 
 ```json
 {"plugin":"C:\\...\\Data\\HearthFires.esm","results":[{"ok":true,"navmesh_op":{"op":"drop-navmesh","steps":["Ask: create a patch for the load order if one is needed? (patch yes | no | explain)","No: the plugin that holds the navmesh (read from the data folder, never written there) gets the drop and a finalize of the navmesh's cell ...", ...]}}], ...}
 ```
 
-Reference: [drop, undelete and delete](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#drop-undelete-and-delete-a-navmesh-drop-navmesh-undelete-navmesh-delete-navmesh).
+Reference: [drop, undelete and delete](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#drop-undelete-and-delete-a-navmesh-drop-navmesh-undelete-navmesh-delete-navmesh).
 
 ## Move vertices and edges
 
@@ -142,7 +142,7 @@ every triangle that uses it. Questions (pass with `--confirm`, or `--force <kind
 (the triangle grid, links, NAVI): finalize the cell afterwards.
 
 ```powershell
-skqeedit move-vertex "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --form HearthFires.esm:011CC8 --index 0 --x 10 --y 20 --z 0 --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w move-vertex "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --form HearthFires.esm:011CC8 --index 0 --x 10 --y 20 --z 0 --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
@@ -167,23 +167,23 @@ More on the geometry ops:
   undecodable `NVNM`) and for the links, portals, info map, doors and overlap of navmeshes (`C-NAVM-018` and up,
   to 055 with the road paths; `navmesh-world`, `navmesh-report`).
 
-Reference: [navmesh geometry](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#navmesh-geometry-move-vertex-move-edge-snap-edge-to-cell-border).
+Reference: [navmesh geometry](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#navmesh-geometry-move-vertex-move-edge-snap-edge-to-cell-border).
 
 ## Road paths
 
 `repair-nvpp [--navmesh N|[N..]]`: the road path list (NAVI.NVPP) that wins is mended for every navmesh it names that
 is deleted, dropped, has no edge links, is not a navmesh or is not there (C-NAVM-050 to 053), and every hop no edge
 link joins (C-NAVM-054). Needs `--data` and `--load-order`.
-Reference: [road paths](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#road-paths-nvpp-layout-re-route-checks).
+Reference: [road paths](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#road-paths-nvpp-layout-re-route-checks).
 
 ## Primitive ops
 
 `add-triangles`, `remove-triangles`, `flip-triangle` (`mode ck|full`), `set-navmesh-geometry`, `add-navmesh`,
 `trim-navi`, `remove-navi`, `move-record`: geometry replaced or edited directly; the result's `stale` says what to
 rebuild. Reference:
-[primitive navmesh ops](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#primitive-navmesh-ops-add-triangles-remove-triangles-flip-triangle-set-navmesh-geometry-add-navmesh-trim-navi-remove-navi-move-record).
+[primitive navmesh ops](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#primitive-navmesh-ops-add-triangles-remove-triangles-flip-triangle-set-navmesh-geometry-add-navmesh-trim-navi-remove-navi-move-record).
 
 ## See also
-- [[check and rules|skqeedit-check]] — the C-NAVM rules
-- [[Cleaning|skqeedit-Cleaning]] — deleted references (deleted navmeshes are counted there, not touched)
+- [[check and rules|skqe-w-check]] — the C-NAVM rules
+- [[Cleaning|skqe-w-Cleaning]] — deleted references (deleted navmeshes are counted there, not touched)
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

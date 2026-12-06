@@ -129,7 +129,7 @@ invalid references.
 | `navmesh` | NAVM geometry (vertices, triangles, edge and door links) and NAVI | about 0.5 GB |
 | `landscape` | LAND terrain (heights, normals, colours, texture layers), CELL / WRLD height maps, occlusion, LOD offsets | about 1.5 GB |
 | `wrld_large_refs` | WRLD.RNAM large-reference lists | small |
-| `rebuild` | `rb_*` tables: what `skqeedit rebuild` needs to write each plugin back from the database | |
+| `rebuild` | `rb_*` tables: what `skqe-w rebuild` needs to write each plugin back from the database | |
 
 Build with `--with`, or add later: `skqe db add <module> --db <file.db>` ([[skqe db|skqe-db]]).
 `st_tables.module` says which table belongs to which module or extra. `db add` re-reads only that module's

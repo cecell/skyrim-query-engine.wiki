@@ -1,15 +1,15 @@
-# skqeedit Ops Reference
+# skqe-w Ops Reference
 
-Every op skqeedit 0.98 has, with its JSON form (for `skqeedit apply --ops`) and its flag form (`skqeedit <op> ...`),
-the value kinds `set` takes, and the common error codes. `skqeedit ops` prints the full rules of each op.
+Every op skqe-w 0.98 has, with its JSON form (for `skqe-w apply --ops`) and its flag form (`skqe-w <op> ...`),
+the value kinds `set` takes, and the common error codes. `skqe-w ops` prints the full rules of each op.
 
 ## What it does
 
-An op is a JSON object with `"op"` and its keys. `skqeedit apply <plugin> --ops ops.json` runs a list of them; the
+An op is a JSON object with `"op"` and its keys. `skqe-w apply <plugin> --ops ops.json` runs a list of them; the
 flag form runs one: each `--key value` becomes `"key": value` (values parse as JSON, else text; `--text` forces text).
 
 ```powershell
-skqeedit ops
+skqe-w ops
 ```
 
 Every op has both forms, the script (`vmad-*`) and condition ops included; a nested value (a condition, a property
@@ -22,19 +22,19 @@ value) goes in as JSON text after its flag.
 All with `--dry-run`: drop it and add `--out <file>` to write.
 
 ```powershell
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA --value '{"value":3000,"weight":8.5}' --dry-run
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field KWDA[0] --value Skyrim.esm:01E718 --dry-run
-skqeedit add-sub "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig FULL --value "New name" --dry-run
-skqeedit remove-sub "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig FULL --dry-run
-skqeedit add-record "C:\...\Skyrim Special Edition\Data\MyMod.esp" --type WEAP --edid MySword --dry-run
-skqeedit set-flags "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --set 0x20000 --dry-run
-skqeedit set-form-version "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --version 43 --dry-run
-skqeedit refresh-header "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
-skqeedit localize "C:\...\Skyrim Special Edition\Data\MyMod.esp" --language english --dry-run
-skqeedit add-item "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig KWDA --item Skyrim.esm:0A8668 --data "C:\...\Skyrim Special Edition\Data" --dry-run
-skqeedit convert-text-utf8 "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
-skqeedit regenerate "C:\...\Skyrim Special Edition\Data\MyMod.esp" --what cell-fields --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA --value '{"value":3000,"weight":8.5}' --dry-run
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field KWDA[0] --value Skyrim.esm:01E718 --dry-run
+skqe-w add-sub "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig FULL --value "New name" --dry-run
+skqe-w remove-sub "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig FULL --dry-run
+skqe-w add-record "C:\...\Skyrim Special Edition\Data\MyMod.esp" --type WEAP --edid MySword --dry-run
+skqe-w set-flags "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --set 0x20000 --dry-run
+skqe-w set-form-version "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --version 43 --dry-run
+skqe-w refresh-header "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
+skqe-w localize "C:\...\Skyrim Special Edition\Data\MyMod.esp" --language english --dry-run
+skqe-w add-item "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --sig KWDA --item Skyrim.esm:0A8668 --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w convert-text-utf8 "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
+skqe-w regenerate "C:\...\Skyrim Special Edition\Data\MyMod.esp" --what cell-fields --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
@@ -43,14 +43,14 @@ skqeedit regenerate "C:\...\Skyrim Special Edition\Data\MyMod.esp" --what cell-f
 ```
 
 (JSON values as PowerShell 7 and Git Bash take them; in Command Prompt and Windows PowerShell 5.1 the quotes
-need escaping: [[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqeedit]].)
+need escaping: [[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqe-w]].)
 
 Refusals you will meet, and what they say:
 
 ```powershell
-skqeedit rebuild-onam "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
-skqeedit delocalize "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
-skqeedit upgrade-le "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w rebuild-onam "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
+skqe-w delocalize "C:\...\Skyrim Special Edition\Data\MyMod.esp" --dry-run
+skqe-w upgrade-le "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```text
@@ -65,14 +65,14 @@ Script and condition ops take their nested values as JSON text after the flag (`
 `--value` of an Object property as `Owner.esm:XXXXXX`):
 
 ```powershell
-skqeedit vmad-add-script "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --script MyWeaponScript --dry-run
-skqeedit vmad-add-property "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --script AetherialWeapon --property Bonus --type Int --value 5 --dry-run
-skqeedit add-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition '{"type_flags":0,"comp_value":1,"func_idx":448,"param1":"Skyrim.esm:0CB40D"}' --data "C:\...\Skyrim Special Edition\Data" --dry-run
-skqeedit move-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition 1 --to 0 --dry-run
+skqe-w vmad-add-script "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --script MyWeaponScript --dry-run
+skqe-w vmad-add-property "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --script AetherialWeapon --property Bonus --type Int --value 5 --dry-run
+skqe-w add-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition '{"type_flags":0,"comp_value":1,"func_idx":448,"param1":"Skyrim.esm:0CB40D"}' --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w move-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition 1 --to 0 --dry-run
 ```
 
 ```powershell
-skqeedit add-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition '{"type_flags":0,"comp_value":1,"func_idx":448,"param1":"Skyrim.esm:0CB40D"}' --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqe-w add-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000803 --condition '{"type_flags":0,"comp_value":1,"func_idx":448,"param1":"Skyrim.esm:0CB40D"}' --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
@@ -82,7 +82,7 @@ skqeedit add-condition "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyM
 (Each line is a separate dry run: the property goes onto `AetherialWeapon`, a script the weapon already has.
 `MyMod.esp:000803` is a constructible object with two conditions; function 448 is HasPerk, `Skyrim.esm:0CB40D`
 the SteelSmithing perk. In Command Prompt and Windows PowerShell 5.1 the JSON needs escaping:
-[[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqeedit]].)
+[[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqe-w]].)
 
 The same ops from a file:
 
@@ -107,8 +107,8 @@ The same ops from a file:
 ```
 
 ```powershell
-skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops_scripts.json --dry-run
-skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops_conditions.json --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops_scripts.json --dry-run
+skqe-w apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops_conditions.json --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
@@ -123,8 +123,8 @@ rewrites the scripts' Object values, `Object[]` elements and the alias entries' 
 FormID and alias. With `--alias ID` it sets that QUST alias entry's own format and its scripts' values instead.
 
 ```powershell
-skqeedit vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --format 1 --dry-run
-skqeedit vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --format 2 --dry-run
+skqe-w vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --format 1 --dry-run
+skqe-w vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --format 2 --dry-run
 ```
 
 ```json
@@ -143,21 +143,21 @@ skqeedit vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" -
 | `move-sub` | `form`, `sig`, `occurrence`, `to` | reorder subrecords of one signature | here |
 | `add-item` / `remove-item` | `form`, `sig`, `item` (`occurrence`) | a FormID in or out of a list held in one subrecord (KWDA...); its count follows | here |
 | `add-record` | `type` (`edid`, `subs`, `parent`, `flags`, `objectId`, `grid`, `persistentCell`) | a new record at the next free object ID | here |
-| `copy-as-override` | `from`, `form` (`replace`, `language`) | another plugin's record as an override, with its parents | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `copy-as-new` | `from`, `form` (`edid`, `objectId`) | another plugin's record as a new form | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `duplicate` | `form` (`edid`, `objectId`) | a copy of a record of this plugin | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `change-formid` | `form`, `objectId` (`force`) | one own record to a new object ID; writes a map document | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `delete-record` | `form` (`withChildren`, `force`) | an own form goes; an override stays, marked deleted | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `remove-override` | `form` (`withChildren`) | the record leaves the plugin; the master's shows through | [[Masters and Records|skqeedit-Masters-and-Records]] |
+| `copy-as-override` | `from`, `form` (`replace`, `language`) | another plugin's record as an override, with its parents | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `copy-as-new` | `from`, `form` (`edid`, `objectId`) | another plugin's record as a new form | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `duplicate` | `form` (`edid`, `objectId`) | a copy of a record of this plugin | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `change-formid` | `form`, `objectId` (`force`) | one own record to a new object ID; writes a map document | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `delete-record` | `form` (`withChildren`, `force`) | an own form goes; an override stays, marked deleted | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `remove-override` | `form` (`withChildren`) | the record leaves the plugin; the master's shows through | [[Masters and Records|skqe-w-Masters-and-Records]] |
 | `move-record` | `form`, `before` / `after` / `to` | a record's place within its group | here |
 | `set-flags` | `form`, `set` / `clear` | record header flags (`"0x400"`); Persistent regroups a placed reference | here |
 | `set-form-version` | `form`, `version` | the record header's form version only (for tests) | here |
-| `move-ref` | `form`, `cell` and/or `position` (`world`) | a placed reference to another cell | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `add-master` | `name` (`data`, `at`, `fileSize`) | a master, placed by the load order rules | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `remove-master` | `name` (`redirect`, `data`, `force`) | a master leaves (or is redirected to another) | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `clean-masters` | (`keep`, `force`, `winners`, `winners_among_masters`) | every master the plugin doesn't need | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `sort-masters` | (`data`) | masters into load order | [[Masters and Records|skqeedit-Masters-and-Records]] |
-| `set-header` | any of `author`, `description`, `version`, `esm`, `esl`, `nextObjectId` | the TES4 header | [[Masters and Records|skqeedit-Masters-and-Records]] |
+| `move-ref` | `form`, `cell` and/or `position` (`world`) | a placed reference to another cell | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `add-master` | `name` (`data`, `at`, `fileSize`) | a master, placed by the load order rules | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `remove-master` | `name` (`redirect`, `data`, `force`) | a master leaves (or is redirected to another) | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `clean-masters` | (`keep`, `force`, `winners`, `winners_among_masters`) | every master the plugin doesn't need | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `sort-masters` | (`data`) | masters into load order | [[Masters and Records|skqe-w-Masters-and-Records]] |
+| `set-header` | any of `author`, `description`, `version`, `esm`, `esl`, `nextObjectId` | the TES4 header | [[Masters and Records|skqe-w-Masters-and-Records]] |
 | `refresh-header` | (`count`, `next`, `onam`) | record count, next object ID, ONAM recomputed | here |
 | `rebuild-onam` | | ONAM made again from the records (masters only) | here |
 | `regenerate` | `what` (`world-bounds`, `cell-fields`, `info-chain`, `location-lists`, `all`) (`keep_rnam_ofst`, `data`) | data the Creation Kit rewrites on every save | here |
@@ -165,12 +165,12 @@ skqeedit vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" -
 | `localize` / `delocalize` | (`language`, `force`) | text into / out of string tables | here |
 | `convert-text-utf8` | (`language`, `codepage`, `codepages`) | text that is not UTF-8 rewritten as UTF-8 | here |
 | `upgrade-le` | (`ck_drops`, `keep_order`, `data`) | a Skyrim LE plugin converted to SE form 44 | here |
-| `undelete-refs` | (`data`) | deleted placed references restored, disabled | [[Cleaning|skqeedit-Cleaning]] |
-| `clean-itm` | (`data`) | ITM records removed | [[Cleaning|skqeedit-Cleaning]] |
-| `clean` | (`data`) | undelete-refs, then clean-itm | [[Cleaning|skqeedit-Cleaning]] |
-| `apply-map` | `map` (`target`, `target_file`, `force-identity`, `force-possible`) | a FormID map applied | [[Renumber and ESL|skqeedit-Renumber-and-ESL]] |
-| `compact-light` | (`reserve`, `esl`, `force`) | own records into the light range | [[Renumber and ESL|skqeedit-Renumber-and-ESL]] |
-| `renumber` | `start` (`reserve`, `force`) | own records from a start ID | [[Renumber and ESL|skqeedit-Renumber-and-ESL]] |
+| `undelete-refs` | (`data`) | deleted placed references restored, disabled | [[Cleaning|skqe-w-Cleaning]] |
+| `clean-itm` | (`data`) | ITM records removed | [[Cleaning|skqe-w-Cleaning]] |
+| `clean` | (`data`) | undelete-refs, then clean-itm | [[Cleaning|skqe-w-Cleaning]] |
+| `apply-map` | `map` (`target`, `target_file`, `force-identity`, `force-possible`) | a FormID map applied | [[Renumber and ESL|skqe-w-Renumber-and-ESL]] |
+| `compact-light` | (`reserve`, `esl`, `force`) | own records into the light range | [[Renumber and ESL|skqe-w-Renumber-and-ESL]] |
+| `renumber` | `start` (`reserve`, `force`) | own records from a start ID | [[Renumber and ESL|skqe-w-Renumber-and-ESL]] |
 | `add-condition` | `form`, `condition` (`raw`, `cis1`, `cis2`, `list`, `index`) | one condition (CTDA) and its CIS1 / CIS2 | here |
 | `move-condition` | `form`, `condition`, `to` | a condition within its list | here |
 | `vmad-add-script`, `vmad-set-script`, `vmad-remove-script`, `vmad-move-script` | `form`, `script` (`name`, `flags`, `at`, `to`, `alias`) | scripts on a record | here |
@@ -179,20 +179,20 @@ skqeedit vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" -
 | `vmad-add-fragment`, `vmad-remove-fragment`, `vmad-set-fragment-file` | `form` (`fragment`, `file`, `script`, `event`, `phase`, `index`, `stage`, `log`, `dropEmpty`) | script fragments of INFO, PACK, SCEN, PERK, QUST | here |
 | `vmad-add-alias`, `vmad-remove-alias` | `form`, `alias` | a quest alias's script entry | here |
 | `vmad-set-object-format` | `form`, `format` (1 or 2; `alias`) | the byte order of every Object value in the VMAD | [above](#the-byte-order-of-object-values-vmad-set-object-format) |
-| `restore` | `actions` | what `skqeedit log --rollback-plan` writes: [below](#restore) | [[skqeedit log|skqeedit-Log]] |
-| `move-vertex`, `move-edge`, `snap-edge-to-cell-border` | `form`, ... | navmesh geometry | [[Navmesh|skqeedit-Navmesh]] |
-| `finalize-navmesh` | `cell` (...) | what the Creation Kit's Finalize Cell does | [[Navmesh|skqeedit-Navmesh]] |
-| `drop-navmesh`, `undelete-navmesh`, `delete-navmesh` | `navmesh` (...) | a navmesh dropped, restored or removed | [[Navmesh|skqeedit-Navmesh]] |
-| `repair-nvpp` | (`navmesh`) | the road path list mended | [[Navmesh|skqeedit-Navmesh]] |
-| `add-triangles`, `remove-triangles`, `flip-triangle`, `set-navmesh-geometry`, `add-navmesh`, `trim-navi`, `remove-navi` | ... | primitive navmesh ops | [[Navmesh|skqeedit-Navmesh]] |
+| `restore` | `actions` | what `skqe-w log --rollback-plan` writes: [below](#restore) | [[skqe-w log|skqe-w-Log]] |
+| `move-vertex`, `move-edge`, `snap-edge-to-cell-border` | `form`, ... | navmesh geometry | [[Navmesh|skqe-w-Navmesh]] |
+| `finalize-navmesh` | `cell` (...) | what the Creation Kit's Finalize Cell does | [[Navmesh|skqe-w-Navmesh]] |
+| `drop-navmesh`, `undelete-navmesh`, `delete-navmesh` | `navmesh` (...) | a navmesh dropped, restored or removed | [[Navmesh|skqe-w-Navmesh]] |
+| `repair-nvpp` | (`navmesh`) | the road path list mended | [[Navmesh|skqe-w-Navmesh]] |
+| `add-triangles`, `remove-triangles`, `flip-triangle`, `set-navmesh-geometry`, `add-navmesh`, `trim-navi`, `remove-navi` | ... | primitive navmesh ops | [[Navmesh|skqe-w-Navmesh]] |
 
 The flag form of a list or object key is JSON: `--reserve '["000800"]'`, `--keep '["Skyrim.esm"]'` (in Command Prompt
-and Windows PowerShell 5.1 escape the quotes: [[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqeedit]]).
+and Windows PowerShell 5.1 escape the quotes: [[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqe-w]]).
 
 ## Value kinds
 
 `set` (and `add-sub` / `add-record` with `value`) reads every value by its kind, the same way for every field of that
-kind. `skqeedit describe` tells you a field's kind, range and options ([[Inspect a record|skqeedit-Inspect]]).
+kind. `skqe-w describe` tells you a field's kind, range and options ([[Inspect a record|skqe-w-Inspect]]).
 
 | Kind | Takes | Refused (`bad_value`) |
 |---|---|---|
@@ -220,7 +220,7 @@ Asking for the value a field already holds changes nothing (`"what":"unchanged"`
 - **Fields the Creation Kit reads but never writes** (INFO QSTI, NPC_ ENAM / HEAD, RACE INAM / JNAM / XNAM) are
   refused (`load_only`).
 - **Placed references**: moving an exterior reference 2 or more cells asks `cell_crossing`; a position with no land
-  asks `unknown_area` ([[skqeedit Overview|skqeedit-Overview#refusals-force-and-questions]]).
+  asks `unknown_area` ([[skqe-w Overview|skqe-w-Overview#refusals-force-and-questions]]).
 - **Localized text** goes into the plugin's string tables, written beside the output in its `Strings` folder.
 - **Text encoding** follows xEdit: translatable text (`FULL`, `DESC` and the other lstring fields, the header's author and
   description, QUST `FLTR`) and VMAD String values are UTF-8; every other text (file paths such as `MODL` / `ICON`,
@@ -245,8 +245,8 @@ Asking for the value a field already holds changes nothing (`"what":"unchanged"`
 Refusals as the tool words them:
 
 ```powershell
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value raw:0A0B0C --dry-run
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field MODL --value 'weapons\武器.nif' --dry-run
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value raw:0A0B0C --dry-run
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field MODL --value 'weapons\武器.nif' --dry-run
 ```
 
 ```text
@@ -279,7 +279,7 @@ skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000
   bytes; a `MAST` empty, without its NUL, listed twice (case does not count), naming the plugin itself, or without an
   8-byte `DATA` after it; a `DATA` not after a `MAST`; two `CNAM` or `SNAM`, or one without its NUL. `upgrade-le` still
   repairs what the Creation Kit's conversion repairs in a 2011-game header (a missing or odd master `DATA`, a second
-  `DATA`, `CNAM` / `SNAM` without NUL). [[check|skqeedit-check]] reports it as `HEADER_DAMAGED`.
+  `DATA`, `CNAM` / `SNAM` without NUL). [[check|skqe-w-check]] reports it as `HEADER_DAMAGED`.
 
 ## Several values at once, flag bits, every record of a type
 
@@ -306,7 +306,7 @@ record of that type in the plugin, overrides of a master's forms included. The r
 value changed, with counts. Clearing "Is CharGen Face Preset" (bit 2 of `NPC_` `ACBS.flags`) on every NPC of a plugin:
 
 ```powershell
-skqeedit set X.esp --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --out Y.esp
+skqe-w set X.esp --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --out Y.esp
 ```
 
 ## Where new subrecords go
@@ -420,7 +420,7 @@ string tables, in the table the catalog names for the field (`STRINGS`, `DLSTRIN
 - `localize` and `delocalize` turn a plain plugin's inline text into tables and back, all or nothing.
 - **Damaged localized plugins:** text written inline under the localized flag (a text subrecord that is not a 4-byte
   ID, or four bytes of text that are no ID of its table) is what a Creation Kit save of a localized plugin leaves.
-  `skqeedit selfcheck` reports it, and the editor refuses ops on such a plugin (`force` lets ops that touch no text
+  `skqe-w selfcheck` reports it, and the editor refuses ops on such a plugin (`force` lets ops that touch no text
   through).
 
 **Which text is UTF-8 and which is Windows-1252.** The split is the catalog's string kinds (`lstring` leaves are
@@ -456,7 +456,7 @@ text, or a localized plugin's string tables (every language found, or `language`
 
 ## Converting a Skyrim LE plugin: `upgrade-le`
 
-`skqeedit upgrade-le X.esp --data "<Skyrim>\Data" --out Y.esp` converts a plugin saved by the LE Creation Kit (HEDR
+`skqe-w upgrade-le X.esp --data "<Skyrim>\Data" --out Y.esp` converts a plugin saved by the LE Creation Kit (HEDR
 0.94, records at form 43 or 40) to form 44 the way the SE Creation Kit converts it when it saves, without the Creation
 Kit. Each record is converted by its own form version. Anything else is refused (`not_le`): a plugin whose `HEDR` is
 not 0.94, or one with no record below form 44.
@@ -487,10 +487,10 @@ not 0.94, or one with no record below form 44.
 ## restore
 
 `{"op":"restore","actions":[{"do":"replace-record","id":"..","hex":".."},{"do":"remove-node",...},{"do":"insert-node",...}]}`:
-what `skqeedit log --rollback-plan` writes, one op for each journaled op: records (and groups) put back as the journal
+what `skqe-w log --rollback-plan` writes, one op for each journaled op: records (and groups) put back as the journal
 kept their bytes, what the op added taken out, what it removed inserted again. Nothing follows (no count, no header),
 and no edit rule is checked: it restores a state that was whole once. Not for writing by hand
-([[skqeedit log|skqeedit-Log#undo-a-rollback-plan]]).
+([[skqe-w log|skqe-w-Log#undo-a-rollback-plan]]).
 
 ## Error codes
 
@@ -501,7 +501,7 @@ and no edit rule is checked: it restores a state that was whole once. Not for wr
 | `bad_field`, `not_found`, `ambiguous_field` | no such field or form; a field that occurs several times needs `SIG[n]` |
 | `wrong_type`, `form_missing`, `index_past_masters` | a FormID of the wrong type, of a missing form, or of no master |
 | `cell_crossing`, `unknown_area`, `persistence_needed`, `make_persistent` | questions: answer with `--confirm KIND` |
-| `split_tjunction`, `empty_navmesh`, `navmesh_patch`, `patch_scope`, `patch_name_numbered`, `nvpp_route` | navmesh questions ([[Navmesh|skqeedit-Navmesh]]) |
+| `split_tjunction`, `empty_navmesh`, `navmesh_patch`, `patch_scope`, `patch_name_numbered`, `nvpp_route` | navmesh questions ([[Navmesh|skqe-w-Navmesh]]) |
 | `cell_placement` | a CELL edit that disagrees with where the cell sits |
 | `layout_dependency`, `readback` | the write would change how later values decode, or does not read back as asked |
 | `linked_subrecord` | a list's count: edit the list instead |
@@ -520,6 +520,6 @@ and no edit rule is checked: it restores a state that was whole once. Not for wr
 | `bad_header` | the TES4 header is damaged |
 
 ## See also
-- [[skqeedit Overview|skqeedit-Overview]] — running ops, results, `force` and questions
-- [Full reference in the repository](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#ops)
+- [[skqe-w Overview|skqe-w-Overview]] — running ops, results, `force` and questions
+- [Full reference in the repository](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#ops)
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

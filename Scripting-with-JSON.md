@@ -1,18 +1,18 @@
 # Scripting with JSON
 
-Using skqe and skqeedit from scripts: what each command's JSON looks like, where counts and progress go, exit codes,
+Using skqe and skqe-w from scripts: what each command's JSON looks like, where counts and progress go, exit codes,
 and examples for PowerShell, Git Bash with jq, and Python.
 
 ## What it does
 
 - **JSON on stdout.** `skqe info --json`, `skqe export` (JSON by default), `skqe diff`, `skqe search --json`,
-  `skqe invalid-refs --json`, `skqe dbq --json`, `skqe staging --json`, `skqe db sync --json`, and every skqeedit op
+  `skqe invalid-refs --json`, `skqe dbq --json`, `skqe staging --json`, `skqe db sync --json`, and every skqe-w op
   (always JSON) print one JSON document on stdout. `--out <file>` writes it to a file instead (UTF-8).
 - **Counts and progress on stderr.** Build progress, search counts (`70 paths, 71 distinct copies; ...`), "no such
   form" notices, bash-tags summaries: stderr, so stdout stays clean data.
 - **Exit codes.** skqe: 0 ok; 1 a plugin could not be opened (or the command refused: no database...); 2 bad
-  arguments. skqeedit: 0 done; 1 an op or check failed; 2 bad usage or unreadable input. Some commands say more
-  (`skqeedit check` exits 1 on structural errors; `skqe settings get` exits 1 when a key is not set).
+  arguments. skqe-w: 0 done; 1 an op or check failed; 2 bad usage or unreadable input. Some commands say more
+  (`skqe-w check` exits 1 on structural errors; `skqe settings get` exits 1 when a key is not set).
 - **Output is UTF-8.**
 
 | Command | JSON shape |
@@ -26,7 +26,7 @@ and examples for PowerShell, Git Bash with jq, and Python.
 | `skqe dbq --json` | one object: `interpreted`, `result`, `total`, `columns`, `rows`. Scripts use `skqe dbq "..." --db x.db --json`: no state is kept |
 | `skqe staging --json` | one object: `data`, `manager`, `staging`, `source`, `deployed`, `also_found` |
 | `skqe db sync --json` | one object: `action`, `added`, `changed`, `removed`, `moved`, `seconds` |
-| skqeedit ops | one object: `plugin`, `results` (`ok`, `changes`, `warnings`, `code`, `message`), `ok`, `saved` ([[skqeedit Overview|skqeedit-Overview#the-result]]) |
+| skqe-w ops | one object: `plugin`, `results` (`ok`, `changes`, `warnings`, `code`, `message`), `ok`, `saved` ([[skqe-w Overview|skqe-w-Overview#the-result]]) |
 
 ## Quick examples
 
@@ -38,7 +38,7 @@ skqe export "C:\...\Skyrim Special Edition\Data\Skyrim.esm" --type WEAP --fields
 skqe export --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:012EB7 | ConvertFrom-Json | Where-Object winner
 skqe invalid-refs --json | ConvertFrom-Json | Select-Object -ExpandProperty plugins
 skqe dbq "eslable plugins" --json | ConvertFrom-Json
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run | ConvertFrom-Json | Select-Object ok
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run | ConvertFrom-Json | Select-Object ok
 $LASTEXITCODE
 ```
 
@@ -126,10 +126,10 @@ printf 'Skyrim.esm:012EB7\nSkyrim.esm:013BB9\n' | skqe export --load-order "$LOC
 
 ## CSV for spreadsheets
 
-`skqe export --csv` / `--psv`, `skqe dbq --csv`, `skqe invalid-refs --csv`, `skqeedit check --csv`, and
+`skqe export --csv` / `--psv`, `skqe dbq --csv`, `skqe invalid-refs --csv`, `skqe-w check --csv`, and
 `skqe bash-tags` write CSV (UTF-8). Lists and objects in an export cell are JSON text.
 
 ## See also
-- [[skqe export|skqe-export]] · [[skqe dbq|skqe-dbq]] · [[skqeedit Overview|skqeedit-Overview]]
+- [[skqe export|skqe-export]] · [[skqe dbq|skqe-dbq]] · [[skqe-w Overview|skqe-w-Overview]]
 - [[SQL Cookbook|SQL-Cookbook]] — query the databases directly
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

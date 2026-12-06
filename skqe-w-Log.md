@@ -1,11 +1,11 @@
-# skqeedit log
+# skqe-w log
 
 The operation journal: what every saved op changed, found by comparing bytes, and a rollback plan that puts the old
 bytes back.
 
 ## What it does
 
-Every skqeedit op that **changes a saved plugin** is written to a journal once its save has succeeded. Dry runs,
+Every skqe-w op that **changes a saved plugin** is written to a journal once its save has succeeded. Dry runs,
 refused ops and refused saves write nothing. One group per op:
 
 - the op as given, the input and output files with their SHA-256;
@@ -16,17 +16,17 @@ Entries are found by **comparing the bytes before and after** the op, so a chang
 there too, tagged `ripple`: a count kept in sync, a reference cleared, ONAM, header counts, FormIDs renumbered.
 What the op was asked to change is tagged `asked`.
 
-`skqeedit log` filters the journal and prints it as text, JSON or CSV, and `--rollback-plan` writes an ops file
-for `skqeedit apply` that puts the before bytes of the selected ops back. It never applies anything by itself.
+`skqe-w log` filters the journal and prints it as text, JSON or CSV, and `--rollback-plan` writes an ops file
+for `skqe-w apply` that puts the before bytes of the selected ops back. It never applies anything by itself.
 
 ## The journal
 
 | | |
 |---|---|
-| Where | `%LOCALAPPDATA%\skqeedit\journal`, JSON Lines, one file a month |
-| Another folder | `--journal <folder>` on any command that saves, or the environment variable `SKQEEDIT_JOURNAL` |
+| Where | `%LOCALAPPDATA%\skqe-w\journal` (an older `skqeedit\journal` is used while it is the only one), JSON Lines, one file a month |
+| Another folder | `--journal <folder>` on any command that saves, or the environment variable `SKQE_W_JOURNAL` |
 | Not for this call | `--no-journal` |
-| Many records | an op that changes more than 2,000 records (`--journal-records N`, `SKQEEDIT_JOURNAL_RECORDS`) is kept record by record, with a compressed snapshot of the file before it |
+| Many records | an op that changes more than 2,000 records (`--journal-records N`, `SKQE_W_JOURNAL_RECORDS`) is kept record by record, with a compressed snapshot of the file before it |
 | Failures | a journal that cannot be written is a warning in the result, never a failed save |
 | Crashes | a group without its commit line is listed as **torn** and never planned |
 | Not journaled | `rebuild`, `generate-seq` and `bashed-patch` (they write no edited plugin) |
@@ -38,12 +38,12 @@ The result of an op names its journal entries (`"journal_ops":["o2026..."]`).
 First two ops that save (the examples below read what they left in the journal):
 
 ```powershell
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --out C:\skqe-work\jlog\a\MyMod.esp
-skqeedit add-item C:\skqe-work\jlog\a\MyMod.esp --form MyMod.esp:000800 --sig KWDA --item Skyrim.esm:0A8668 --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\jlog\b\MyMod.esp
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --out C:\skqe-work\jlog\a\MyMod.esp
+skqe-w add-item C:\skqe-work\jlog\a\MyMod.esp --form MyMod.esp:000800 --sig KWDA --item Skyrim.esm:0A8668 --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\jlog\b\MyMod.esp
 ```
 
 ```powershell
-skqeedit log --op add-item --last 1
+skqe-w log --op add-item --last 1
 ```
 
 ```text
@@ -86,10 +86,10 @@ filters and has an entry passing the entry filters; with entry filters only the 
 ### One plugin's history
 
 ```powershell
-skqeedit log --plugin C:\skqe-work\jlog\b\MyMod.esp
-skqeedit log --plugin C:\skqe-work\jlog\b\MyMod.esp --entries
-skqeedit log --op add-item --json
-skqeedit log --plugin C:\skqe-work\jlog\b\MyMod.esp --csv
+skqe-w log --plugin C:\skqe-work\jlog\b\MyMod.esp
+skqe-w log --plugin C:\skqe-work\jlog\b\MyMod.esp --entries
+skqe-w log --op add-item --json
+skqe-w log --plugin C:\skqe-work\jlog\b\MyMod.esp --csv
 ```
 
 ```text
@@ -99,14 +99,14 @@ o20261202T172849480Z-48484-1-9bc1,2026-12-02T17:28:49.511Z,add-item,MyMod.esp,fl
 
 ```json
 [
-  {"op":{"line":"op","op_id":"o2026...","batch":"b2026...","seq":1,"time":"2026-12-02T17:28:49.511Z","skqeedit":"0.98","how":"flag","op_name":"add-item","op":{"op":"add-item","form":"MyMod.esp:000800","sig":"KWDA","item":"Skyrim.esm:0A8668"},"plugin":"MyMod.esp","input":"C:\\skqe-work\\jlog\\a\\MyMod.esp", ...},"entries":[ ... ]}
+  {"op":{"line":"op","op_id":"o2026...","batch":"b2026...","seq":1,"time":"2026-12-02T17:28:49.511Z","skqe-w":"0.98","how":"flag","op_name":"add-item","op":{"op":"add-item","form":"MyMod.esp:000800","sig":"KWDA","item":"Skyrim.esm:0A8668"},"plugin":"MyMod.esp","input":"C:\\skqe-work\\jlog\\a\\MyMod.esp", ...},"entries":[ ... ]}
 ]
 ```
 
 ### Only the side effects, since a date
 
 ```powershell
-skqeedit log --cause ripple --since 2026-12-02 --entries
+skqe-w log --cause ripple --since 2026-12-02 --entries
 ```
 
 ### The bytes
@@ -114,7 +114,7 @@ skqeedit log --cause ripple --since 2026-12-02 --entries
 `--raw` adds the before and after bytes of every changed subrecord and record:
 
 ```powershell
-skqeedit log --op add-item --last 1 --entries --raw
+skqe-w log --op add-item --last 1 --entries --raw
 ```
 
 ```text
@@ -126,7 +126,7 @@ o2026... [asked ] MyMod.esp:000800 WEAP DwarvenAetSword  subrecord KWDA changed
 ### Nothing matches
 
 ```powershell
-skqeedit log --form NoSuch.esp:000001
+skqe-w log --form NoSuch.esp:000001
 ```
 
 ```text
@@ -142,8 +142,8 @@ whole, added ones removed, removed ones inserted again, the order of children an
 changed many records, the snapshot). It is **never applied by itself**: you run it, on the file the ops left.
 
 ```powershell
-skqeedit log --plugin C:\skqe-work\jlog\b\MyMod.esp --rollback-plan --out C:\skqe-work\jlog\undo.json
-skqeedit apply C:\skqe-work\jlog\b\MyMod.esp --ops C:\skqe-work\jlog\undo.json --out C:\skqe-work\jlog\restored\MyMod.esp
+skqe-w log --plugin C:\skqe-work\jlog\b\MyMod.esp --rollback-plan --out C:\skqe-work\jlog\undo.json
+skqe-w apply C:\skqe-work\jlog\b\MyMod.esp --ops C:\skqe-work\jlog\undo.json --out C:\skqe-work\jlog\restored\MyMod.esp
 ```
 
 ```text
@@ -156,19 +156,19 @@ The restored file is byte for byte the file before the op (`restored\MyMod.esp` 
   latest of that file in the journal with no other op between them, none is torn, and they wrote one file;
 - the plan carries the SHA-256s too, so `apply` refuses a file that is not as the journal left it;
 - `--force` (and `"force":true` in an op) turns each of these into a warning;
-- the `restore` op ([[Ops Reference|skqeedit-Ops#restore]]) is not for writing by hand.
+- the `restore` op ([[Ops Reference|skqe-w-Ops#restore]]) is not for writing by hand.
 
 ### Leaving an op out of the journal
 
 ```powershell
-skqeedit set C:\skqe-work\jlog\a\MyMod.esp --form MyMod.esp:000800 --field DATA.damage --value 11 --no-journal --out C:\skqe-work\jlog\c\MyMod.esp
+skqe-w set C:\skqe-work\jlog\a\MyMod.esp --form MyMod.esp:000800 --field DATA.damage --value 11 --no-journal --out C:\skqe-work\jlog\c\MyMod.esp
 ```
 
 ## Exit codes
 
-`skqeedit log`: 0 something was found; 1 nothing matched; 2 usage.
+`skqe-w log`: 0 something was found; 1 nothing matched; 2 usage.
 
 ## See also
-- [[skqeedit Overview|skqeedit-Overview]] — the result of an op (`journal_ops`)
-- [[Ops Reference|skqeedit-Ops]] — every op; `restore`
+- [[skqe-w Overview|skqe-w-Overview]] — the result of an op (`journal_ops`)
+- [[Ops Reference|skqe-w-Ops]] — every op; `restore`
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

@@ -109,7 +109,7 @@ case, the first in byte order wins.
 
 ## What's different or missing
 
-- **skqeedit** (the writer) is Windows-only for now. The tarball has `skqe`, its README and BUILDING-LINUX.md, and
+- **skqe-w** (the writer) is Windows-only for now. The tarball has `skqe`, its README and BUILDING-LINUX.md, and
   the licences.
 - **`skqe db watch` and files still being written:** Linux can't tell skqe that a mod manager is still writing a
   file. A deploy in progress is picked up once its files stop changing. The same goes for cleaning up after an

@@ -78,7 +78,7 @@ Progress goes to stderr (trimmed):
 | `--plugins a.esm,b.esp` | an explicit load order instead. Neither: every plugin in the Data folder (base masters, `Skyrim.ccc` order, then by name) |
 | `--mo2 <instance> --profile <name>` | a Mod Organizer 2 setup as the game sees it when MO2 starts it: each plugin from the highest of Overwrite, the profile's enabled mods and the real Data folder; the load order is the profile's plugins.txt unless `--load-order` / `--plugins` is given. `<instance>` is the folder with `ModOrganizer.ini`. Default: the `build.mo2` and `build.profile` settings |
 | `--language <name>` | the strings language (default `english`) |
-| `--with m1,m2` | build optional modules too: `navmesh`, `landscape`, `wrld_large_refs`, the `itm` extra, the off-by-default indexes, or `rebuild` (what `skqeedit rebuild` needs; builds every module) |
+| `--with m1,m2` | build optional modules too: `navmesh`, `landscape`, `wrld_large_refs`, the `itm` extra, the off-by-default indexes, or `rebuild` (what `skqe-w rebuild` needs; builds every module) |
 | `--skip e1,e2` | leave out extras built by default (`fts_names`, `eslable`, `deleted`, `missing_masters`, `invalid_refs`, `asset_refs`, and the indexes) |
 | `--threads <n>` | decode threads. Default: the `build.threads` setting, else logical cores - 1 |
 | `--quiet` | no progress output |
@@ -155,7 +155,7 @@ skqe build-db --out C:\skqe-work\lo.db --data "C:\...\Skyrim Special Edition\Dat
 
 `--language` names the string tables read (`Strings\<plugin>_<language>.STRINGS`...).
 
-### What skqeedit rebuild needs
+### What skqe-w rebuild needs
 
 ```powershell
 skqe build-db --out C:\skqe-work\rebuild.db --data "C:\...\Skyrim Special Edition\Data" --plugins Skyrim.esm,Update.esm --with rebuild

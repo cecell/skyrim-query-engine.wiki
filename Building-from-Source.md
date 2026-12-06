@@ -1,7 +1,7 @@
 # Building from Source
 
-How to build `skqe.exe` and `skqeedit.exe` yourself, test them, and find your way around the source. You need this
-for skqeedit, which is not in the release zip yet.
+How to build `skqe.exe` and `skqe-w.exe` yourself, test them, and find your way around the source. You need this
+for skqe-w, which is not in the release zip yet.
 
 ## What it does
 
@@ -10,7 +10,7 @@ The build makes, in `build\`:
 | File | What |
 |---|---|
 | `skqe.exe` | the reader ([[Command Index|Command-Index]]) |
-| `skqeedit.exe` | the writer ([[skqeedit Overview|skqeedit-Overview]]) |
+| `skqe-w.exe` | the writer ([[skqe-w Overview|skqe-w-Overview]]) |
 | `skqe_tests.exe`, `skqeedit_tests.exe` | the test programs |
 | `patterns.json`, `ut_reference.sql`, `search_filters.txt`, `dbq_families.json`, ... | the data files, next to the exes |
 
@@ -19,7 +19,7 @@ The build makes, in `build\`:
 - Visual Studio 2026 with the **MSVC 14.44** toolset, CMake (the one that comes with Visual Studio) and Ninja.
 - Git. The first configure downloads bsa-reader, beth-asset-metadata and mimalloc from GitHub, pinned to commits in
   `CMakeLists.txt`.
-- Optional: Rust 1.92.0 for skqeedit's NIF features (`skqeedit nif`); without it those features say "NIF support not
+- Optional: Rust 1.92.0 for skqe-w's NIF features (`skqe-w nif`); without it those features say "NIF support not
   built" and everything else works.
 
 ## Build
@@ -34,7 +34,7 @@ cd skyrim-query-engine
 
 ```powershell
 .\build\skqe.exe --version
-.\build\skqeedit.exe --version
+.\build\skqe-w.exe --version
 ```
 
 Build options (CMake cache variables):
@@ -42,12 +42,12 @@ Build options (CMake cache variables):
 | Option | What it does |
 |---|---|
 | `SKQE_MIMALLOC=AUTO\|ON\|OFF` | The allocator (default AUTO). AUTO builds without a missing mimalloc and says so (`mimalloc: OFF (...)`); ON stops the configure; OFF uses the system allocator. |
-| `SKQE_NIF=AUTO\|ON\|OFF` | NIF support for skqeedit (below). |
+| `SKQE_NIF=AUTO\|ON\|OFF` | NIF support for skqe-w (below). |
 | `SKQE_EMBED_DATA=ON` | Compiles `patterns.json`, `ut_reference.sql` and `search_filters.txt` into the exe, as releases do. |
 
 ## NIF support (optional, Rust)
 
-skqeedit's NIF features (`skqeedit nif`, and the mesh checks to come) use `nif-ffi`, a Rust static library with a C
+skqe-w's NIF features (`skqe-w nif`, and the mesh checks to come) use `nif-ffi`, a Rust static library with a C
 ABI.
 
 **The source checkout:**
@@ -72,12 +72,12 @@ ABI.
 **A build without it still works:**
 - The NIF features report "NIF support not built", and the tests that need it say they are skipped.
 - That is a failure only if NIF was required: `-DSKQE_NIF=ON`, or `SKQE_REQUIRE_NIF=1` when running the tests.
-- `skqeedit --version` names the library or says it is missing.
+- `skqe-w --version` names the library or says it is missing.
 - The release workflow builds without it.
 
 ## Linux
 
-skqe (not skqeedit yet) builds on Linux with GCC 13 or newer, CMake and Ninja:
+skqe (not skqe-w yet) builds on Linux with GCC 13 or newer, CMake and Ninja:
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -149,8 +149,8 @@ build-fuzz\skqe_fuzz.exe <corpus dir> -max_total_time=600 -max_len=262144
 | `src/corpus.*`, `tools/corpus_cli.cpp` | `skqe corpus` |
 | `src/snapshot.*`, `src/settings.*` | standard names, stamps, the stats file and the output-folder limit; the settings file |
 | `src/asset_build.*`, `src/asset_readers.*` | `skqe build-assets`; the PEX, HKX, TRI and NIF-texture readers and asset path rules |
-| `src/edit/`, `tools/skqeedit.cpp`, `tests/test_edit.cpp` | the plugin writer, skqeedit |
-| `src/nif/`, `tools/skqeedit_nif.inc`, `tests/test_nif.inc` | the NIF library's C++ wrapper (`nif_lib`), mesh bytes from files and BSAs (`nif_source`), `skqeedit nif` and its tests |
+| `src/edit/`, `tools/skqeedit.cpp`, `tests/test_edit.cpp` | the plugin writer, skqe-w |
+| `src/nif/`, `tools/skqeedit_nif.inc`, `tests/test_nif.inc` | the NIF library's C++ wrapper (`nif_lib`), mesh bytes from files and BSAs (`nif_source`), `skqe-w nif` and its tests |
 | `tools/skqe.cpp` | the `skqe` command line |
 | `tools/export_catalog_meta.py` | adds `_multi` (repeating subrecords) and `_display` (display names) to the catalog |
 | `tools/verify_tables.py` | checks a built database against `skqe export` |

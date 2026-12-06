@@ -123,5 +123,5 @@ REFR: 149 records
 ## See also
 - [[skqe export|skqe-export]] — export the fields you found
 - [[Concepts#field-paths|Concepts]] — how field paths work
-- `skqeedit describe --type WEAP --field DATA.damage` — what a value is and takes ([[Inspect a record|skqeedit-Inspect]])
+- `skqe-w describe --type WEAP --field DATA.damage` — what a value is and takes ([[Inspect a record|skqe-w-Inspect]])
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

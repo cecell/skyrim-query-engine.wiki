@@ -1,23 +1,23 @@
-# skqeedit Overview
+# skqe-w Overview
 
-skqeedit writes and edits Skyrim SE plugins: change values, add and remove subrecords and records, manage masters,
+skqe-w (formerly skqeedit; the old `SKQEEDIT_*` environment variables still work) writes and edits Skyrim SE plugins: change values, add and remove subrecords and records, manage masters,
 copy records between plugins, clean ITMs and deleted references, renumber and ESL-flag, check a plugin for errors.
 
-> **skqeedit is not in the release zip yet.** Build it from source ([[Building from Source|Building-from-Source]]).
-> The pages here match skqeedit 0.98.
+> **skqe-w is not in the release zip yet.** Build it from source ([[Building from Source|Building-from-Source]]).
+> The pages here match skqe-w 0.98.
 
 ## What it does
 
-**Safety rules.** skqeedit never writes into a game Data folder (any `...\Data` beside `SkyrimSE.exe`, and below
+**Safety rules.** skqe-w never writes into a game Data folder (any `...\Data` beside `SkyrimSE.exe`, and below
 it) or into the game's folder itself, never replaces its input, and leaves every byte it was not asked to change as
 it was. The same rule covers every file it writes: string tables, FormID map documents, CSV reports. Every op is
 all or nothing.
 
-**Saving.** The output goes to a temp file, which is read again, and only then renamed into place. skqeedit refuses
+**Saving.** The output goes to a temp file, which is read again, and only then renamed into place. skqe-w refuses
 the input itself (judged by file ID, so a hard link to it counts), any `Skyrim Special Edition\Data` folder, and an
 existing file without `--overwrite`.
 
-**A separate program.** `skqe` only reads. `skqeedit` is a separate exe and library (`skqe_edit`), and nothing that
+**A separate program.** `skqe` only reads. `skqe-w` is a separate exe and library (`skqe_edit`), and nothing that
 links `skqe` links it. It writes `.esm`, `.esp` and `.esl`.
 
 **Bytes are the truth.** A plugin is a tree over its original bytes. Nothing is rebuilt from decoded values: an
@@ -28,40 +28,40 @@ bytes. So what a Creation Kit save loses (`REFR.XLOC` lock counts, `WRLD.OFST`, 
 **One path for every caller.** Every op is a JSON object, so a script, the command line and a later UI share one entry
 (`Editor::Apply` in `src/edit/ops.h`), with undo, redo and structured results. A compact reference for scripts and
 assistants (the ops, the one input syntax of each value kind, the error codes, `describe`) is
-[SKQEEDIT_REFERENCE.md](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md).
+[SKQE_W_REFERENCE.md](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md).
 
 **Two ways to run ops:**
 
-- **One op from flags:** `skqeedit <op> <plugin> --key value ... (--out <file> | --dry-run)`. Each `--key value`
+- **One op from flags:** `skqe-w <op> <plugin> --key value ... (--out <file> | --dry-run)`. Each `--key value`
   becomes the op's `"key": value`; values parse as JSON (numbers, lists, objects), else text. `form`, `field`, `sig`
   and similar keys are always text; `--text T` gives a value that is text even if it looks like a number.
-- **A list of ops from a file:** `skqeedit apply <plugin> --ops ops.json (--out <file> | --dry-run)`. The first
+- **A list of ops from a file:** `skqe-w apply <plugin> --ops ops.json (--out <file> | --dry-run)`. The first
   failure stops it and nothing is saved.
 
 **`--out` or `--dry-run`**, always one of them. `--out` refuses an existing file unless `--overwrite`. `--data`
 names the folder with the masters' files (needed to place a new master, copy a master's record, name a master's
 cell...). `--load-order` orders masters that don't depend on one another as in that plugins.txt.
 
-The ops: [[Ops Reference|skqeedit-Ops]]. Task pages: [[Masters and Records|skqeedit-Masters-and-Records]],
-[[Renumber and ESL|skqeedit-Renumber-and-ESL]], [[Cleaning|skqeedit-Cleaning]], [[Navmesh|skqeedit-Navmesh]].
-Read-only commands: [[check|skqeedit-check]], [[Inspect a record|skqeedit-Inspect]],
-[[Analysis tools|skqeedit-Analysis]].
+The ops: [[Ops Reference|skqe-w-Ops]]. Task pages: [[Masters and Records|skqe-w-Masters-and-Records]],
+[[Renumber and ESL|skqe-w-Renumber-and-ESL]], [[Cleaning|skqe-w-Cleaning]], [[Navmesh|skqe-w-Navmesh]].
+Read-only commands: [[check|skqe-w-check]], [[Inspect a record|skqe-w-Inspect]],
+[[Analysis tools|skqe-w-Analysis]].
 
 ## Quick examples
 
 ```powershell
-skqeedit set "<plugin>" --form MyMod.esp:000800 --field DATA.damage --value 9 --out "<out folder>\MyMod.esp"
+skqe-w set "<plugin>" --form MyMod.esp:000800 --field DATA.damage --value 9 --out "<out folder>\MyMod.esp"
 ```
 
 ```powershell
-skqeedit help
-skqeedit ops
+skqe-w help
+skqe-w ops
 ```
 
 ```powershell
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --out C:\skqe-work\MyMod.esp
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field EDID --text 1234 --out C:\skqe-work\MyMod.esp
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --out C:\skqe-work\MyMod.esp
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value 9 --dry-run
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field EDID --text 1234 --out C:\skqe-work\MyMod.esp
 ```
 
 ```json
@@ -87,7 +87,7 @@ skqeedit set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000
 ```
 
 ```powershell
-skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
@@ -95,24 +95,24 @@ skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work
 ```
 
 ```powershell
-skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
-skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\MyMod.esp --overwrite
+skqe-w apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\MyMod.esp
+skqe-w apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --out C:\skqe-work\MyMod.esp --overwrite
 ```
 
 Without `--data` the `add-master` op is refused (`needs_data`: it needs the masters' files to place the new master by the
 load order rules) and, since the first failure stops the list, nothing is saved:
 
 ```powershell
-skqeedit apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --dry-run
+skqe-w apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\ops.json --dry-run
 ```
 
 ## The journal
 
 Every op that changes a **saved** plugin is also written to an operation journal (one JSON Lines file a month in
-`%LOCALAPPDATA%\skqeedit\journal`): the op as given, the files with their SHA-256, and every value, subrecord and
+`%LOCALAPPDATA%\skqe-w\journal`): the op as given, the files with their SHA-256, and every value, subrecord and
 record that changed, including what the op changed without being asked (a count kept in sync, ONAM, header counts).
-Dry runs and refused ops write nothing. `--journal <folder>` (or `SKQEEDIT_JOURNAL`) names another folder and
-`--no-journal` writes nothing for that call. Read it, and undo ops, with [[skqeedit log|skqeedit-Log]].
+Dry runs and refused ops write nothing. `--journal <folder>` (or `SKQE_W_JOURNAL`) names another folder and
+`--no-journal` writes nothing for that call. Read it, and undo ops, with [[skqe-w log|skqe-w-Log]].
 
 ## The result
 
@@ -124,13 +124,13 @@ Every op prints one JSON object on stdout:
 | `results` | one entry per op: `ok`, `changes` (each with `form`, `what`, `field`, `before`, `after`), `warnings`, `counts`, or on a refusal `code` and `message` |
 | `ok` | true when every op passed (and the file was saved) |
 | `saved` | the file written (with `--out`) |
-| `journal_ops` | the ids of the journal entries this call wrote ([[skqeedit log|skqeedit-Log]]) |
+| `journal_ops` | the ids of the journal entries this call wrote ([[skqe-w log|skqe-w-Log]]) |
 | `save_error` | why the file could not be written (an existing `--out` without `--overwrite`, a Data folder...) |
 | `ms` | time taken |
 
 ## Refusals, `force` and questions
 
-- A refusal has a `code` ([[Ops Reference|skqeedit-Ops#error-codes]]) and a `message` that says what to do.
+- A refusal has a `code` ([[Ops Reference|skqe-w-Ops#error-codes]]) and a `message` that says what to do.
 - `force: true` (`--force true`) lets an op past a refusal whose message says "force"; it then writes a warning.
 - A refusal that is a **question** carries `"confirm": KIND`. The same op with `"confirm": ["KIND"]` (on the command
   line `--confirm KIND[,KIND]`) is written, with a warning. Kinds: `cell_crossing` (an exterior reference moved 2 or
@@ -139,7 +139,7 @@ Every op prints one JSON object on stdout:
   `make_persistent` (a field now points at a temporary reference: written with a warning).
 
 ```powershell
-skqeedit move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --position '[1024,2048,0]' --confirm cell_crossing --data "C:\...\Skyrim Special Edition\Data" --dry-run
+skqe-w move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --position '[1024,2048,0]' --confirm cell_crossing --data "C:\...\Skyrim Special Edition\Data" --dry-run
 ```
 
 ```json
@@ -147,14 +147,14 @@ skqeedit move-ref "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.es
 ```
 
 A list on the command line (`'[1024,2048,0]'`) has no inner quotes, so it needs no special quoting. JSON objects with
-quoted names do in Command Prompt and Windows PowerShell 5.1: [[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqeedit]].
+quoted names do in Command Prompt and Windows PowerShell 5.1: [[Paths and Shells|Paths-and-Shells#json-in-a-flag-value-skqe-w]].
 
 ## Exit codes
 
 0 done; 1 an op or check failed; 2 bad usage or unreadable input.
 
 ## See also
-- [[Ops Reference|skqeedit-Ops]] — every op
-- [[Inspect a record|skqeedit-Inspect]] — `describe` tells you what a field takes before you set it
+- [[Ops Reference|skqe-w-Ops]] — every op
+- [[Inspect a record|skqe-w-Inspect]] — `describe` tells you what a field takes before you set it
 - [[Scripting with JSON|Scripting-with-JSON]] — reading the results from a script
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

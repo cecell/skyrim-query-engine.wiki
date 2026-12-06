@@ -122,6 +122,6 @@ wrote C:\skqe-work\strings\MyMod.strings.json (0.0 MB)
 ```
 
 ## See also
-- [[skqeedit strings|skqeedit-Strings]] — edit the string tables themselves (decompile / compile)
-- [[Ops Reference|skqeedit-Ops]] — `localize`, `delocalize`, `convert-text-utf8`
+- [[skqe-w strings|skqe-w-Strings]] — edit the string tables themselves (decompile / compile)
+- [[Ops Reference|skqe-w-Ops]] — `localize`, `delocalize`, `convert-text-utf8`
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

@@ -1,7 +1,7 @@
-# skqeedit strings
+# skqe-w strings
 
-Localized string tables as an editable JSON file, and back: `skqeedit strings decompile` and
-`skqeedit strings compile`.
+Localized string tables as an editable JSON file, and back: `skqe-w strings decompile` and
+`skqe-w strings compile`.
 
 ## What it does
 
@@ -14,18 +14,18 @@ them into one JSON file you can edit in any text editor; `strings compile` write
 - **compile** writes `<folder>\Strings\<name>_<language>.<EXT>` for each table the JSON holds. Never into a game Data
   folder; an existing file is kept unless `--overwrite`.
 
-To change the text *in a plugin* (a record's name) use the ops instead ([[Ops Reference|skqeedit-Ops]]); to read all
+To change the text *in a plugin* (a record's name) use the ops instead ([[Ops Reference|skqe-w-Ops]]); to read all
 the text for translation, [[skqe dump-strings|skqe-dump-strings]].
 
 ## Quick examples
 
 ```powershell
-skqeedit strings decompile "<Data folder>\HearthFires.esm" --out "<out folder>\HearthFires.json"
+skqe-w strings decompile "<Data folder>\HearthFires.esm" --out "<out folder>\HearthFires.json"
 ```
 
 ```powershell
-skqeedit strings decompile "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --out C:\skqe-work\strings\HearthFires.json
-skqeedit strings compile C:\skqe-work\strings\HearthFires.json --out-dir C:\skqe-work\strings\compiled
+skqe-w strings decompile "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --out C:\skqe-work\strings\HearthFires.json
+skqe-w strings compile C:\skqe-work\strings\HearthFires.json --out-dir C:\skqe-work\strings\compiled
 ```
 
 ```text
@@ -82,7 +82,7 @@ bytes back: tables written by skqe come back byte for byte. `compile` refuses a 
 ### Overwrite, and another language
 
 ```powershell
-skqeedit strings decompile "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --out C:\skqe-work\strings\HearthFires.json
+skqe-w strings decompile "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --out C:\skqe-work\strings\HearthFires.json
 ```
 
 ```text
@@ -90,14 +90,14 @@ strings decompile: C:\skqe-work\strings\HearthFires.json: the output exists (ove
 ```
 
 ```powershell
-skqeedit strings decompile "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --out C:\skqe-work\strings\HearthFires.json --overwrite --language english
+skqe-w strings decompile "C:\...\Skyrim Special Edition\Data\HearthFires.esm" --out C:\skqe-work\strings\HearthFires.json --overwrite --language english
 ```
 
 ### Edit, then compile and install as a mod
 
-1. `skqeedit strings decompile` the plugin's tables to JSON.
+1. `skqe-w strings decompile` the plugin's tables to JSON.
 2. Edit the texts you want in the JSON (keep the IDs).
-3. `skqeedit strings compile ... --out-dir "<mod folder>"` writes `<mod folder>\Strings\<name>_<language>.<EXT>`.
+3. `skqe-w strings compile ... --out-dir "<mod folder>"` writes `<mod folder>\Strings\<name>_<language>.<EXT>`.
 4. Install the mod folder with your mod manager; loose string tables win over the plugin's archive.
 
 ## Exit codes
@@ -107,6 +107,6 @@ NUL, an output in a game Data folder).
 
 ## See also
 - [[skqe dump-strings|skqe-dump-strings]] — read all of a plugin's text for translation or proofreading
-- [[Ops Reference|skqeedit-Ops]] — `localize`, `delocalize`, `convert-text-utf8`
-- [[skqeedit Overview|skqeedit-Overview]] — the safety rules (never into Data)
+- [[Ops Reference|skqe-w-Ops]] — `localize`, `delocalize`, `convert-text-utf8`
+- [[skqe-w Overview|skqe-w-Overview]] — the safety rules (never into Data)
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

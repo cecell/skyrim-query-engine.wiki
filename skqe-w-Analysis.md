@@ -1,4 +1,4 @@
-# skqeedit: Analysis tools
+# skqe-w: Analysis tools
 
 Read-only research tools: what a mod does (`profile`), what a patch's author decided per field (`patch-decisions`),
 a bashed patch predicted and compared (`bashed-patch compare`), a plugin's `.seq` file (`generate-seq`), and the
@@ -21,7 +21,7 @@ None of them changes a plugin; output goes to `--out`, `--csv`, `--db` or `--out
 ## profile: what a mod does
 
 ```text
-skqeedit profile <plugin|folder>... [--list file] [--data <folder>]... [--load-order plugins.txt] [--json | --csv] [--out <folder>]
+skqe-w profile <plugin|folder>... [--list file] [--data <folder>]... [--load-order plugins.txt] [--json | --csv] [--out <folder>]
                  [--bash-tags-csv <file>] [--shard i/n] [--threads N] [--tag-lists ordered|unordered] [--tags-compat analyzer]
                  [--base-copy winning|defining] [--include-bethesda] [--pending-mb N] [--no-itm] [--no-tags] [--tags <csv>]
                  [--itm-masters <folder>] [--evidence N] [--ccc <Skyrim.ccc>]
@@ -36,8 +36,8 @@ signatures, masters, tags, evidence, cells). The Bethesda plugins, a Bashed Patc
 description are skipped (listed with the reason), as in [[skqe bash-tags|skqe-bash-tags]].
 
 ```powershell
-skqeedit profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data"
-skqeedit profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --json
+skqe-w profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data"
+skqe-w profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --json
 ```
 
 ```text
@@ -63,7 +63,7 @@ C:\...\Skyrim Special Edition\Data\MyMod.esp
 [[skqe bash-tags|skqe-bash-tags]].
 
 ```powershell
-skqeedit profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --bash-tags-csv C:\skqe-work\tags_profile.csv --no-itm
+skqe-w profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\Skyrim Special Edition\Data" --bash-tags-csv C:\skqe-work\tags_profile.csv --no-itm
 ```
 
 ```text
@@ -74,13 +74,13 @@ skqeedit profile "C:\...\Skyrim Special Edition\Data\MyMod.esp" --data "C:\...\S
 ### A whole load order
 
 ```powershell
-skqeedit profile --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\profile --threads 8
+skqe-w profile --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\profile --threads 8
 ```
 
 ## patch-decisions: what a patch's author decided
 
 ```text
-skqeedit patch-decisions <plugin|folder>... [--list file] --data <Data> [--load-order plugins.txt] [--ccc <Skyrim.ccc>] --db <out.db>
+skqe-w patch-decisions <plugin|folder>... [--list file] --data <Data> [--load-order plugins.txt] [--ccc <Skyrim.ccc>] --db <out.db>
                          [--csv-dir <folder>] [--slice name] [--all] [--threads N] [--shard i/n] [--max-value-bytes N] [--append]
 ```
 
@@ -91,8 +91,8 @@ a new value. Written to a SQLite database (plugins, records, decisions, meta) an
 unless `--append`.
 
 ```powershell
-skqeedit patch-decisions "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --db C:\skqe-work\decisions.db
-skqeedit patch-decisions "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --data "C:\...\Skyrim Special Edition\Data" --db C:\skqe-work\decisions.db --csv-dir C:\skqe-work\decisions --append
+skqe-w patch-decisions "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt" --db C:\skqe-work\decisions.db
+skqe-w patch-decisions "C:\...\Skyrim Special Edition\Data\MyMod_Patch.esp" --data "C:\...\Skyrim Special Edition\Data" --db C:\skqe-work\decisions.db --csv-dir C:\skqe-work\decisions --append
 ```
 
 ```text
@@ -103,7 +103,7 @@ patch-decisions: summaries in C:\skqe-work\decisions
 ## bashed-patch compare
 
 ```text
-skqeedit bashed-patch compare --input <config.json> --patch <patch.esp> --data <Data> --out <folder>
+skqe-w bashed-patch compare --input <config.json> --patch <patch.esp> --data <Data> --out <folder>
                               [--winner-only] [--no-carry-compression] [--mergers 315|dev] [--threads N]
 ```
 
@@ -114,21 +114,21 @@ prediction or the patch differs from the winning copy, with the state `match`, `
 plugin, the importers with their sources, and the excluded plugins: you write it from your Wrye Bash setup.
 
 ```powershell
-skqeedit bashed-patch compare --input C:\skqe-work\bp-config.json --patch "C:\...\Skyrim Special Edition\Data\Bashed Patch, 0.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\bp
+skqe-w bashed-patch compare --input C:\skqe-work\bp-config.json --patch "C:\...\Skyrim Special Edition\Data\Bashed Patch, 0.esp" --data "C:\...\Skyrim Special Edition\Data" --out C:\skqe-work\bp
 ```
 
-Reference: [bashed patch](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#bashed-patch-bashed-patch-compare).
+Reference: [bashed patch](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#bashed-patch-bashed-patch-compare).
 
 ## generate-seq: a plugin's .seq file
 
-`skqeedit generate-seq <plugin> (--out <file.seq> | --out-dir <folder>) [--overwrite]`: the FormIDs of the plugin's
+`skqe-w generate-seq <plugin> (--out <file.seq> | --out-dir <folder>) [--overwrite]`: the FormIDs of the plugin's
 own new quests with Start Game Enabled, not deleted, in file order (u32 little-endian, no header); overrides of a
 master's quests are never listed; no such quest: a 0-byte file. `--out-dir` writes `<folder>\seq\<plugin>.seq`. An
 existing file is kept unless `--overwrite`.
 
 ```powershell
-skqeedit generate-seq "C:\...\Skyrim Special Edition\Data\Dawnguard.esm" --out-dir C:\skqe-work\seqout
-skqeedit generate-seq "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --out C:\skqe-work\MyMaster.seq --overwrite
+skqe-w generate-seq "C:\...\Skyrim Special Edition\Data\Dawnguard.esm" --out-dir C:\skqe-work\seqout
+skqe-w generate-seq "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --out C:\skqe-work\MyMaster.seq --overwrite
 ```
 
 ## rebuild, mastercheck, selfcheck, roundtrip
@@ -146,13 +146,13 @@ skqeedit generate-seq "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --out C:
 
 `skqe build-db --with rebuild` also stores what the decoded tables can't say about a file: the `rb_` tables (group
 layout, header words, field order, and each field's residuals such as string IDs, non-zero padding or text encoding).
-`skqeedit rebuild` then writes a plugin back from the database alone and compares it with the original at three
+`skqe-w rebuild` then writes a plugin back from the database alone and compares it with the original at three
 levels: decoded data, field order, bytes. The whole chain, from the repository (the last line, a helper script, checks
 the results against the plugins):
 
 ```powershell
 skqe build-db --out x.db --data "<Skyrim>\Data" --with rebuild
-skqeedit rebuild --db x.db --out-dir out --smallest 500 --csv results.csv
+skqe-w rebuild --db x.db --out-dir out --smallest 500 --csv results.csv
 python -I tools\rebuild_check.py results.csv out "<Skyrim>\Data" out.csv
 ```
 
@@ -161,13 +161,13 @@ makes real edits and checks each with `skqe diff --include-unknown`. The generat
 `data/catalog_open.csv` come from `tools/gen_edit_data.py`.
 
 ```powershell
-skqeedit rebuild --db C:\skqe-work\rebuild.db --out-dir C:\skqe-work\rebuilt --smallest 5
+skqe-w rebuild --db C:\skqe-work\rebuild.db --out-dir C:\skqe-work\rebuilt --smallest 5
 ```
 
 ```powershell
-skqeedit mastercheck "C:\...\Skyrim Special Edition\Data\MyMod.esp" --csv C:\skqe-work\mastercheck.csv
-skqeedit selfcheck "C:\...\Skyrim Special Edition\Data\MyMod.esp" --threads 4
-skqeedit roundtrip "C:\...\Skyrim Special Edition\Data\MyMod.esp" --csv C:\skqe-work\roundtrip.csv --threads 4
+skqe-w mastercheck "C:\...\Skyrim Special Edition\Data\MyMod.esp" --csv C:\skqe-work\mastercheck.csv
+skqe-w selfcheck "C:\...\Skyrim Special Edition\Data\MyMod.esp" --threads 4
+skqe-w roundtrip "C:\...\Skyrim Special Edition\Data\MyMod.esp" --csv C:\skqe-work\roundtrip.csv --threads 4
 ```
 
 ```text
@@ -180,15 +180,15 @@ plugins with trailing bytes 0, with duplicate FormIDs 0, HEDR count differs 0
 
 ## placement-proof
 
-`skqeedit placement-proof <layouts.tsv> <out.tsv>`: each input line (records, type, signatures, indexes) has each
+`skqe-w placement-proof <layouts.tsv> <out.tsv>`: each input line (records, type, signatures, indexes) has each
 listed subrecord taken out and placed again; one line out per test (the place it got, or -1 and the refusal). A
 developer's check of `add-sub`; the input format is in the source's tests.
 
 ```powershell
-skqeedit placement-proof C:\skqe-work\layouts.tsv C:\skqe-work\placement.tsv
+skqe-w placement-proof C:\skqe-work\layouts.tsv C:\skqe-work\placement.tsv
 ```
 
 ## See also
 - [[skqe bash-tags|skqe-bash-tags]] — tags for a whole load order as BashTags.csv
-- [Mod profile and patch decisions in the reference](https://github.com/cecell/skyrim-query-engine/blob/main/SKQEEDIT_REFERENCE.md#mod-profile-and-bash-tags-profile)
+- [Mod profile and patch decisions in the reference](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#mod-profile-and-bash-tags-profile)
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

@@ -23,7 +23,7 @@ A **record type** is a 4-letter signature (`WEAP` weapon, `NPC_` actor, `CELL`, 
 ## Field paths
 
 A field path is the subrecord's signature, then a dotted path inside its value. You pass paths to `--fields`
-(skqe export, skqe diff) and `--field` (skqeedit).
+(skqe export, skqe diff) and `--field` (skqe-w).
 
 | Path | Means |
 |---|---|
@@ -72,7 +72,7 @@ The **object ID** is the low 24 bits (`012EB7`). In a **light plugin** (ESL) onl
 ## The load order
 
 skqe works out the load order as the game does (and as `skqe build-db`, `skqe export --load-order`,
-`skqeedit check --load-order` all share it):
+`skqe-w check --load-order` all share it):
 
 1. the five base masters, always first, in this order: `Skyrim.esm`, `Update.esm`, `Dawnguard.esm`,
    `HearthFires.esm`, `Dragonborn.esm` (plugins.txt never lists them);
@@ -128,7 +128,7 @@ skqe info "C:\...\Skyrim Special Edition\Data\Update.esm" --json
 - **ESM** (`0x1`): loads with the masters. A `.esm` file loads as a master whatever its flag.
 - **ESL** (`0x200`): a **light plugin**: it shares one load-order slot with other light plugins and may hold at most
   2,048 own records in the usual range 0x800-0xFFF (up to 4,095 from 0x001 with HEDR 1.71 and a master; see
-  [[Renumber and ESL|skqeedit-Renumber-and-ESL]]). A `.esl` file loads light even without the flag.
+  [[Renumber and ESL|skqe-w-Renumber-and-ESL]]). A `.esl` file loads light even without the flag.
 - **Localized** (`0x80`): names and descriptions are not in the plugin but in string tables (`Strings\`).
 
 ## Localized strings

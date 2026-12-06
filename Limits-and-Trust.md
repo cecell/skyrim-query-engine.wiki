@@ -12,9 +12,9 @@ errors in both, and the corrections are applied to the catalog in batches: some 
 have a known meaning, and a few layouts are incomplete. When a field's bytes don't fit its pattern, skqe gives the raw
 bytes as hex (`"#0A1B..."`) rather than guess.
 
-skqeedit has its own test program (`skqeedit_tests.exe`), and `skqeedit selfcheck` /
+skqe-w has its own test program (`skqeedit_tests.exe`), and `skqe-w selfcheck` /
 `roundtrip` / `mastercheck` run its reader and writer against any plugin you give them
-([[Analysis tools|skqeedit-Analysis#rebuild-mastercheck-selfcheck-roundtrip]]).
+([[Analysis tools|skqe-w-Analysis#rebuild-mastercheck-selfcheck-roundtrip]]).
 
 ## Known limits
 
@@ -25,7 +25,7 @@ skqeedit has its own test program (`skqeedit_tests.exe`), and `skqeedit selfchec
 - **Strings in English** by default (`skqe build-db --language` for others). Text that isn't valid UTF-8 is read as
   Windows-1252; text in another code page (a Russian mod's) shows the wrong letters.
 - **Not xEdit's conflict status:** `--conflicts` compares every field as it reads; xEdit ignores more fields.
-- **Skyrim Special Edition only.** LE plugins (HEDR 0.94) are read; `skqeedit upgrade-le` converts them.
+- **Skyrim Special Edition only.** LE plugins (HEDR 0.94) are read; `skqe-w upgrade-le` converts them.
 
 ## Damaged and hostile files
 
@@ -42,7 +42,7 @@ BSAs are read with [bsa-reader](https://github.com/cecell/bsa-reader), which val
   an impossible size" (exit code 1). `build-db` reports it, records the reason in `plugins.load_error`, leaves its
   rows out entirely, and builds the rest.
 - **A subrecord whose bytes don't fit its pattern** is kept raw: `"#0A1B..."` in exports, a BLOB in
-  `subrecord_raw.bytes` in a database. The rest of the record still decodes. The project's CI fuzzes the reader for 5 minutes on every push. skqe only reads; skqeedit never writes
+  `subrecord_raw.bytes` in a database. The rest of the record still decodes. The project's CI fuzzes the reader for 5 minutes on every push. skqe only reads; skqe-w never writes
 into a Data folder or the game folder and never replaces its input.
 
 ## See also

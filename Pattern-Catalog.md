@@ -6,7 +6,7 @@ field's decoded shape, or to change or extend the catalog.
 ## What it does
 
 The catalog maps each `TYPE.SIG` (for example `WEAP.DATA`) to a pattern, which says how to read that subrecord's
-bytes. It has 2,010 patterns across 134 record types. skqe, skqeedit and `build-db`'s table layout are all driven by
+bytes. It has 2,010 patterns across 134 record types. skqe, skqe-w and `build-db`'s table layout are all driven by
 it.
 
 A local build reads `patterns.json` from disk, so an edit needs no rebuild. Set `SKQE_DATA` to the repository's
@@ -48,7 +48,7 @@ Objects with an `"id"` give named members. `"as"` keeps a value under a name, so
 - **Bits no member names:**
   - They show as `_unnamed_bits` (the integer with only those bits) whenever one is set. Two values that differ in
     any bit never compare equal.
-  - `skqeedit set` on a member changes only that member's bits. `set X._unnamed_bits` sets those bits (0 clears
+  - `skqe-w set` on a member changes only that member's bits. `set X._unnamed_bits` sets those bits (0 clears
     them).
   - `_unnamed_bits` is reserved: no catalog member may use it.
 
@@ -56,7 +56,7 @@ Objects with an `"id"` give named members. `"as"` keeps a value under a name, so
 
 - **`bool` (1 byte) and `bool32` (4 bytes):**
   - 0 is false and 1 is true. Any other value shows as the number it is.
-  - `skqeedit set` writes true or false (or 1 or 0). Another number is written only with force.
+  - `skqe-w set` writes true or false (or 1 or 0). Another number is written only with force.
 - **`uint64`: an 8-byte unsigned integer**, always shown as decimal text (`"0"`), one type for all 64 bits.
   - `build-db` stores it as 20-digit text with leading zeros (column kind `uint64`). ORDER BY, MIN, MAX and
     comparisons with a 20-digit text (`data = printf('%020d', 0)`, `data > printf('%020d', n)`) then work as numbers.

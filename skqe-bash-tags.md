@@ -7,9 +7,9 @@ The Wrye Bash tags of plugins, computed from their records, as a `BashTags.csv`.
 `skqe bash-tags <input> [--data <Data>] [--load-order <plugins.txt>] [--out <file.csv>] [options]` compares each
 plugin's overrides with the copy they override and writes the tags that describe what it changes: the columns
 `"Plugin","Bash Tags"`, one row per plugin that has tags, the tags in one quoted cell separated by `", "`. It only
-reads. `skqe --bash-tags ...` is the same command. `skqeedit profile --bash-tags-csv` is the same engine and writes the
-same bytes ([[skqeedit Analysis|skqeedit-Analysis#profile-what-a-mod-does]]). It is a thin wrapper over the tag
-engine of `skqeedit profile`: the same code, the same tag table and the same writer, so `skqeedit profile --no-itm
+reads. `skqe --bash-tags ...` is the same command. `skqe-w profile --bash-tags-csv` is the same engine and writes the
+same bytes ([[skqe-w Analysis|skqe-w-Analysis#profile-what-a-mod-does]]). It is a thin wrapper over the tag
+engine of `skqe-w profile`: the same code, the same tag table and the same writer, so `skqe-w profile --no-itm
 --bash-tags-csv` and this command write the same bytes.
 
 The tags are the Wrye Bash tag names (`Names`, `Stats`, `Delev`, `C.Water`...). The tag table is
@@ -135,6 +135,6 @@ Write it elsewhere and copy it where Wrye Bash or your mod manager wants it your
 `skqe bash-tags --help` has the details.
 
 ## See also
-- [[skqeedit Analysis|skqeedit-Analysis]] — `skqeedit profile`: the tags with their evidence
+- [[skqe-w Analysis|skqe-w-Analysis]] — `skqe-w profile`: the tags with their evidence
 - [[Load Order Health|Load-Order-Health]]
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

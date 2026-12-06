@@ -15,8 +15,8 @@ repository's `release_notes` folder.
   XWCN/XWCU, XRMR room markers, quest alias fill types), a fifth weather DALC, a perk PRKC past its tabs, a package
   input past PKCU, an interior cell with MHDT, an empty XRGD, and enumeration values outside their lists. Every op is
   judged, and the save refuses an unfinished group even when forced. Findings a plugin already had are kept, not
-  blamed on the edit. [[skqeedit check|skqeedit-Inspect]] reports these as `R-` rules on existing plugins.
-- **[[skqeedit log|skqeedit-Log]]:** refused ops and refused saves are journaled too (`--status`, `--code`).
+  blamed on the edit. [[skqeedit check|skqe-w-Inspect]] reports these as `R-` rules on existing plugins.
+- **[[skqeedit log|skqe-w-Log]]:** refused ops and refused saves are journaled too (`--status`, `--code`).
 - **skqeedit localize** `"ids"` takes string IDs from a [[skqe dump-strings|skqe-dump-strings]] file, so equal
   texts share one ID.
 - **Catalog:** PERK EPFD with no function type is shown as raw bytes.
@@ -33,8 +33,8 @@ working), many decoded values change, and `db add` refuses an older database.
   (`corpus who`); `--full` dumps every field.
 - **[[skqe dump-strings|skqe-dump-strings]]**: the text of every localized field as two JSON files, by form and by
   distinct text with the near-duplicates (`--similarity`).
-- **[[skqeedit strings|skqeedit-Strings]]**: `decompile` a plugin's string tables to editable JSON, `compile` them back.
-- **[[skqeedit log|skqeedit-Log]]**: an operation journal of everything the ops saved (including `ripple` changes
+- **[[skqeedit strings|skqe-w-Strings]]**: `decompile` a plugin's string tables to editable JSON, `compile` them back.
+- **[[skqeedit log|skqe-w-Log]]**: an operation journal of everything the ops saved (including `ripple` changes
   nobody asked for) and `--rollback-plan` to undo them.
 - **[[skqe db|skqe-db]]**: `db sync`, `db watch` and `assets sync` bring databases up to date in place;
   **[[Snapshots and Settings|Snapshots-and-Settings]]**: settings, dated snapshot names, an output folder with a size
@@ -52,7 +52,7 @@ working), many decoded values change, and `db add` refuses an older database.
   - `check` reports wrong counts (`COUNT_MISMATCH`, fixed by `--fix`), undecodable subrecords and unknown layouts, and
     has 30 new navmesh rules (`C-NAVM-018` to `049`);
   - new ops and refusals: `vmad-set-object-format`, `readback`, fixed-length text slots, raw values of the right size;
-  - [[Ops Reference|skqeedit-Ops]]: every op also works in the flag form.
+  - [[Ops Reference|skqe-w-Ops]]: every op also works in the flag form.
 
 ## 0.97
 

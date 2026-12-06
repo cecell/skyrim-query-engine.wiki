@@ -21,15 +21,15 @@ This page sets the conventions every other page follows:
 - **Example plugins.** Vanilla plugins and forms where the output matters (`Skyrim.esm:012EB7` is IronSword). A mod
   is always `MyMod.esp` (a second one `MyPatch.esp`, a master `MyMaster.esm`), its own forms
   `MyMod.esp:000800`, `MyMod.esp:000801`... Put your plugin's name there.
-- **Never write into Data.** Files skqeedit and skqe write go to `C:\skqe-work` in the examples. skqeedit refuses to
+- **Never write into Data.** Files skqe-w and skqe write go to `C:\skqe-work` in the examples. skqe-w refuses to
   write into a Data folder or the game folder anyway.
 - **PowerShell 7 first.** Every example is written for **PowerShell 7** (`pwsh`; install it with
   `winget install Microsoft.PowerShell`), which we recommend. Most examples work unchanged in Windows PowerShell 5.1
   (the one Windows ships) and in Command Prompt; where they don't, this page says how
-  ([JSON values](#json-in-a-flag-value-skqeedit), [Command Prompt](#command-prompt-cmdexe)). A Git Bash block is added
+  ([JSON values](#json-in-a-flag-value-skqe-w), [Command Prompt](#command-prompt-cmdexe)). A Git Bash block is added
   where quoting differs.
 - **One line per command.** No line continuations; long lines are fine.
-- `skqe` and `skqeedit` are on PATH ([[Installation]]).
+- `skqe` and `skqe-w` are on PATH ([[Installation]]).
 
 ## Quick examples
 
@@ -83,17 +83,17 @@ skqe info "/c/.../Skyrim Special Edition/Data/Update.esm"
 
 `;` inside a quoted argument (`"a.esp;b.esp"`) is safe in both shells.
 
-## JSON in a flag value (skqeedit)
+## JSON in a flag value (skqe-w)
 
-skqeedit takes JSON values on the command line. In **PowerShell 7** (7.3 and later) and **Git Bash**, put the JSON
+skqe-w takes JSON values on the command line. In **PowerShell 7** (7.3 and later) and **Git Bash**, put the JSON
 in single quotes, as written:
 
 ```powershell
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --dry-run
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --dry-run
 ```
 
 ```bash
-skqeedit set 'C:\...\Skyrim Special Edition\Data\MyMaster.esm' --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --out /c/skqe-work/MyMaster_fixed.esm
+skqe-w set 'C:\...\Skyrim Special Edition\Data\MyMaster.esm' --type NPC_ --field ACBS.flags --value '{"remove":["Is CharGen Face Preset"]}' --out /c/skqe-work/MyMaster_fixed.esm
 ```
 
 | Shell | The value `{"remove":["Is CharGen Face Preset"]}` |
@@ -101,11 +101,11 @@ skqeedit set 'C:\...\Skyrim Special Edition\Data\MyMaster.esm' --type NPC_ --fie
 | PowerShell 7.3+, Git Bash | `--value '{"remove":["Is CharGen Face Preset"]}'` |
 | Command Prompt (cmd.exe) | `--value "{\"remove\":[\"Is CharGen Face Preset\"]}"` |
 | Windows PowerShell 5.1 | `--% --value "{\"remove\":[\"Is CharGen Face Preset\"]}"` at the end of the line; without spaces in the value also `'{\"remove\":[\"Unique\"]}'` |
-| any shell | put the op in a file: `skqeedit apply --ops ops.json` |
+| any shell | put the op in a file: `skqe-w apply --ops ops.json` |
 
 **Windows PowerShell 5.1** strips the double quotes inside an argument when it starts a program, so
 `'{"remove":["Unique"]}'` arrives as `{remove:[Unique]}` and is refused (`bad_value`). Backslash-escaped quotes work
-there only when the value has no space (with a space the argument is split and skqeedit reports `cannot open file`);
+there only when the value has no space (with a space the argument is split and skqe-w reports `cannot open file`);
 `--%` (stop parsing) passes the rest of the line as written, so it must come after every argument that uses a
 variable.
 
@@ -127,7 +127,7 @@ In a `.bat` / `.cmd` file write `%%` for a literal `%` (for example in `sqlite3 
 ```bat
 skqe export --load-order "%LOCALAPPDATA%\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form Skyrim.esm:013BB9 --fields EDID,PNAM
 skqe export --load-order "%LOCALAPPDATA%\Skyrim Special Edition\plugins.txt" --data "C:\...\Skyrim Special Edition\Data" --form-file - --fields EDID < C:\skqe-work\forms.txt
-skqeedit set "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --type NPC_ --field ACBS.flags --value "{\"remove\":[\"Is CharGen Face Preset\"]}" --dry-run
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMaster.esm" --type NPC_ --field ACBS.flags --value "{\"remove\":[\"Is CharGen Face Preset\"]}" --dry-run
 skqe dbq "NPC_ with the flag \"Unique\""
 ```
 
@@ -183,6 +183,6 @@ script reads skqe's output (`| ConvertFrom-Json`), set the console to UTF-8 firs
 
 ## See also
 - [[Scripting with JSON|Scripting-with-JSON]] — PowerShell, jq and Python
-- [[skqeedit Overview|skqeedit-Overview]] — ops in a file (`apply --ops`)
+- [[skqe-w Overview|skqe-w-Overview]] — ops in a file (`apply --ops`)
 - [[Troubleshooting and FAQ|Troubleshooting]]
 - More tasks: [[I want to ...|I-Want-To]]

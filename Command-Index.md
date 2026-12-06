@@ -1,10 +1,10 @@
 # Command Index
 
-Every command and option of skqe 0.98 and skqeedit 0.98, one line each, with the page that explains it.
+Every command and option of skqe 0.98 and skqe-w 0.98, one line each, with the page that explains it.
 
 ## What it does
 
-The tables follow the help texts (`skqe help <command>`, `skqeedit help`, `skqeedit ops`). Where a page has the
+The tables follow the help texts (`skqe help <command>`, `skqe-w help`, `skqe-w ops`). Where a page has the
 details, the command links to it. Tasks instead of commands: [[I want to ...|I-Want-To]].
 
 ## skqe
@@ -118,7 +118,7 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `--include-bethesda` | scan the Bethesda plugins too |
 | `--patterns <file>` | pattern catalog |
 
-(Its help mentions `skqeedit profile --bash-tags-csv`, the same engine.)
+(Its help mentions `skqe-w profile --bash-tags-csv`, the same engine.)
 
 ### skqe invalid-refs
 
@@ -227,36 +227,36 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 
 (Its help mentions `--staging` on other commands.)
 
-## skqeedit
+## skqe-w
 
 | Command | Does | Page |
 |---|---|---|
-| `skqeedit <op> <plugin> --key value ...` | one op from flags | [[skqeedit-Overview]], [[skqeedit-Ops]] |
-| `skqeedit apply <plugin> --ops ops.json` | a list of ops | [[skqeedit-Overview]] |
-| `skqeedit ops` | every op with its arguments | [[skqeedit-Ops]] |
-| `skqeedit check <plugin\|folder>...` | scan and advise | [[skqeedit-check]] |
-| `skqeedit check <plugin> --fix [CODE,..]` | fix findings | [[skqeedit-Cleaning]] |
-| `skqeedit rules [--all] [--json]` | the validation rules | [[skqeedit-check]] |
-| `skqeedit show <plugin> [--form F]` | bytes and offsets | [[skqeedit-Inspect]] |
-| `skqeedit log [filters] [output]` | the operation journal: what the ops saved changed; `--rollback-plan` | [[skqeedit-Log]] |
-| `skqeedit strings decompile\|compile` | localized string tables as editable JSON and back | [[skqeedit-Strings]] |
-| `skqeedit describe <plugin> --form F [--field P] [--json] [--full]`, `describe --type T --field P` | what a value takes | [[skqeedit-Inspect]] |
-| `skqeedit why <plugin> --form F` | why a reference must be persistent | [[skqeedit-Inspect]] |
-| `skqeedit edit <plugin> --form F` | a terminal menu over one record | [[skqeedit-Inspect]] |
-| `skqeedit tree <plugin>` | groups and records in file order | [[skqeedit-Inspect]] |
-| `skqeedit nif inspect <mesh>`, `skqeedit nif version` | a mesh's facts | [[skqeedit-Inspect]] |
-| `skqeedit new-plugin <file>` | a new empty plugin | [[skqeedit-Masters-and-Records]] |
-| `skqeedit list-dependents <plugin> --load-order ...` | plugins that have it as a master | [[skqeedit-Masters-and-Records]] |
-| `skqeedit eslify plan\|plan-check\|run\|verify\|scan\|patch\|check-headers` | ESLify workflow | [[skqeedit-Renumber-and-ESL]] |
-| `skqeedit navmesh-report`, `skqeedit navmesh-world` | navmesh reports | [[skqeedit-Navmesh]] |
-| `skqeedit profile`, `patch-decisions`, `bashed-patch compare`, `generate-seq`, `rebuild`, `mastercheck`, `selfcheck`, `roundtrip`, `placement-proof` | research tools | [[skqeedit-Analysis]] |
-| `skqeedit --version` | version and NIF library | [[Installation]] |
+| `skqe-w <op> <plugin> --key value ...` | one op from flags | [[skqe-w-Overview]], [[skqe-w-Ops]] |
+| `skqe-w apply <plugin> --ops ops.json` | a list of ops | [[skqe-w-Overview]] |
+| `skqe-w ops` | every op with its arguments | [[skqe-w-Ops]] |
+| `skqe-w check <plugin\|folder>...` | scan and advise | [[skqe-w-check]] |
+| `skqe-w check <plugin> --fix [CODE,..]` | fix findings | [[skqe-w-Cleaning]] |
+| `skqe-w rules [--all] [--json]` | the validation rules | [[skqe-w-check]] |
+| `skqe-w show <plugin> [--form F]` | bytes and offsets | [[skqe-w-Inspect]] |
+| `skqe-w log [filters] [output]` | the operation journal: what the ops saved changed; `--rollback-plan` | [[skqe-w-Log]] |
+| `skqe-w strings decompile\|compile` | localized string tables as editable JSON and back | [[skqe-w-Strings]] |
+| `skqe-w describe <plugin> --form F [--field P] [--json] [--full]`, `describe --type T --field P` | what a value takes | [[skqe-w-Inspect]] |
+| `skqe-w why <plugin> --form F` | why a reference must be persistent | [[skqe-w-Inspect]] |
+| `skqe-w edit <plugin> --form F` | a terminal menu over one record | [[skqe-w-Inspect]] |
+| `skqe-w tree <plugin>` | groups and records in file order | [[skqe-w-Inspect]] |
+| `skqe-w nif inspect <mesh>`, `skqe-w nif version` | a mesh's facts | [[skqe-w-Inspect]] |
+| `skqe-w new-plugin <file>` | a new empty plugin | [[skqe-w-Masters-and-Records]] |
+| `skqe-w list-dependents <plugin> --load-order ...` | plugins that have it as a master | [[skqe-w-Masters-and-Records]] |
+| `skqe-w eslify plan\|plan-check\|run\|verify\|scan\|patch\|check-headers` | ESLify workflow | [[skqe-w-Renumber-and-ESL]] |
+| `skqe-w navmesh-report`, `skqe-w navmesh-world` | navmesh reports | [[skqe-w-Navmesh]] |
+| `skqe-w profile`, `patch-decisions`, `bashed-patch compare`, `generate-seq`, `rebuild`, `mastercheck`, `selfcheck`, `roundtrip`, `placement-proof` | research tools | [[skqe-w-Analysis]] |
+| `skqe-w --version` | version and NIF library | [[Installation]] |
 
 ### Options of every command that saves
 
 | Option | Meaning |
 |---|---|
-| `--journal <folder>`, `--no-journal` | another journal folder; write nothing to the journal for this call ([[skqeedit-Log]]) |
+| `--journal <folder>`, `--no-journal` | another journal folder; write nothing to the journal for this call ([[skqe-w-Log]]) |
 | `--journal-records N` | an op that changes more than N records (default 2,000) is journaled record by record |
 
 ### Options of the ops and apply
@@ -289,7 +289,7 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `--keep-going`, `--ascii`, `--no-color` | edit | script input; plain lines |
 | `--what <sections>`, `--game-winner` | nif inspect | sections; the copy the game loads |
 | `--version <1.70>`, `--master X`, `--esm`, `--esl`, `--localized`, `--author T`, `--description T` | new-plugin | the new header |
-| `--plugin X.esp`, `--all-plugins`, `--overlay <folder>`, `--out-plan <dir>`, `--compacted <folder>`, `--report <file>`, `--pex <exe>`, `--no-scripts`, `--replace-catalog-map`, `--mod <folder>` | eslify | see [[skqeedit-Renumber-and-ESL]] |
+| `--plugin X.esp`, `--all-plugins`, `--overlay <folder>`, `--out-plan <dir>`, `--compacted <folder>`, `--report <file>`, `--pex <exe>`, `--no-scripts`, `--replace-catalog-map`, `--mod <folder>` | eslify | see [[skqe-w-Renumber-and-ESL]] |
 | `--list <file>`, `--shard i/n`, `--no-overlap`, `--no-rules`, `--cap N` | navmesh-report | |
 | `--plugins <list>`, `--member N`, `--mirrors`, `--flip` | navmesh-world | |
 | `--bash-tags-csv <file>`, `--tag-lists`, `--tags-compat analyzer`, `--base-copy`, `--include-bethesda`, `--pending-mb`, `--no-itm`, `--no-tags`, `--tags <csv>`, `--itm-masters`, `--evidence N`, `--ccc <file>`, `--threads N` | profile | |
@@ -302,7 +302,7 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `--json`, `--csv`, `--entries`, `--raw`, `--rollback-plan [--out F] [--force]` | log | output; undo plan |
 | `--language <name>`, `--out <file.json>`, `--out-dir <folder>`, `--name <base>`, `--overwrite` | strings | decompile / compile |
 
-(`skqeedit help` also names `build-db --with rebuild`.)
+(`skqe-w help` also names `build-db --with rebuild`.)
 
 ## See also
 - [[I want to ...|I-Want-To]] — by task

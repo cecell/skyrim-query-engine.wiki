@@ -88,18 +88,18 @@ Each release has `SHA256SUMS.txt` (the Windows files) and `SHA256SUMS-linux.txt`
 `Get-FileHash <file>` in PowerShell, or `sha256sum -c SHA256SUMS.txt` in a Linux or Git Bash shell. The release
 notes link each file's VirusTotal report.
 
-## skqeedit
+## skqe-w
 
-`skqeedit.exe`, the writer, is not in the release zip yet. Build it from source:
+`skqe-w.exe`, the writer, is not in the release zip yet. Build it from source:
 [[Building from Source|Building-from-Source]]. Once built, check it the same way:
 
 ```powershell
-skqeedit --version
-skqeedit help
+skqe-w --version
+skqe-w help
 ```
 
 ```text
-skqeedit 0.98.1
+skqe-w 0.98.1
 nif-ffi 1.5.0 (56f2c5e4de18)
 ```
 

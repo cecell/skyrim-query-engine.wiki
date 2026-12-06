@@ -38,18 +38,18 @@
 - [[skqe invalid-refs|skqe-invalid-refs]]
 - [[skqe bash-tags|skqe-bash-tags]]
 
-**skqeedit (writing plugins)**
-- [[Overview|skqeedit-Overview]]
-- [[Ops Reference|skqeedit-Ops]]
-- [[Masters and Records|skqeedit-Masters-and-Records]]
-- [[Renumber and ESL|skqeedit-Renumber-and-ESL]]
-- [[Cleaning|skqeedit-Cleaning]]
-- [[check and rules|skqeedit-check]]
-- [[Inspect a record|skqeedit-Inspect]]
-- [[Strings (decompile, compile)|skqeedit-Strings]]
-- [[Operation journal (log)|skqeedit-Log]]
-- [[Navmesh|skqeedit-Navmesh]]
-- [[Analysis tools|skqeedit-Analysis]]
+**skqe-w (writing plugins)**
+- [[Overview|skqe-w-Overview]]
+- [[Ops Reference|skqe-w-Ops]]
+- [[Masters and Records|skqe-w-Masters-and-Records]]
+- [[Renumber and ESL|skqe-w-Renumber-and-ESL]]
+- [[Cleaning|skqe-w-Cleaning]]
+- [[check and rules|skqe-w-check]]
+- [[Inspect a record|skqe-w-Inspect]]
+- [[Strings (decompile, compile)|skqe-w-Strings]]
+- [[Operation journal (log)|skqe-w-Log]]
+- [[Navmesh|skqe-w-Navmesh]]
+- [[Analysis tools|skqe-w-Analysis]]
 
 **Reference**
 - [[Scripting with JSON|Scripting-with-JSON]]

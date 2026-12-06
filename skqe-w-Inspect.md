@@ -1,6 +1,6 @@
-# skqeedit: Inspect a record
+# skqe-w: Inspect a record
 
-Read-only looks at a plugin with skqeedit: a record's raw bytes and offsets (`show`), what each value is and takes
+Read-only looks at a plugin with skqe-w: a record's raw bytes and offsets (`show`), what each value is and takes
 (`describe`), why a placed reference must be persistent (`why`), the file's groups in order (`tree`), a terminal
 menu over one record (`edit`), and the facts of a mesh (`nif inspect`).
 
@@ -8,13 +8,13 @@ menu over one record (`edit`), and the facts of a mesh (`nif inspect`).
 
 | Goal | Command |
 |---|---|
-| [bytes, offsets and sizes of a record](#bytes-and-offsets-show) | `skqeedit show <plugin> [--form F]` |
-| [what a value is, its range, options, flag names](#what-a-value-takes-describe) | `skqeedit describe <plugin> --form F [--field P] [--json] [--full]` |
-| [the same from the catalogue alone](#what-a-value-takes-describe) | `skqeedit describe --type T --field P [--json]` |
-| [why a reference must be persistent](#why-a-reference-must-be-persistent) | `skqeedit why <plugin> --form F [--data ...] [--load-order ... \| --db ...]` |
-| [groups and record headers in file order](#groups-and-records-in-file-order-tree) | `skqeedit tree <plugin>` |
-| [edit a record from a menu](#edit-a-record-from-a-menu-edit) | `skqeedit edit <plugin> --form F [--data ...]` |
-| [facts of a mesh](#a-meshs-facts-nif-inspect) | `skqeedit nif inspect <mesh> [--data ...]` |
+| [bytes, offsets and sizes of a record](#bytes-and-offsets-show) | `skqe-w show <plugin> [--form F]` |
+| [what a value is, its range, options, flag names](#what-a-value-takes-describe) | `skqe-w describe <plugin> --form F [--field P] [--json] [--full]` |
+| [the same from the catalogue alone](#what-a-value-takes-describe) | `skqe-w describe --type T --field P [--json]` |
+| [why a reference must be persistent](#why-a-reference-must-be-persistent) | `skqe-w why <plugin> --form F [--data ...] [--load-order ... \| --db ...]` |
+| [groups and record headers in file order](#groups-and-records-in-file-order-tree) | `skqe-w tree <plugin>` |
+| [edit a record from a menu](#edit-a-record-from-a-menu-edit) | `skqe-w edit <plugin> --form F [--data ...]` |
+| [facts of a mesh](#a-meshs-facts-nif-inspect) | `skqe-w nif inspect <mesh> [--data ...]` |
 
 ## Bytes and offsets: `show`
 
@@ -22,8 +22,8 @@ A record (default: the TES4 header): every subrecord with its size and hex bytes
 byte offset and size. One JSON object.
 
 ```powershell
-skqeedit show "C:\...\Skyrim Special Edition\Data\MyMod.esp"
-skqeedit show "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800
+skqe-w show "C:\...\Skyrim Special Edition\Data\MyMod.esp"
+skqe-w show "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800
 ```
 
 ```json
@@ -44,11 +44,11 @@ counted), FormID target types, read-only values and why, notes and rules. `--typ
 lookup tables alone, without a plugin.
 
 ```powershell
-skqeedit describe "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800
-skqeedit describe "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --json
-skqeedit describe "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --full
-skqeedit describe --type NPC_ --field ACBS.flags
-skqeedit describe --type WEAP --field DATA.damage --json
+skqe-w describe "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800
+skqe-w describe "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --json
+skqe-w describe "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --full
+skqe-w describe --type NPC_ --field ACBS.flags
+skqe-w describe --type WEAP --field DATA.damage --json
 ```
 
 ```text
@@ -72,11 +72,11 @@ NPC_ (catalogue)
 ```
 
 So `--value '{"remove":["Is CharGen Face Preset"]}'` (or bit number `2`) is what `set` takes for that field
-([[Ops Reference|skqeedit-Ops#value-kinds]]).
+([[Ops Reference|skqe-w-Ops#value-kinds]]).
 
 ## Why a reference must be persistent
 
-`skqeedit why X.esp --form F` (full form: `skqeedit why <plugin> --form F [--data <folder>] [--load-order <plugins.txt> | --db <x.db>] [--json]`). A placed
+`skqe-w why X.esp --form F` (full form: `skqe-w why <plugin> --form F [--data <folder>] [--load-order <plugins.txt> | --db <x.db>] [--json]`). A placed
 reference (REFR, ACHR, PGRE and the other placed types) is persistent when record flag 0x400 is set. The Creation Kit
 makes one persistent for a fixed set of reasons: its base object (map markers, X markers and the other built-in
 markers...), its own data (a teleport door...), and every form that points at it (linked references, enable parents,
@@ -88,9 +88,9 @@ of the load order; `--db`: a [[skqe build-db|skqe-build-db]] database (its refer
 no navmesh door links, and the result says so). `--json` gives the shape the edit menu reads.
 
 ```powershell
-skqeedit why "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --data "C:\...\Skyrim Special Edition\Data"
-skqeedit why "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
-skqeedit why "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --db C:\skqe-work\lo.db --json
+skqe-w why "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --data "C:\...\Skyrim Special Edition\Data"
+skqe-w why "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --data "C:\...\Skyrim Special Edition\Data" --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
+skqe-w why "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000801 --db C:\skqe-work\lo.db --json
 ```
 
 ```text
@@ -105,13 +105,13 @@ No reason found: nothing searched needs this reference to be persistent.
 ```
 
 Exit 0 (reasons or none), 1 (not a placed reference, not found), 2 (usage). The same reasons are check rules
-`P-001` .. `P-062` ([[check and rules|skqeedit-check]]).
+`P-001` .. `P-062` ([[check and rules|skqe-w-check]]).
 
 - The reasons' texts are `persistence_reasons.csv`, next to the exe.
 - `check` reports a temporary reference that has a reason (one rule per reason id, `P-001` to `P-062`), a persistent
   exterior reference where no cell has land in a world that has land (`P-090`), and, at `--validation info`, a
   persistent reference with no reason (`P-091`).
-- Ops ask two questions through `confirm` ([[skqeedit Overview|skqeedit-Overview#refusals-force-and-questions]]):
+- Ops ask two questions through `confirm` ([[skqe-w Overview|skqe-w-Overview#refusals-force-and-questions]]):
   `persistence_needed` (clearing Persistent on a reference that has a reason; `force` does not pass it) and
   `make_persistent` (a field now points at a temporary reference: confirmed, it is made persistent). Both carry the
   reasons in the result.
@@ -122,7 +122,7 @@ One line per group and record: group type and label; record type, stored FormID,
 version-control bytes.
 
 ```powershell
-skqeedit tree "C:\...\Skyrim Special Edition\Data\MyMod.esp"
+skqe-w tree "C:\...\Skyrim Special Edition\Data\MyMod.esp"
 ```
 
 ```text
@@ -136,7 +136,7 @@ GRUP 0 MGEF
 
 ## Edit a record from a menu: `edit`
 
-`skqeedit edit X.esp --form F` (full form: `skqeedit edit <plugin> --form F [--data <folder>] [--load-order <plugins.txt>] [--db <x.db>].. [--overwrite]
+`skqe-w edit X.esp --form F` (full form: `skqe-w edit <plugin> --form F [--data <folder>] [--load-order <plugins.txt>] [--db <x.db>].. [--overwrite]
 [--keep-going] [--ascii] [--no-color]`): a terminal menu over one record, for people. Its values are numbered and grouped
 by subrecord 1..N; a number edits one (an enum: lists its options with the current one marked; flags: a `[x]` / `[ ]`
 list to toggle; others: a prompt that states the valid range). A bad value is refused with the reason and asked again.
@@ -148,8 +148,8 @@ again, 3 No, 4 No and don't show this again.
 | `/save <file>` | writes the plugin (never into the game's folder or its Data; onto the input only with `--overwrite`) |
 | `/undo`, `/diff` | take back the last change; the changes so far |
 | `/check` | `check` on the plugin in memory |
-| `/ops [file]` | the op list that reproduces the session (for `skqeedit apply`) |
-| `/find <question>` | a `skqe dbq` question (skqe.exe beside skqeedit.exe; `--db` passed on), its rows numbered; a number opens that record |
+| `/ops [file]` | the op list that reproduces the session (for `skqe-w apply`) |
+| `/find <question>` | a `skqe dbq` question (skqe.exe beside skqe-w.exe; `--db` passed on), its rows numbered; a number opens that record |
 | `/prompts [reset [kind]]` | the questions and their kept answers |
 | `/clear`, `/help`, `/exit` | `/exit` asks once when changes are not saved |
 
@@ -158,13 +158,13 @@ refusal (exit 1) unless `--keep-going`, and answers a question with a line namin
 (`edit_history.jsonl`, `edit_settings.json`) are in `%LOCALAPPDATA%\skqe\dbq`.
 
 ```powershell
-skqeedit edit "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --data "C:\...\Skyrim Special Edition\Data"
-skqeedit edit "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --data "C:\...\Skyrim Special Edition\Data" --db C:\skqe-work\lo.db --ascii --no-color
+skqe-w edit "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --data "C:\...\Skyrim Special Edition\Data"
+skqe-w edit "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --data "C:\...\Skyrim Special Edition\Data" --db C:\skqe-work\lo.db --ascii --no-color
 ```
 
 ## A mesh's facts: `nif inspect`
 
-`skqeedit nif inspect <mesh> [--what header,bounds,textures,strings,skin,extra,collision|all] [--data <folder>]
+`skqe-w nif inspect <mesh> [--what header,bounds,textures,strings,skin,extra,collision|all] [--data <folder>]
 [--load-order <plugins.txt>] [--game-winner]`: the NIF library's facts about one mesh as JSON on stdout (default
 sections: header, bounds, textures); the file it came from on stderr (`source: ...`). `<mesh>` is a file, a path under
 the Data folder (the loose file, else the archive of the Data folder that holds it), or 
@@ -172,10 +172,10 @@ the Data folder (the loose file, else the archive of the Data folder that holds 
 Exit 1 when the mesh is refused (not found, ambiguous, over 64 MiB, damaged, not Skyrim LE/SE), 2 usage.
 
 ```powershell
-skqeedit nif inspect meshes\armor\iron\f\cuirasslightgnd.nif --data "C:\...\Skyrim Special Edition\Data"
-skqeedit nif inspect meshes\armor\iron\f\cuirasslightgnd.nif --data "C:\...\Skyrim Special Edition\Data" --what all --game-winner --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
-skqeedit nif inspect "C:\...\Skyrim Special Edition\Data\Skyrim - Meshes0.bsa:meshes\armor\iron\f\cuirasslightgnd.nif"
-skqeedit nif version
+skqe-w nif inspect meshes\armor\iron\f\cuirasslightgnd.nif --data "C:\...\Skyrim Special Edition\Data"
+skqe-w nif inspect meshes\armor\iron\f\cuirasslightgnd.nif --data "C:\...\Skyrim Special Edition\Data" --what all --game-winner --load-order "$env:LOCALAPPDATA\Skyrim Special Edition\plugins.txt"
+skqe-w nif inspect "C:\...\Skyrim Special Edition\Data\Skyrim - Meshes0.bsa:meshes\armor\iron\f\cuirasslightgnd.nif"
+skqe-w nif version
 ```
 
 ```text
@@ -190,7 +190,7 @@ source: C:\...\Skyrim Special Edition\Data\Skyrim - Meshes0.bsa:meshes\armor\iro
 nif-ffi 1.5.0 (56f2c5e4de18)
 ```
 
-`nif version` says which NIF library this build has (`skqeedit --version` says it too). The command is read-only. A
+`nif version` says which NIF library this build has (`skqe-w --version` says it too). The command is read-only. A
 mesh the library cannot read (damaged, another game's format) exits 1 with the reason. The sections:
 
 | Section | Holds |
@@ -208,7 +208,7 @@ works and says "NIF support not built" ([[Building from Source|Building-from-Sou
 byte-exact whole-string replacement, meant for the FaceGen files of an ESLified plugin. No command uses it yet.
 
 ## See also
-- [[Ops Reference|skqeedit-Ops]] — what `set` takes, by kind
+- [[Ops Reference|skqe-w-Ops]] — what `set` takes, by kind
 - [[skqe export|skqe-export]] — the same record decoded, by skqe
 - [[dbq Question List|dbq-Questions]] — "details of {mesh}" from the asset database
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]
