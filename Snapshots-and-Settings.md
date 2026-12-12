@@ -135,7 +135,9 @@ skqe build-assets --stamp 2026-11-26_120000 --desc "before patch"
 
 Build the plugin and the asset database of one snapshot with the same stamp and they sort together: `--stamp`, or
 the environment variable `SKQE_BUILD_STAMP` (the flag wins). A script that builds both gives them the same stamp, so
-the two databases and their stats files sort together. A malformed stamp is refused.
+the two databases and their stats files sort together. A malformed stamp is refused. Both databases record the stamp
+(`skqe_meta.build_stamp`), and [[skqe-w check-assets|skqe-w-check-assets]] checks a pair of one snapshot only (its
+`--build` makes such a pair).
 
 ```powershell
 $env:SKQE_BUILD_STAMP = "2026-11-26_120001"; skqe build-db; skqe build-assets

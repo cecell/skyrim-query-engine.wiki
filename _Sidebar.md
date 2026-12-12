@@ -45,6 +45,7 @@
 - [[Renumber and ESL|skqe-w-Renumber-and-ESL]]
 - [[Cleaning|skqe-w-Cleaning]]
 - [[check and rules|skqe-w-check]]
+- [[check-assets (meshes, Havok, textures)|skqe-w-check-assets]]
 - [[Inspect a record|skqe-w-Inspect]]
 - [[Strings (decompile, compile)|skqe-w-Strings]]
 - [[Operation journal (log)|skqe-w-Log]]

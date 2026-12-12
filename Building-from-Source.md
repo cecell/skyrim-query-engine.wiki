@@ -1,7 +1,7 @@
 # Building from Source
 
-How to build `skqe.exe` and `skqe-w.exe` yourself, test them, and find your way around the source. You need this
-for skqe-w, which is not in the release zip yet.
+How to build `skqe.exe` and `skqe-w.exe` yourself, test them, and find your way around the source. The release zips
+already hold both programs; build them yourself to work on them, or for a system the release does not run on.
 
 ## What it does
 
@@ -17,10 +17,10 @@ The build makes, in `build\`:
 ## Requirements
 
 - Visual Studio 2026 with the **MSVC 14.44** toolset, CMake (the one that comes with Visual Studio) and Ninja.
-- Git. The first configure downloads bsa-reader, beth-asset-metadata and mimalloc from GitHub, pinned to commits in
-  `CMakeLists.txt`.
-- Optional: Rust 1.92.0 for skqe-w's NIF features (`skqe-w nif`); without it those features say "NIF support not
-  built" and everything else works.
+- Git. The first configure downloads bsa-reader, beth-asset-metadata, skqe-papyrus-tools (the compiled-script reader
+  behind build-assets' `pex_form_refs`) and mimalloc from GitHub, pinned to commits in `CMakeLists.txt`.
+- Optional: Rust 1.92.0 (rustup installs it) and a checkout of [nif-rs](https://github.com/cecell/nif-rs) for skqe-w's
+  NIF features; without them those features say "NIF support not built" and everything else works.
 
 ## Build
 
@@ -43,17 +43,22 @@ Build options (CMake cache variables):
 |---|---|
 | `SKQE_MIMALLOC=AUTO\|ON\|OFF` | The allocator (default AUTO). AUTO builds without a missing mimalloc and says so (`mimalloc: OFF (...)`); ON stops the configure; OFF uses the system allocator. |
 | `SKQE_NIF=AUTO\|ON\|OFF` | NIF support for skqe-w (below). |
-| `SKQE_EMBED_DATA=ON` | Compiles `patterns.json`, `ut_reference.sql` and `search_filters.txt` into the exe, as releases do. |
+| `SKQE_EMBED_DATA=ON` | Compiles the data files into the exe, as releases do. |
+| `SKQE_EMBED_DATA_FILES=<names>` | With `SKQE_EMBED_DATA=ON`: which files under `data/` to build in (`;`-separated; default all of them). A project that links the skqe library can build in only what it reads, e.g. `patterns.json`; a file not built in is read from `SKQE_DATA` or next to the exe. An unknown name stops the configure. |
+| `SKQE_PG=AUTO\|ON\|OFF` | PostgreSQL support for the `skqe corpus add` commands, which serve the project's own corpus database ([[skqe corpus|skqe-corpus#postgresql-commands-source-builds-only]]). AUTO builds it when libpq is found; releases build with OFF. |
 
 ## NIF support (optional, Rust)
 
-skqe-w's NIF features (`skqe-w nif`, and the mesh checks to come) use `nif-ffi`, a Rust static library with a C
-ABI.
+skqe-w's NIF features (`skqe-w nif`, the FaceGen meshes eslify renumbers, the door markers' collision, and
+[[check-assets|skqe-w-check-assets]]' reading of a mesh the facts cannot settle) use `nif-ffi`, a Rust static library
+with a C ABI from the public repository [cecell/nif-rs](https://github.com/cecell/nif-rs) (crate `crates/nif-ffi`).
+The release builds it in on Windows and on Linux.
 
 **The source checkout:**
-- It is pinned by one commit, `SKQE_NIF_FFI_COMMIT` in `CMakeLists.txt`.
-- Make it with `git -C <repo> worktree add --detach <dir> <commit>`.
-- The cache variable `SKQE_NIF_FFI_DIR` names it (default `C:/projects/nif-ffi-<first 7 of the commit>`).
+- It is pinned by one commit, `SKQE_NIF_FFI_COMMIT` in `CMakeLists.txt` (nif-rs v1.5.0).
+- Clone it at that commit: `git clone https://github.com/cecell/nif-rs <dir>`, then `git -C <dir> checkout <commit>`.
+- The cache variable `SKQE_NIF_FFI_DIR` names it (default `C:/projects/nif-rs-<first 7 of the commit>`; on Linux
+  `$HOME/build/nif-rs-<first 7>`).
 
 **`SKQE_NIF` decides what a problem means:**
 - AUTO (the default) builds NIF support when everything works. Otherwise it warns at configure time and builds
@@ -64,20 +69,22 @@ ABI.
 **What the configure checks and builds:**
 - It checks that the checkout is at the pinned commit with no changed tracked file.
 - It builds the crate once as a probe, into the build folder's `nif-ffi-target`:
-  `cargo build --release --locked --offline -p nif-ffi --target x86_64-pc-windows-msvc`, with
-  `RUSTFLAGS="-C target-feature=+crt-static"` (the static runtime, like the rest of the project).
+  `cargo build --release --locked --offline -p nif-ffi`, for `x86_64-pc-windows-msvc` with
+  `RUSTFLAGS="-C target-feature=+crt-static"` (the static runtime, like the rest of the project) or for
+  `x86_64-unknown-linux-gnu`.
 - The checkout's `rust-toolchain.toml` selects Rust 1.92.0.
-- The library is linked with kernel32, ntdll, userenv, ws2_32 and dbghelp.
+- The library is linked with kernel32, ntdll, userenv, ws2_32 and dbghelp (Linux: gcc_s, util, rt, pthread, m, dl).
 
 **A build without it still works:**
 - The NIF features report "NIF support not built", and the tests that need it say they are skipped.
 - That is a failure only if NIF was required: `-DSKQE_NIF=ON`, or `SKQE_REQUIRE_NIF=1` when running the tests.
-- `skqe-w --version` names the library or says it is missing.
-- The release workflow builds without it.
+- `skqe-w --version` names the library (`nif-ffi 1.5.0 (<commit>)`) or says it is missing.
+- The release workflow requires it (`-DSKQE_NIF=ON`) and checks that `--version` names it.
 
 ## Linux
 
-skqe (not skqe-w yet) builds on Linux with GCC 13 or newer, CMake and Ninja:
+skqe and skqe-w build on Linux with GCC 13 or newer, CMake and Ninja (skqe-w with NIF support when Rust and the
+nif-rs checkout are there, as above):
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -150,6 +157,7 @@ build-fuzz\skqe_fuzz.exe <corpus dir> -max_total_time=600 -max_len=262144
 | `src/snapshot.*`, `src/settings.*` | standard names, stamps, the stats file and the output-folder limit; the settings file |
 | `src/asset_build.*`, `src/asset_readers.*` | `skqe build-assets`; the PEX, HKX, TRI and NIF-texture readers and asset path rules |
 | `src/edit/`, `tools/skqeedit.cpp`, `tests/test_edit.cpp` | the plugin writer, skqe-w |
+| `src/asset_check.*`, `src/asset_loaded.*`, `src/check_tiers.*`, `tools/skqeedit_checkassets.inc` | `skqe-w check-assets`: the file checks, database mode (used forms, the file graph, `via`), the tier filter |
 | `src/nif/`, `tools/skqeedit_nif.inc`, `tests/test_nif.inc` | the NIF library's C++ wrapper (`nif_lib`), mesh bytes from files and BSAs (`nif_source`), `skqe-w nif` and its tests |
 | `tools/skqe.cpp` | the `skqe` command line |
 | `tools/export_catalog_meta.py` | adds `_multi` (repeating subrecords) and `_display` (display names) to the catalog |

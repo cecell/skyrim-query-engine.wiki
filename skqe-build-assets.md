@@ -47,7 +47,7 @@ skqe build-assets --out C:\skqe-work\assets_staging.db --data "C:\...\Skyrim Spe
 | `--mo2 <instance> --profile <name>` | an MO2 instance (the folder with `ModOrganizer.ini`): every mod folder, enabled flags and priority from the profile's `modlist.txt`, overwrite highest, the profile's plugins.txt and inis. With nothing deployed in Data, winners come from the virtual Data |
 | `--load-order <file>` | plugins.txt (its active plugins, after the base masters and `Skyrim.ccc`): which plugin BSAs load. Default: the MO2 profile's, else every plugin in Data |
 | `--hash` | SHA-256 of every file (packed: of its unpacked bytes). Off by default: it reads everything |
-| `--skip e1,e2` | leave out extras (on by default): `nif_textures`, and the indexes `files_path`, `files_root`, `files_archive`, `paths_kind`, `paths_name` (a file by its name alone) and `nif_textures_path` (which meshes use a texture) |
+| `--skip e1,e2` | leave out extras (on by default): `nif_textures` (with `nif_refs`), and the indexes `files_path`, `files_root`, `files_archive`, `paths_kind`, `paths_name` (a file by its name alone), `nif_textures_path` (which meshes use a texture), `nif_textures_name`, `nif_refs_path` and `nif_refs_name` |
 | `--threads <n>` | read threads. Default: the `build.threads` setting, else logical cores - 1 |
 | `--quiet` | no progress output |
 | `--desc`, `--stamp`, `--diagnostic`, `--no-diagnostic`, `--comment` | snapshot names and the stats file, as in build-db ([[Snapshots and Settings|Snapshots-and-Settings]]) |
@@ -68,7 +68,7 @@ command line.
   sets one) load first, then `<Plugin>.bsa` and `<Plugin> - Textures.bsa` of active plugins, in load order. Paths the
   game does not see have no winner.
 
-## What is in it (schema version 6)
+## What is in it (schema version 7)
 
 | Table / view | What it holds |
 |---|---|
@@ -76,13 +76,17 @@ command line.
 | `paths` | every normalized relative path once (lower case, backslashes, relative to Data): `dir`, `name`, `ext`, `kind` (texture, mesh, audio, voice, script, animation, plugin, archive, strings, interface, facegen, bodyslide, other) |
 | `files` | every copy of every file: `path_id`, `root_id`, `archive_id` (the BSA it is packed in; NULL = loose), `size` (packed: unpacked), `packed_size`, `mtime`, `in_data`, `is_winner`, `hash` (optional SHA-256), `error` (why the file or its header could not be read), and for loose files `file_ref` (the NTFS file ID) and `write_time` (in 100 ns units), which `assets sync` compares |
 | `archives` | per BSA: `version`, `flags`, `file_flags`, `file_count`, `compressed`, `loaded_by` (ini / plugin / NULL: whether and why the game loads it), `plugin`, `load_rank` (in which order) |
-| `dds`, `tga`, `nif`, `audio`, `lip`, `pex`, `hkx`, `hkx_names`, `tri`, `tri_morphs` | header facts by type, keyed by `files.file_id`, loose and packed alike. `nif.game`: `se`, `le` (strips: SE cannot use them), `both`, `unknown` (Cathedral Assets Optimizer's rule, not the BS version) |
+| `dds`, `tga`, `nif`, `audio`, `lip`, `pex`, `hkx`, `hkx_names`, `tri`, `tri_morphs` | header facts by type, keyed by `files.file_id`, loose and packed alike. `nif.game`: `se`, `le` (strips: SE cannot use them), `both`, `unknown` (Cathedral Assets Optimizer's rule, not the BS version). The `.btr` / `.bto` terrain and object LOD meshes get only their texture names, no `nif` row |
+| `hkx_refs` | the names that link Havok files, one row per name: a project's characters, a character's behaviour graph, skeleton, ragdoll and animations, a graph's clips, the graphs it calls and its `.kf` sequences (`kind`, `raw` as stored, `name` = the file name alone, indexed). The row as stored has `project_file_id` NULL; for every winning project that reaches the file (project → character → behaviour) there is one more row with `project_file_id` = that project and `path` = the name resolved against the project's folder (`..\` applied, lower case: joins `paths.path`), with its `path_id` |
+| `pex_form_refs` | where a compiled script fetches a form by number and plugin name (`Game.GetFormFromFile`, `GetForm`, `GetFormEx`, and wrappers that pass an integer, then a plugin name; not JContainers' `getForm`): one row per call with `callee`, `kind` (`literal`, `propagated`, `property_default`, `dynamic`), `raw_id`, `form_id` (low 24 bits), `plugin` (lower case, NULL when the script computes it), `plugin_kind`, `object`, `state`, `function`, `ip` |
+| `pex_lookups` | the same for a form fetched by EditorID (`Quest.GetQuest`, `Keyword.GetKeyword`, `GetFormFromEditorID`: `kind` `editor_id`) or a plugin by name (`Game.GetModByName`: `mod_name`); `arg` is the literal (NULL when computed), compared without regard to case |
 | `voice` | `Sound\Voice\<plugin>\<voicetype>\...`: `plugin`, `voice_type`, `object_id` (the INFO), `response` |
 | `facegen` | `FaceGenData\FaceGeom\|FaceTint\<plugin>\<formid>`: `kind`, `plugin`, `object_id` |
 | `winning_files` | view: the copy of each path the game loads (`path`, `kind`, `root`, `archive`, `size`, ...) |
 | `conflicts` | view: paths with more than one copy, the winner marked |
-| `nif_textures` | (extra) every texture path a mesh expects; `path_id` NULL when no such file exists anywhere |
-| `skqe_meta`, `st_tables`, `st_columns` | settings and counts; the dictionary |
+| `nif_textures` | (extra) every texture name a mesh holds (`BSShaderTextureSet`, `BSEffectShaderProperty`, `BSSkyShaderProperty`, every `NiSourceTexture` that reads a file; in `.nif` and in the `.btr` / `.bto` LOD meshes), one row per name: `texture` the plain normalized path (joins `paths.path`), `name` the file name alone (lower case, indexed), `raw` the text as the mesh stores it; `path_id` NULL when no such file exists anywhere. A name that does not normalize keeps a row (what the file says, lower case) |
+| `nif_refs` | (extra, with `nif_textures`) the other files a mesh names, one row each: its behaviour graph (`BSBehaviorGraphExtraData`) and the string extra data that hold a file name (BODYTRI's `.tri`, a physics engine's `.xml`): `block`, `field`, `kind`, `raw`, `path`, `name`, `path_id` |
+| `skqe_meta`, `st_tables`, `st_columns` | settings and counts; the dictionary. `skqe_meta` also holds `build_stamp` and `load_order_plugins` (the load order's plugins with their size and write time), which [[skqe-w check-assets|skqe-w-check-assets]] compares with a plugin database |
 
 The header facts per type. The `dds`, `tga`, `nif`, `audio`, `lip`, `hkx` and `hkx_names` facts all come from
 [beth-asset-metadata](https://github.com/cecell/beth-asset-metadata):
@@ -92,12 +96,17 @@ The header facts per type. The `dds`, `tga`, `nif`, `audio`, `lip`, `hkx` and `h
 - `hkx`: Havok version, pointer size (LE or SE), content kind, animation duration, frames and tracks, and counts of
   annotations, behaviour events and variables, clip animations and a character's animations; `hkx_names` holds each
   of those names: annotations with their times, variables with their types, object classes;
-- `pex`: script and parent;
+- `pex`: script, parent and the parent's file (`parent_path`, `scripts\<parent>.pex`); `pex_form_refs` and `pex_lookups`
+  come from the compiled scripts through the [skqe-papyrus-tools](https://github.com/cecell/skqe-papyrus-tools)
+  library, the same reading as its `pex refs`. A script it refuses is recorded in `files.error` (`pex calls: ...`);
 - `tri` / `tri_morphs`: FaceGen and BodySlide morph names;
 - `voice` and `facegen` come from their path conventions (plugin and object ID), not from file contents.
 
 The extra indexes are `files_path`, `files_root`, `files_archive`, `paths_kind`, `paths_name` (a file by its name
-alone) and `nif_textures_path` (which meshes use a texture).
+alone), `nif_textures_path` (which meshes use a texture), `nif_textures_name`, `nif_refs_path` and `nif_refs_name`.
+
+**Older databases:** dbq and [[skqe-w check-assets|skqe-w-check-assets]] refuse a schema 6 database with "rebuild it
+with skqe build-assets"; `assets sync` builds it fresh instead, saying why (with `--no-rebuild`: an error).
 
 ## More examples
 
@@ -188,6 +197,32 @@ table skqe_meta: 19 vs 19 rows, 1 only in the first, 1 only in the second
 
 ```sql
 SELECT path, root, archive FROM winning_files WHERE path LIKE 'meshes\armor\iron\%';
+```
+
+The schema 7 tables, on files from Bethesda's own archives: the forms a script fetches by number, the names a Havok
+character file links, and the behaviour graph a mesh names.
+
+```sql
+SELECT w.path, p.callee, p.kind, printf('%06X', p.form_id), p.plugin FROM pex_form_refs p JOIN winning_files w ON w.file_id = p.file_id WHERE p.plugin = 'dawnguard.esm' AND p.kind = 'literal' AND w.archive LIKE 'Skyrim%' LIMIT 3;
+SELECT w.path, r.kind, r.raw, r.name FROM hkx_refs r JOIN winning_files w ON w.file_id = r.file_id WHERE w.path = 'meshes\actors\character\characters\defaultmale.hkx' AND r.project_file_id IS NULL LIMIT 4;
+SELECT w.path, n.block, n.kind, n.raw FROM nif_refs n JOIN winning_files w ON w.file_id = n.file_id WHERE w.archive LIKE 'Skyrim - Meshes%' LIMIT 1;
+```
+
+```text
+scripts\dlc2initcrossdlcscript.pex|game.GetFormFromFile|literal|001408|dawnguard.esm
+scripts\dlc2initcrossdlcscript.pex|game.GetFormFromFile|literal|001DB8|dawnguard.esm
+scripts\dlc2initcrossdlcscript.pex|game.GetFormFromFile|literal|00352A|dawnguard.esm
+```
+
+```text
+meshes\actors\character\characters\defaultmale.hkx|behavior|Behaviors\0_Master.hkx|0_master.hkx
+meshes\actors\character\characters\defaultmale.hkx|rig|Character Assets\skeleton.HKX|skeleton.hkx
+meshes\actors\character\characters\defaultmale.hkx|ragdoll|Character Assets\skeleton.HKX|skeleton.hkx
+meshes\actors\character\characters\defaultmale.hkx|animation|Animations\1HM_1stP_Run.hkx|1hm_1stp_run.hkx
+```
+
+```text
+meshes\dlc01\effects\dlc1falmerscorpion.nif|BSBehaviorGraphExtraData|animation|DLC01\SharedBehaviors\ScorpionTrap\ScorpionTrap.hkx
 ```
 
 More recipes, and joins with the plugin database: [[SQL Cookbook|SQL-Cookbook#asset-database]]. In plain English:

@@ -19,11 +19,11 @@ and for scripts and AI assistants, so nobody has to parse plugin bytes by hand.
 - **Plain-English questions.** `skqe dbq "which meshes use femalehead.dds"` answers from those databases with
   tested SQL ([[skqe dbq|skqe-dbq]]).
 - **skqe-w** is the companion that *writes* plugins: change a value, add or clean masters, copy records, clean
-  ITMs, compact to ESL, check a plugin for errors ([[skqe-w Overview|skqe-w-Overview]]). It never writes into
-  your Data folder. skqe-w is not in the release zip yet: build it from source
-  ([[Building from Source|Building-from-Source]]).
-- **Windows and Linux.** skqe runs on 64-bit Windows 10 and 11 ([[Installation]]) and on 64-bit Linux, SteamOS
-  included ([[Linux]]).
+  ITMs, compact to ESL, check a plugin for errors ([[skqe-w Overview|skqe-w-Overview]]), and find meshes, Havok
+  files and textures the game cannot use ([[skqe-w check-assets|skqe-w-check-assets]]). It never writes into
+  your Data folder. It comes in the same download as skqe.
+- **Windows and Linux.** skqe and skqe-w run on 64-bit Windows 10 and 11 ([[Installation]]) and on 64-bit Linux,
+  SteamOS included ([[Linux]]).
 
 ## Three-line quick start
 

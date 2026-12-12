@@ -90,17 +90,22 @@ notes link each file's VirusTotal report.
 
 ## skqe-w
 
-`skqe-w.exe`, the writer, is not in the release zip yet. Build it from source:
-[[Building from Source|Building-from-Source]]. Once built, check it the same way:
+`skqe-w.exe`, the writer, is in the same zip, next to `skqe.exe` (on Linux: `skqe-w` next to `skqe`), with the data
+files it reads beside it (`field_order.csv`, `catalog_open.csv`, `validation_rules.csv`, `persistence_reasons.csv`,
+`patterns.json`) and its reference, `SKQE_W_REFERENCE.md`. Leave them together. Check it the same way:
 
 ```powershell
 skqe-w --version
 skqe-w help
 ```
 
+The second line names the NIF library skqe-w reads meshes with ([[Inspect a record|skqe-w-Inspect]],
+[[skqe-w check-assets|skqe-w-check-assets]]). A version before the next release is skqe-w's old name, `skqeedit.exe`,
+and was only available as a source build.
+
 ```text
 skqe-w 0.98.1
-nif-ffi 1.5.0 (56f2c5e4de18)
+nif-ffi 1.5.0 (3581248c7fb9)
 ```
 
 ## See also

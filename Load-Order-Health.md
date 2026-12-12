@@ -16,6 +16,7 @@ templates, and structural errors. For each: the read command, the dbq question, 
 | [old headers](#old-plugins-le-headers-form-versions) | SQL `plugins.hedr_version` | `skqe dbq "le plugins"`, `"plugins with form version 43"` | `skqe-w upgrade-le`; `eslify check-headers` |
 | [cycles](#leveled-list-template-and-parent-cycles) | `skqe-w check --load-order ... --cycles-only` | | edit the list or template |
 | [structural errors](#scan-a-plugin-for-errors) | `skqe-w check <plugin>` | | `skqe-w check --fix` |
+| [asset files the game cannot use](#asset-files-the-game-cannot-use) | `skqe-w check-assets --build` | `skqe dbq "which meshes are le"` | convert or replace the file |
 
 The **read** and **ask** columns need a plugin database ([[skqe build-db|skqe-build-db]]); the skqe-w checks read
 the plugins directly. Nothing here changes a plugin: the fixes write a new file ([[skqe-w Overview|skqe-w-Overview]]).
@@ -186,13 +187,20 @@ plugins: 1   without findings: 0   with errors: 0
 
 Severities, validation rules and `--fix`: [[check and rules|skqe-w-check]].
 
+## Asset files the game cannot use
+
+Skyrim LE meshes (triangle strips) and 32-bit Havok files, meshes and Havok files the game cannot load at all,
+skinned meshes still in the LE layout and damaged textures: [[skqe-w check-assets|skqe-w-check-assets]]. Given a
+plugin and an asset database of one snapshot it lists only the files the game provably loads, each with the chain of
+records that loads it, so a broken mesh nobody uses does not drown the ones that matter.
+
 ## In SQL
 
 Missing masters, invalid references, ESL candidates, ITMs and deleted references are recipes 8-12 of the
 [[SQL Cookbook|SQL-Cookbook]].
 
 ## See also
-- [[skqe invalid-refs|skqe-invalid-refs]] · [[check and rules|skqe-w-check]] · [[Cleaning|skqe-w-Cleaning]]
+- [[skqe invalid-refs|skqe-invalid-refs]] · [[check and rules|skqe-w-check]] · [[Cleaning|skqe-w-Cleaning]] · [[check-assets|skqe-w-check-assets]]
 - [[Renumber and ESL|skqe-w-Renumber-and-ESL]]
 - [[Conflicts and Winners|Conflicts-and-Winners]]
 - [[Command Index|Command-Index]] · More tasks: [[I want to ...|I-Want-To]]

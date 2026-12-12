@@ -94,6 +94,20 @@ leftover, or let the next snapshot build with `output.max_gb` move it to the Rec
 The outside-files step (scripts) refuses while `SkyrimSE.exe` runs. Close the game, or add `--no-scripts`
 ([[Renumber and ESL|skqe-w-Renumber-and-ESL#2-run]]).
 
+## "rebuild it with skqe build-db" / "rebuild it with skqe build-assets"
+
+The database is from an older skqe: a plugin database of schema 19 or older, or an asset database of schema 6 or
+older. `db sync`, `db add`, `db drop`, dbq and `skqe-w check-assets` refuse it; build it again
+([[skqe build-db|skqe-build-db]], [[skqe build-assets|skqe-build-assets]]). `assets sync` builds an older asset
+database fresh by itself.
+
+## check-assets: "the two databases were built with different ..."
+
+[[skqe-w check-assets|skqe-w-check-assets]] in database mode needs a plugin database and an asset database of one
+snapshot: the same stamp, Data folder and load order, and the same plugin files (a mod updated between the two builds
+is named). Build both from the same Data folder and load order with one `--stamp`
+([[Snapshots and Settings|Snapshots-and-Settings#one-stamp-for-both-databases]]), or let `check-assets --build` make the pair.
+
 ## `db add`: "already built" or "refused: a plugin changed"
 
 A module or extra can be added once (`skqe_modules` lists what is built). A module reads the plugins again, so it

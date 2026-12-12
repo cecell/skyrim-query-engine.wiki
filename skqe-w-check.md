@@ -129,19 +129,22 @@ skqe-w rules --all --json
 
 ```text
 ...
-C-NAVM-053     error    cross_record      code                   1/1  a path or road marker of the navmesh path list (NVPP) must name a navmesh record that exists in the load order (not the null reference, not another record type)
-C-NAVM-054     warning  cross_record      code                   1/1  two consecutive steps of a path of the navmesh path list (NVPP) should be joined by an edge link of the first navmesh to the second (both navmeshes usable)
-C-NAVM-055     info     cross_field       code                   1/1  a navmesh with several disconnected parts and every edge consistent is one the Creation Kit would split at its next save
-rules: 1340   code 125   expr 1148   expr (by member id) 26   off 41
+R-WEAP-001     warning  game_range        code                   2/2  DNAM animation type must be 0 to 9 and VNAM 0 to 4
+R-PROJ-001     warning  game_range        code                   1/1  VNAM must be 0 to 4
+R-SHARED-002   error    truncation        code                   38/38  a list must hold at most as many entries as the count that holds its length can say (a 1-byte count 255, XRMR 16383, the signed 16-bit counter_effect_count 32767), and a list has one LLCT / IDLC
+rules: 1361   code 145   expr 1148   expr (by member id) 26   off 42
 ```
 
 ```json
 [{"rule":"A-CAMS-001","severity":"warning","kind":"enum","status":"expr","keys":1,"placed":1,"expect":"it must be one of 0, 1, 2 or 3","why":""}, ...]
 ```
 
-The rule families: `A-...` value rules per record type, `P-001` .. `P-091` persistence
+The rule families: `A-...` and `B-...` value rules per record type, `P-001` .. `P-091` persistence
 ([[Inspect a record|skqe-w-Inspect#why-a-reference-must-be-persistent]]), `X-...-CYCLE` cycles, `C-NAVM-018` ..
-`C-NAVM-055` navmesh integrity ([[Navmesh|skqe-w-Navmesh]]).
+`C-NAVM-055` navmesh integrity ([[Navmesh|skqe-w-Navmesh]]), `R-...` record shapes the game reads by position (a
+follower subrecord without its leader, an `XRGD` that is not whole bones, a list longer than its count can say; the
+edit ops refuse to make them), `C-...` other checks across fields and records. Asset files are checked by
+[[check-assets|skqe-w-check-assets]], not here.
 
 ## The structural finding codes
 
@@ -298,6 +301,33 @@ skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:00080
 ```text
 "save_error":"refused: 1 count(s) do not match their lists, nothing was written: MyMod.esp:000800 WEAP: KSIZ is 9, the record holds 5 KWDA"
 ```
+
+## Findings added in the next release
+
+| Rule | Severity | Reports |
+|---|---|---|
+| `R-SHARED-002` | error | a list longer than the count that holds its length can say: a leveled list's `LVLO` under its one-byte `LLCT` (counted as the slots the game's loader makes, below), `IDLA` under `IDLC`, `DSTD` under `DEST.count` (255), `XLRM` under `XRMR` (16,383), an MGEF's `ESCE` under its signed 16-bit counter (32,767). A list with a second `LLCT` / `IDLC` is reported too |
+| `C-LVLI-006` | info (a note) | a leveled list whose entries are not in level order (lowest first), and how many are out of order |
+| `B-ECZN-004` | warning | an encounter zone below form version 39 that holds a max level: the game reads it as 0 |
+
+**Leveled lists that grow past 255 slots.** The loader (the game's and the Creation Kit's) puts each entry in the first
+slot, from the front, whose level is not above its own; an entry that comes after a slot of a higher level, or finds
+no free slot ahead, makes the array grow by one. Equal levels do not grow it. So an unsorted list can need more slots
+than it has entries. The count is one byte: past 255 slots it wraps and entries are lost (a Creation Kit save of
+`LLCT` 200, one level-100 entry and then 199 of level 1, comes back as `LLCT` 143 with the last 143 entries; an unsorted
+list of 171 entries that needs 311 slots comes back as `LLCT` 83). `R-SHARED-002` counts the slots entry by entry and
+says how many the list needs and which entries the Creation Kit would keep. An unsorted list within 255 slots loses
+nothing and is saved sorted; `C-LVLI-006` only notes it.
+
+**The edit ops never make such a list.** An op that would leave a list longer than its count can say is refused,
+forced or not (`count_overflow`, naming the record, the list, the count, its width and the length). A list that is
+already over the limit may only shrink; an edit that does not lengthen it carries it, and every op that leaves one
+warns once for that record. `apply` also lists, under `plugin_warnings` in its result, the over-long lists of records
+it did not change ([[Ops Reference|skqe-w-Ops#counted-lists-and-their-counts]]). `--fix` offers the `LLCT` count fix only
+where it would be written.
+
+**ECZN max level.** An op that writes a max level on an encounter zone below form version 39 raises that record to form
+version 44 (43 in an HEDR 0.94 plugin), with a warning; `B-ECZN-004` reports the zones a plugin already has.
 
 ## Exit codes
 

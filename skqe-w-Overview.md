@@ -1,10 +1,14 @@
 # skqe-w Overview
 
-skqe-w (formerly skqeedit; the old `SKQEEDIT_*` environment variables still work) writes and edits Skyrim SE plugins: change values, add and remove subrecords and records, manage masters,
-copy records between plugins, clean ITMs and deleted references, renumber and ESL-flag, check a plugin for errors.
+skqe-w writes and edits Skyrim SE plugins: change values, add and remove subrecords and records, manage masters,
+copy records between plugins, clean ITMs and deleted references, renumber and ESL-flag, check a plugin for errors, and
+find asset files the game cannot use ([[check-assets|skqe-w-check-assets]]).
 
-> **skqe-w is not in the release zip yet.** Build it from source ([[Building from Source|Building-from-Source]]).
-> The pages here match skqe-w 0.98.
+> **skqe-w was called skqeedit** before the next release. It comes in the same zip as skqe, on Windows and Linux
+> ([[Installation]], [[Linux]]). The environment variables are `SKQE_W_JOURNAL` and `SKQE_W_JOURNAL_RECORDS`; the old
+> `SKQEEDIT_*` names still work for at least one release, and the new name wins when both are set. The journal folder
+> is `%LOCALAPPDATA%\skqe-w\journal` (Linux: `~/.local/share/skqe-w/journal`); an old `skqeedit\journal` is used
+> as it is while there is no new one (nothing is moved). Rule IDs and the journal format did not change.
 
 ## What it does
 
@@ -111,7 +115,7 @@ skqe-w apply "C:\...\Skyrim Special Edition\Data\MyMod.esp" --ops C:\skqe-work\o
 Every op that changes a **saved** plugin is also written to an operation journal (one JSON Lines file a month in
 `%LOCALAPPDATA%\skqe-w\journal`): the op as given, the files with their SHA-256, and every value, subrecord and
 record that changed, including what the op changed without being asked (a count kept in sync, ONAM, header counts).
-Dry runs and refused ops write nothing. `--journal <folder>` (or `SKQE_W_JOURNAL`) names another folder and
+A successful dry run writes nothing; a refused op or save is a group of its own with no entries. `--journal <folder>` (or `SKQE_W_JOURNAL`) names another folder and
 `--no-journal` writes nothing for that call. Read it, and undo ops, with [[skqe-w log|skqe-w-Log]].
 
 ## The result

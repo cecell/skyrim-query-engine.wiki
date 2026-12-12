@@ -186,6 +186,15 @@ skqe corpus who Skyrim.esm:0AF227 --db C:\skqe-work\corpus_full.db
 
 Then plain SQL works on it like on any plugin database.
 
+## PostgreSQL commands (source builds only)
+
+`skqe help corpus` also lists `corpus pg-schema`, `corpus add` and `corpus add-files`. They load plugins and other mod
+files into the project's own corpus database on a PostgreSQL server (schema `skyrim`), with options such as `--db`
+(a libpq connection string), `--share-root`, `--arch-out`, `--kinds` and `--threads`. They exist only in a build
+configured with PostgreSQL support (`SKQE_PG`, [[Building from Source|Building-from-Source]]); the released skqe is
+built without it and answers "PostgreSQL support is not built into this skqe". Everything else on this page works
+without a server.
+
 ## See also
 - [[skqe build-db|skqe-build-db]] — one load order as SQLite
 - [[Plugin Database Schema|Plugin-Database-Schema]] — the tables a full dump uses

@@ -107,6 +107,16 @@ What it does, in detail:
 - Clockwise triangles are listed. `--clockwise rewind` turns over the observed cases.
 - `--plan true` reports without writing.
 - `add-sub` and `remove-sub` of a whole navmesh `NVNM` are refused (`navmesh_geometry`) unless `force`.
+- **The parent cell or world** a copied door or navmesh brings along is taken from its **winning copy** among the
+  plugins finalize reads (the active load order with `--load-order`), as the Creation Kit does, not from the door's own
+  plugin. A finding on that winning copy counts as the input's own: the save accepts it with a "carries findings"
+  warning. A winner can add a master to the output.
+- Refused (the parent and the plugin named): a winner that cannot be read, such as a localized one whose strings are
+  not found (`parent_unreadable`; `force` writes the next readable copy and warns the same text); a winner that deletes
+  the cell or world, or an output whose own copy of it is deleted (`parent_deleted`, `force` or not); a winner whose
+  master is missing from the Data folder (`master_not_found`).
+- A door the op writes from a mod that is not a master of the output, or a door of an added master with the object ID
+  of one of the plugin's own records, is not refused for the mod's own finding: the op says it carries it.
 
 Reference: [finalize a cell](https://github.com/cecell/skyrim-query-engine/blob/main/SKQE_W_REFERENCE.md#finalize-a-cell-finalize-navmesh).
 
@@ -118,6 +128,9 @@ Reference: [finalize a cell](https://github.com/cecell/skyrim-query-engine/blob/
   the cell and its neighbours; `no` changes the plugin that holds the navmesh (saved with `--out`).
 - `undelete-navmesh`: fills a deleted navmesh again from its last version among the plugin's masters, then the same.
 - `delete-navmesh`: a navmesh the plugin made is removed with every reference to it in the plugin.
+
+`drop-navmesh`, `undelete-navmesh` and `delete-navmesh` (their patch and the finalize inside them) take cells and worlds
+from their winners by the same rule as `finalize-navmesh`.
 
 Road paths through the navmesh are re-routed. Options: `--from`, `--scope ask|pair|load-order`, `--name`,
 `--out-dir`, `--esl auto|yes|no`, `--door-markers fix|report`, `--door-marker-ignore-box-over N`,

@@ -1,6 +1,6 @@
 # skqe-w Ops Reference
 
-Every op skqe-w 0.98 has, with its JSON form (for `skqe-w apply --ops`) and its flag form (`skqe-w <op> ...`),
+Every op skqe-w has, with its JSON form (for `skqe-w apply --ops`) and its flag form (`skqe-w <op> ...`),
 the value kinds `set` takes, and the common error codes. `skqe-w ops` prints the full rules of each op.
 
 ## What it does
@@ -162,7 +162,7 @@ skqe-w vmad-set-object-format "C:\...\Skyrim Special Edition\Data\MyMod.esp" --f
 | `rebuild-onam` | | ONAM made again from the records (masters only) | here |
 | `regenerate` | `what` (`world-bounds`, `cell-fields`, `info-chain`, `location-lists`, `all`) (`keep_rnam_ofst`, `data`) | data the Creation Kit rewrites on every save | here |
 | `regenerate-locations` | (`form`) | the location lists, as `regenerate location-lists` | here |
-| `localize` / `delocalize` | (`language`, `force`) | text into / out of string tables | here |
+| `localize` / `delocalize` | (`language`, `ids`, `force`) | text into / out of string tables | here |
 | `convert-text-utf8` | (`language`, `codepage`, `codepages`) | text that is not UTF-8 rewritten as UTF-8 | here |
 | `upgrade-le` | (`ck_drops`, `keep_order`, `data`) | a Skyrim LE plugin converted to SE form 44 | here |
 | `undelete-refs` | (`data`) | deleted placed references restored, disabled | [[Cleaning|skqe-w-Cleaning]] |
@@ -216,7 +216,12 @@ Asking for the value a field already holds changes nothing (`"what":"unchanged"`
   (`layout_dependency`); `force` accepts it.
 - **Cycles**: a leveled list that reaches itself, an NPC template loop, a world / location / perk parent loop is
   refused (`cycle`, the cycle named); `force` writes it with a warning.
-- **Leveled lists** stay sorted by level (`order_semantic`).
+- **Leveled lists** stay sorted by level (`order_semantic`); an entry added to a list that is not sorted goes to the
+  end, and the op says so.
+- **Counted lists never outgrow their count** ([below](#counted-lists-and-their-counts)): `count_overflow`, forced or
+  not.
+- **Enumerations** take the values they list: another number is refused (`bad_value`, the allowed values named; `force`
+  writes it with a warning), in `set` and in `add-sub` with a value.
 - **Fields the Creation Kit reads but never writes** (INFO QSTI, NPC_ ENAM / HEAD, RACE INAM / JNAM / XNAM) are
   refused (`load_only`).
 - **Placed references**: moving an exterior reference 2 or more cells asks `cell_crossing`; a position with no land
@@ -255,6 +260,27 @@ skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:00080
 ```
 
 (`FULL`, a translatable field, takes the same character as UTF-8.)
+
+## Counted lists and their counts
+
+No op (`add-sub`, `add-item`, `set` raw, `add-record`, a copy, ...) leaves a list longer than the count that holds its
+length can say, forced or not: a leveled list's `LVLO` past 255 under the one-byte `LLCT` (counted as the slots the
+game's loader makes: an unsorted list can need more slots than it has entries), `IDLA` under `IDLC`, `DSTD` under
+`DEST.count`, `XLRM` under `XRMR`, an MGEF's `ESCE` over 32,767. The refusal is `count_overflow`, naming the record, the
+list, the count, its width and the length.
+
+- A list that is already over its limit may only shrink. An edit that does not lengthen it carries it; a removal that
+  leaves it over works and warns. A forced change or removal of its count is refused at the save.
+- Every op that leaves a record holding such a list warns once for that record: the form, the list, its length, the
+  limit and what the game does (for a leveled list the count byte wraps and entries are lost; the Creation Kit keeps
+  only the last ones). A shrink that reaches the limit does not warn.
+- `apply` warns once per record for the whole run (the last op's warning), and lists the over-long lists of records it
+  did not change under `plugin_warnings` in its result, beside `results` (and on stderr).
+- [[check|skqe-w-check]] reports a plugin that already has one (`R-SHARED-002`).
+
+**Encounter zones.** An op that writes a max level on an `ECZN` below form version 39 (where the game reads it as 0)
+raises that record's form version to 44, or 43 in an HEDR 0.94 plugin, with a warning; the journal has the header
+change as a ripple. Nothing else changes.
 
 ## What every `set` checks
 
@@ -417,7 +443,10 @@ string tables, in the table the catalog names for the field (`STRINGS`, `DLSTRIN
 - A number (or `[LSTRING:0x..]`) sets the ID itself, and must have text in the field's own table.
 - Refused rather than guessed: empty text, no tables while the plugin holds string IDs, a damaged table, an ID listed
   twice with different text.
-- `localize` and `delocalize` turn a plain plugin's inline text into tables and back, all or nothing.
+- `localize` and `delocalize` turn a plain plugin's inline text into tables and back, all or nothing. With `ids` (a
+  `.strings.json` from [[skqe dump-strings|skqe-dump-strings]]) `localize` takes each text's number from that file, so
+  fields with the same text share one ID, as Bethesda's tables do; a text the file lacks refuses the op (`not_in_ids`),
+  and so does a text listed under two numbers.
 - **Damaged localized plugins:** text written inline under the localized flag (a text subrecord that is not a 4-byte
   ID, or four bytes of text that are no ID of its table) is what a Creation Kit save of a localized plugin leaves.
   `skqe-w selfcheck` reports it, and the editor refuses ops on such a plugin (`force` lets ops that touch no text
@@ -504,7 +533,8 @@ and no edit rule is checked: it restores a state that was whole once. Not for wr
 | `split_tjunction`, `empty_navmesh`, `navmesh_patch`, `patch_scope`, `patch_name_numbered`, `nvpp_route` | navmesh questions ([[Navmesh|skqe-w-Navmesh]]) |
 | `cell_placement` | a CELL edit that disagrees with where the cell sits |
 | `layout_dependency`, `readback` | the write would change how later values decode, or does not read back as asked |
-| `linked_subrecord` | a list's count: edit the list instead |
+| `linked_subrecord` | a list's count: edit the list instead; a follower subrecord without its leader |
+| `count_overflow` | the list would be longer than its count can say |
 | `cycle` | the write would make a form lead back to itself |
 | `catalog_open` | the catalogue's layout of these bytes is in question: use `raw`, or `force` |
 | `no_pattern`, `not_decodable`, `not_a_leaf` | the subrecord can only be set with `raw` |

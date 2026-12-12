@@ -187,7 +187,7 @@ source: C:\...\Skyrim Special Edition\Data\Skyrim - Meshes0.bsa:meshes\armor\iro
 ```
 
 ```text
-nif-ffi 1.5.0 (56f2c5e4de18)
+nif-ffi 1.5.0 (3581248c7fb9)
 ```
 
 `nif version` says which NIF library this build has (`skqe-w --version` says it too). The command is read-only. A
@@ -203,9 +203,11 @@ mesh the library cannot read (damaged, another game's format) exits 1 with the r
 | `extra` | addon nodes, furniture markers, `BSXFlags`, `BSBound`, ... |
 | `collision` | Havok collision objects, their shapes and box |
 
-The NIF library is a Rust static library (`nif-ffi`) built from a pinned source checkout. A build without it still
-works and says "NIF support not built" ([[Building from Source|Building-from-Source]]). The library also has a
-byte-exact whole-string replacement, meant for the FaceGen files of an ESLified plugin. No command uses it yet.
+The NIF library is a Rust static library (`nif-ffi`, from [nif-rs](https://github.com/cecell/nif-rs)), built into the
+released skqe-w on Windows and Linux. A source build without it still works and says "NIF support not built"
+([[Building from Source|Building-from-Source]]). Its byte-exact whole-string replacement renumbers the FaceGen meshes
+of an ESLified plugin ([[Renumber and ESL|skqe-w-Renumber-and-ESL]]). To find meshes the game cannot use, see
+[[check-assets|skqe-w-check-assets]].
 
 ## See also
 - [[Ops Reference|skqe-w-Ops]] — what `set` takes, by kind

@@ -1,6 +1,6 @@
 # Command Index
 
-Every command and option of skqe 0.98 and skqe-w 0.98, one line each, with the page that explains it.
+Every command and option of skqe and skqe-w (main after 0.98.1, for the next release), one line each, with the page that explains it.
 
 ## What it does
 
@@ -102,6 +102,7 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `corpus build --full ... [--sample N]` | the complete dump of every field; `--sample N`: only N copies |
 | `corpus cell <cell> --db <db> [--type T,..\|placed] [--summary] [--with-reference] [--json\|--csv] [--out <file>] [--explain]` | every copy that adds or edits records in a cell |
 | `corpus who <Owner:ID> --db <db> [--type T,..] [--json\|--csv]` | every copy that adds or edits a form |
+| `corpus pg-schema`, `corpus add <plugin> [--arch-out <id>] [--share-root <folder>]`, `corpus add-files [--share-root <folder>] [--kinds dds,nif,..] [--threads N]`, `--db <conninfo>` | the project's own PostgreSQL corpus; only in a source build with `SKQE_PG` ([[skqe-corpus#postgresql-commands-source-builds-only]]) |
 | `--reference <Data>` | also index the Bethesda masters and Creation Club plugins as reference rows |
 | `--explain` | with a `--full` database, print the query plan |
 
@@ -236,6 +237,8 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `skqe-w ops` | every op with its arguments | [[skqe-w-Ops]] |
 | `skqe-w check <plugin\|folder>...` | scan and advise | [[skqe-w-check]] |
 | `skqe-w check <plugin> --fix [CODE,..]` | fix findings | [[skqe-w-Cleaning]] |
+| `skqe-w check-assets <folder\|file\|archive\|plugin>...` | asset files the game cannot use (file mode) | [[skqe-w-check-assets]] |
+| `skqe-w check-assets --plugin-db <x_plugin.db> --assets-db <x_assets.db>`, `check-assets --build` | the same, only for files the game provably loads, with the chain that loads each | [[skqe-w-check-assets]] |
 | `skqe-w rules [--all] [--json]` | the validation rules | [[skqe-w-check]] |
 | `skqe-w show <plugin> [--form F]` | bytes and offsets | [[skqe-w-Inspect]] |
 | `skqe-w log [filters] [output]` | the operation journal: what the ops saved changed; `--rollback-plan` | [[skqe-w-Log]] |
@@ -283,6 +286,10 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `--json`, `--csv <file>`, `--summary` | check | output |
 | `--validation error\|warning\|info\|off`, `--no-validation`, `--rule ID,..`, `--strict` | check | validation rules |
 | `--cycles-only`, `--fix` | check | cycles only; fix |
+| `--tier 2-4`, `--strict`, `--json`, `--csv <file>`, `--summary`, `--threads N`, `--list-checks` | check-assets | tiers to show; exit 1 on tier 3 too; output; the checks |
+| `--data <folder>` | check-assets | file mode: where a bare plugin name is looked for |
+| `--plugin-db <x_plugin.db>`, `--assets-db <x_assets.db>`, `--loaded proven\|possible\|all` | check-assets | database mode; which `loaded` levels to show |
+| `--build`, `--data <Data>`, `--load-order <plugins.txt>`, `--out-dir <folder>` | check-assets | build the pair first |
 | `--all` | rules, patch-decisions, navmesh-world | everything |
 | `--form F`, `--field P`, `--type T`, `--full` | show, describe | which record, which value |
 | `--db <x.db>` | why, edit, patch-decisions, rebuild | a database |
@@ -298,7 +305,7 @@ details, the command links to it. Tasks instead of commands: [[I want to ...|I-W
 | `--out-dir <folder>` | generate-seq, rebuild | |
 | `--name P`, `--smallest N`, `--offset N`, `--keep-all`, `--no-compare`, `--patterns` | rebuild | |
 | `--recompress` | roundtrip | |
-| `--last N`, `--since T`, `--until T`, `--op NAME`, `--op-id ID`, `--batch ID`, `--plugin P`, `--form F`, `--edid E`, `--type T`, `--field F`, `--cause asked\|ripple` | log | filters |
+| `--last N`, `--since T`, `--until T`, `--op NAME`, `--op-id ID`, `--batch ID`, `--plugin P`, `--form F`, `--edid E`, `--type T`, `--field F`, `--cause asked\|ripple`, `--status refused\|saved`, `--code C` | log | filters |
 | `--json`, `--csv`, `--entries`, `--raw`, `--rollback-plan [--out F] [--force]` | log | output; undo plan |
 | `--language <name>`, `--out <file.json>`, `--out-dir <folder>`, `--name <base>`, `--overwrite` | strings | decompile / compile |
 

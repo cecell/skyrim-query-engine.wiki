@@ -5,8 +5,9 @@ bytes back.
 
 ## What it does
 
-Every skqe-w op that **changes a saved plugin** is written to a journal once its save has succeeded. Dry runs,
-refused ops and refused saves write nothing. One group per op:
+Every skqe-w op that **changes a saved plugin** is written to a journal once its save has succeeded. A successful
+dry run writes nothing. A refused op or a refused save gets a group of its own with no entries
+([below](#refused-ops-and-saves)). One group per op:
 
 - the op as given, the input and output files with their SHA-256;
 - one **entry** for every value, subrecord and record that changed: form, type, editor ID, field (as `set` takes it),
@@ -93,13 +94,13 @@ skqe-w log --plugin C:\skqe-work\jlog\b\MyMod.esp --csv
 ```
 
 ```text
-op_id,time,op,plugin,how,batch,seq,entries,asked,ripple,input,output,input_sha256,output_sha256,torn
-o20261202T172849480Z-48484-1-9bc1,2026-12-02T17:28:49.511Z,add-item,MyMod.esp,flag,b2026...,1,5,3,2,C:\skqe-work\jlog\a\MyMod.esp,C:\skqe-work\jlog\b\MyMod.esp,9601A106...,10BE57F4...,
+op_id,time,op,plugin,how,batch,seq,entries,asked,ripple,input,output,input_sha256,output_sha256,torn,status,code,dry_run,message
+o20261212T163320827Z-41028-1-ec31,2026-12-12T16:33:20.856Z,add-item,MyMod.esp,flag,b2026...,1,5,3,2,C:\skqe-work\jlog\a\MyMod.esp,C:\skqe-work\jlog\b\MyMod.esp,9601A106...,10BE57F4...,,saved,,,
 ```
 
 ```json
 [
-  {"op":{"line":"op","op_id":"o2026...","batch":"b2026...","seq":1,"time":"2026-12-02T17:28:49.511Z","skqe-w":"0.98","how":"flag","op_name":"add-item","op":{"op":"add-item","form":"MyMod.esp:000800","sig":"KWDA","item":"Skyrim.esm:0A8668"},"plugin":"MyMod.esp","input":"C:\\skqe-work\\jlog\\a\\MyMod.esp", ...},"entries":[ ... ]}
+  {"op":{"line":"op","op_id":"o2026...","status":"saved","batch":"b2026...","seq":1,"time":"2026-12-12T16:33:20.856Z","skqe_w":"0.98.1","commit":"d30ad2d7b8","how":"flag","op_name":"add-item","op":{"op":"add-item","form":"MyMod.esp:000800","sig":"KWDA","item":"Skyrim.esm:0A8668"},"plugin":"MyMod.esp","input":"C:\\skqe-work\\jlog\\a\\MyMod.esp", ...},"entries":[ ... ]}
 ]
 ```
 
@@ -121,6 +122,35 @@ skqe-w log --op add-item --last 1 --entries --raw
 o2026... [asked ] MyMod.esp:000800 WEAP DwarvenAetSword  subrecord KWDA changed
         before 1AE7010011E7010058F9080099E20002BD270C00
         after  1AE7010011E7010058F9080099E20002BD270C0068860A00
+```
+
+### Refused ops and saves
+
+A refused op is journaled as a group of its own: status `refused`, its code and message, the op as given, the input
+with its SHA-256, `"dry_run":true` when the call was a dry run, and `not_saved`, the ops of the call applied before it
+(a call stops at its first refusal and saves nothing). A refused save is a group with status `save_refused` and every
+op of the call in `not_saved`. They have no entries and no output file. The text shows them with `REFUSED`, JSON and
+CSV have `status` and `code`, and `--rollback-plan` ignores them (nothing to undo).
+
+- `--status refused` lists refused ops and saves (`save_refused` alone: only the refused saves); `--status saved` the
+  others.
+- `--code <code>` the refusals with that code (`bad_value`, `linked_subrecord`, `readback`...; a refused save has
+  `save_refused`).
+
+```powershell
+skqe-w set "C:\...\Skyrim Special Edition\Data\MyMod.esp" --form MyMod.esp:000800 --field DATA.damage --value -5 --out C:\skqe-work\refused\MyMod.esp
+```
+
+```powershell
+skqe-w log --status refused --last 1
+skqe-w log --code bad_value --csv
+```
+
+```text
+op o2026...  2026-12-12 10:33:22.026 (local)  set  [flag]  batch b2026... #1  [REFUSED bad_value]
+  plugin MyMod.esp: C:\...\Skyrim Special Edition\Data\MyMod.esp
+  op {"op":"set","form":"MyMod.esp:000800","field":"DATA.damage","value":-5}
+  refused (bad_value): DATA.damage: -5 is out of range: uint16 takes 0 to 65535
 ```
 
 ### Nothing matches

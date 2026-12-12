@@ -155,7 +155,16 @@ SELECT v.form, v.recorded_in, a.path FROM asset_refs a JOIN forms_v v USING (for
   WHERE a.path = 'meshes\weapons\iron\longsword.nif';
 ```
 
-Paths are lower case with backslashes, relative to Data.
+Paths are lower case with backslashes, relative to Data. By the file name alone (schema 20; `name` is indexed), with
+the name as the plugin stores it and its kind:
+
+```sql
+SELECT v.form, v.recorded_in, a.raw, a.kind FROM asset_refs a JOIN forms_v v ON v.id = a.form_id
+  WHERE a.name = 'longsword.nif';
+```
+
+`name` finds `longsword.nif` in every folder (a mod's `Weapons\<its folder>\longsword.nif` too); `path` is one file. More on
+these columns: [[Plugin Database Schema|Plugin-Database-Schema#asset-file-names]].
 
 ### 14. A record's conditions with function names
 

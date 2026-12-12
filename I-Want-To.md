@@ -28,7 +28,7 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **Save my Data / staging folder so I don't type it every time** — `skqe staging --set-data "<Data folder>"` → [[skqe staging|skqe-staging#save-your-folders]]
 - **Save default build inputs (Data, plugins.txt, threads)** — `skqe settings set build.data "<Data folder>"` → [[Snapshots and Settings|Snapshots-and-Settings#settings]]
 - **Use another pattern catalog** — `--patterns <file>` on any command → [[Installation|Installation#data-files]]
-- **Build skqe-w (not in the release zip yet)** — `build.cmd` → [[Building from Source|Building-from-Source]]
+- **Build skqe or skqe-w yourself** — `build.cmd` → [[Building from Source|Building-from-Source]]
 - **Learn what FormIDs, field paths and winners mean** — → [[Concepts]]
 
 ## B. Read one plugin
@@ -165,6 +165,11 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **Find files a plugin needs but nobody provides** — `skqe dbq "what files is <plugin> missing"` → [[dbq Question List|dbq-Questions#plugins-and-files]]
 - **Find voice or FaceGen files of a plugin** — `skqe dbq "facegen for <plugin>"` → [[dbq Question List|dbq-Questions#sound-and-voice-assets]]
 - **Find which winning file each record's mesh comes from (SQL)** — `ATTACH` + `winning_files` → [[SQL Cookbook|SQL-Cookbook#28-the-winning-file-of-every-mesh-ironsword-names]]
+- **Find which records name a file, by its name alone (SQL)** — `SELECT ... FROM asset_refs WHERE name = 'ironswordtopbroken.nif'` → [[Plugin Database Schema|Plugin-Database-Schema#asset-file-names]]
+- **List every column that holds a file name (SQL)** — `SELECT * FROM st_asset_columns` → [[Plugin Database Schema|Plugin-Database-Schema#asset-file-names]]
+- **Find the forms and plugins a compiled script fetches (SQL)** — `pex_form_refs`, `pex_lookups` → [[skqe build-assets|skqe-build-assets#what-is-in-it-schema-version-7]]
+- **Find meshes, Havok files and textures the game cannot use** — `skqe-w check-assets "<mod folder>"` (folders, files, BSAs, plugins) → [[skqe-w check-assets|skqe-w-check-assets]]
+- **... only the ones the game actually loads, and why it loads them** — `skqe-w check-assets --build`, or `--plugin-db x.db --assets-db assets.db` → [[skqe-w check-assets|skqe-w-check-assets#database-mode-findings-a-script-may-reach]]
 
 ## H. Load order health
 
@@ -184,6 +189,8 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **Scan plugins for errors with advice** — `skqe-w check <plugin> --data "<Data folder>"` → [[check and rules|skqe-w-check]]
 - **Find plugins whose HEDR makes low IDs read as Skyrim.esm** — `skqe-w eslify check-headers --data "<Data folder>"` → [[Renumber and ESL|skqe-w-Renumber-and-ESL#old-headers-eslify-check-headers]]
 - **List plugins that depend on a plugin** — `skqe-w list-dependents <plugin> --load-order "<plugins.txt>"` / `skqe dbq "dependents of <plugin>"` → [[Renumber and ESL|skqe-w-Renumber-and-ESL#which-plugins-depend-on-it]]
+- **Find Skyrim LE meshes and Havok files, and damaged meshes and textures, that the game loads** — `skqe-w check-assets --build` → [[skqe-w check-assets|skqe-w-check-assets]]
+- **Find counted lists longer than their count (leveled lists over 255 slots)** — `skqe-w check <plugin> --rule R-SHARED-002` → [[check and rules|skqe-w-check#findings-added-in-the-next-release]]
 - **See all the checks in one place** — → [[Load Order Health|Load-Order-Health]]
 
 ## I. Bash tags
@@ -234,6 +241,7 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **Add or change a script property** — `skqe-w vmad-add-property <plugin> --form F --script S --property P --type Int --value 5` → [[Ops Reference|skqe-w-Ops#scripts-and-conditions]]
 - **Add or move a condition** — `skqe-w add-condition <plugin> --form F --condition '{...}'` / `move-condition` → [[Ops Reference|skqe-w-Ops#scripts-and-conditions]]
 - **Localize / delocalize a plugin's strings** — `skqe-w localize ...` / `delocalize ...` → [[Ops Reference|skqe-w-Ops]]
+- **Localize with one ID per distinct text, as Bethesda's tables do** — `localize` with `"ids"` from a `skqe dump-strings` file → [[Ops Reference|skqe-w-Ops#text-in-localized-plugins-and-its-encoding]]
 - **Convert a plugin's text to UTF-8** — `skqe-w convert-text-utf8 <plugin> --out <file>` → [[Ops Reference|skqe-w-Ops]]
 - **Upgrade an LE plugin's header and records** — `skqe-w upgrade-le <plugin> --data "<Data folder>" --out <file>` → [[Ops Reference|skqe-w-Ops]]
 - **Rebuild what the Creation Kit rewrites on save (world bounds, INFO order...)** — `skqe-w regenerate <plugin> --what all --data ...` → [[Ops Reference|skqe-w-Ops#every-op]]
@@ -246,6 +254,7 @@ yours to fill in ([[Paths and Shells|Paths-and-Shells]]): `"<Data folder>"` is t
 - **Find the side effects of an op (counts, ONAM, header)** — `skqe-w log --cause ripple --entries` → [[skqe-w log|skqe-w-Log#only-the-side-effects-since-a-date]]
 - **Undo a saved op** — `skqe-w log --plugin <file> --rollback-plan --out undo.json`, then `skqe-w apply` → [[skqe-w log|skqe-w-Log#undo-a-rollback-plan]]
 - **Keep one op out of the journal, or use another journal folder** — `--no-journal` / `--journal <folder>` → [[skqe-w log|skqe-w-Log#the-journal]]
+- **See which ops were refused, and why** — `skqe-w log --status refused` / `--code bad_value` → [[skqe-w log|skqe-w-Log#refused-ops-and-saves]]
 - **Set the byte order of script Object values** — `skqe-w vmad-set-object-format <plugin> --form F --format 1` → [[Ops Reference|skqe-w-Ops#the-byte-order-of-object-values-vmad-set-object-format]]
 - **Find and fix wrong counts (KSIZ, COCT...)** — `skqe-w check <plugin> --fix COUNT_MISMATCH --out <file>` → [[check and rules|skqe-w-check#findings-added-in-098]]
 - **Look up an error code** — → [[Ops Reference|skqe-w-Ops#error-codes]]

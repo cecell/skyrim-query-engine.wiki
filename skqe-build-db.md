@@ -95,10 +95,17 @@ A flag on the command line always beats a setting ([[Snapshots and Settings|Snap
 
 ## Output
 
-One `.db` file (SQLite, schema version 19). Every record type has its own table `t_<type>` and the old per-type names stay as views, so queries written for
+One `.db` file (SQLite, schema version 20). Every record type has its own table `t_<type>` and the old per-type names stay as views, so queries written for
 earlier versions mostly keep working. With `--diagnostic`, also `<name>.txt`: skqe version, command line,
 inputs, threads, per-phase times, every table with its row count. See
 [[Plugin Database Schema|Plugin-Database-Schema]] for the tables.
+
+Schema 20 holds every file name a record names as a plain value: `asset_refs` has one row per name (`name`, `raw`,
+`kind`, `form_id`, ...), `stat_mnam` and `vmad_scripts` hold the names a type table keeps as JSON, and
+`st_asset_columns` lists every column that holds a file name
+([[Asset file names|Plugin-Database-Schema#asset-file-names]]). A schema 19 database is refused by `db sync`,
+`db add`, `db drop` and dbq: rebuild it. The run records its stamp (`skqe_meta.build_stamp`) so that
+[[skqe-w check-assets|skqe-w-check-assets]] can tell a plugin database and an asset database of one snapshot.
 
 ## More examples
 

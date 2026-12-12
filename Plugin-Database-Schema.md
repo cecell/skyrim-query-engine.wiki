@@ -1,12 +1,13 @@
 # Plugin Database Schema
 
-What is in a database from [[skqe build-db|skqe-build-db]] (schema version 19), and how its keys work.
+What is in a database from [[skqe build-db|skqe-build-db]] (schema version 20), and how its keys work.
 
 ## What it does
 
 The database is plain SQLite: any client opens it (the examples use the `sqlite3` command-line program, which is
 not part of skqe; Python's `sqlite3` module works the same). The database documents itself: `st_tables` and
-`st_columns` describe every table and column ([below](#the-data-dictionary-st_tables-st_columns)).
+`st_columns` describe every table and column ([below](#the-data-dictionary-st_tables-st_columns)); `st_asset_columns`
+lists the columns that hold a file name ([Asset file names](#asset-file-names)).
 
 ## Quick examples
 
@@ -100,6 +101,102 @@ load order; the last copy in load order decides. The `COED` column keeps the num
 
 "Sits in this cell" is `forms.parent_key`, not a reference.
 
+## Asset file names
+
+Every file a record names can be found by its plain name, with no `LIKE`, no JSON function and no parsing.
+
+**`asset_refs`** holds one row per file name a form names (every occurrence its own rows; a name repeated in a record
+is not merged):
+
+| Column | What |
+|---|---|
+| `form_key`, `plugin_no` | the occurrence |
+| `form_id` | its `forms.id` (NULL for the TES4 header) |
+| `path` | the name normalized like the asset database's paths (`meshes\weapons\iron\ironswordtopbroken.nif`): join on it |
+| `name` | the file name alone, lower case (`ironswordtopbroken.nif`) |
+| `raw` | the name as the plugin stores it (`Weapons\Iron\IronSwordTopBroken.nif`) |
+| `kind` | `nif`, `texture`, `animation`, `sound`, `script` or `other` |
+| `idx` | the position inside the field: a list row, a VMAD script, a LOD level of `STAT.MNAM`; 0 for a single value. In a child table it is `row * 65536 + position` |
+| `alt` | 1 for the `.xwm` the game plays instead of a `.wav` a sound field names; 0 for the name as declared |
+| `path_id` | → `ref_paths`: which record type and field |
+
+`path`, `name` and `form_id` are indexed (`asset_refs_path`, `asset_refs_name`, `asset_refs_form`). Every field that
+names a file is read, the debris models (`DEBR`), lens flare textures (`LENS`), `WRLD` `XNAM` / `NNAM` and `RGDL`
+`ANAM` included; a test of the build fails when a field that names a file is not.
+
+```sql
+SELECT fv.form, fv.type, fv.edid, fv.recorded_in, a.kind, a.raw FROM asset_refs a JOIN forms_v fv ON fv.id = a.form_id WHERE a.name = 'ironswordtopbroken.nif';
+```
+
+```text
+Skyrim.esm:0E72B0|MISC|IronSwordBrokenTop|Skyrim.esm|nif|Weapons\Iron\IronSwordTopBroken.nif
+Skyrim.esm:0E72B0|MISC|IronSwordBrokenTop|CommunityPatch.esp|nif|Weapons\Iron\IronSwordTopBroken.nif
+```
+
+**Two plain tables** hold the file names that a type table can only keep as JSON. Both are child views like the
+others (`form_key`, `plugin_no`; physical tables `t_stat_mnam` and `t_vmad_scripts` keyed by `forms.id`), filled by
+every build and by `db sync`, and their name columns are indexed and compared without regard to case. The JSON
+columns (`stat.mnam`, `<type>.vmad_scripts`, `<type>.vmad_fragments`) stay as they were.
+
+| View | What |
+|---|---|
+| `stat_mnam` | one row per LOD level of a static that has a LOD mesh: `idx` = the level, `mnam` = the file name as stored |
+| `vmad_scripts` | the script names of every record type's VMAD: `source` says which column the name is in (`t_acti.vmad_scripts` for an attached script, `t_qust.vmad_fragments` for a fragment script), `idx` the position in it, `name` the script name as stored |
+
+```sql
+SELECT fv.form, fv.edid, s.idx, s.mnam FROM stat_mnam s JOIN forms_v fv ON fv.form_key = s.form_key AND fv.plugin_no = s.plugin_no WHERE fv.recorded_in = 'Skyrim.esm' LIMIT 4;
+SELECT fv.form, fv.type, fv.recorded_in, v.source, v.idx FROM vmad_scripts v JOIN forms_v fv ON fv.form_key = v.form_key AND fv.plugin_no = v.plugin_no WHERE v.name = 'defaultActivateSelf' LIMIT 3;
+```
+
+```text
+Skyrim.esm:10F167|ICLOD|0|LOD\ICLOD.nif
+Skyrim.esm:10F167|ICLOD|1|LOD\ICLOD.nif
+Skyrim.esm:10F167|ICLOD|2|LOD\ICLOD.nif
+Skyrim.esm:10AAEA|NorTmpExtPlatTowerBridge01LightIce|0|LOD\NordicExterior\NorTmpExtPlatTowerBridge01_LOD.nif
+```
+
+```text
+Skyrim.esm:048AC0|ACTI|Skyrim.esm|t_acti.vmad_scripts|0
+Skyrim.esm:102FBC|REFR|Skyrim.esm|t_refr.vmad_scripts|0
+Skyrim.esm:108535|REFR|Skyrim.esm|t_refr.vmad_scripts|0
+```
+
+**`st_asset_columns`** (`id`, `column_name`, `type`) is part of the data dictionary: one row per plain column that
+holds exactly one asset file name, `column_name` as `table.column` of the physical table (`t_armo.model`), `type` one
+of `texture`, `mesh`, `animation`, `sound`, `voice`, `script`, `other`. It is filled at build time from the same test
+`asset_refs` reads its fields with, so the two always agree. No listed column is JSON: `STAT.MNAM` and the VMAD
+script names are listed through their plain tables (`t_stat_mnam.mnam`, mesh; `t_vmad_scripts.name`, script).
+`asset_refs`'s own columns hold names of every kind and are not listed.
+
+```sql
+SELECT type, count(*) FROM st_asset_columns GROUP BY type;
+SELECT column_name, type FROM st_asset_columns WHERE column_name LIKE 't_weap%' OR column_name LIKE 't_stat%' OR column_name LIKE 't_vmad%';
+```
+
+```text
+animation|1
+mesh|72
+other|2
+script|1
+sound|4
+texture|90
+```
+
+```text
+t_stat.modl|mesh
+t_weap.icon|texture
+t_weap.mico|texture
+t_weap.mod3|mesh
+t_weap.modl|mesh
+t_weap_dmdl.dmdl|mesh
+t_stat_mnam.mnam|mesh
+t_vmad_scripts.name|script
+```
+
+**Older databases:** a schema 19 database is refused with "rebuild it with skqe build-db" (`db sync`, `db add`,
+`db drop` and [[skqe dbq|skqe-dbq]] say so). Before schema 20 `asset_refs` had only `form_key`, `plugin_no`, `path`
+and `path_id`, and there was no `st_asset_columns`, `stat_mnam` or `vmad_scripts`.
+
 ## Extras (built by default; `--skip` to leave out)
 
 | Extra | Tables |
@@ -109,7 +206,7 @@ load order; the last copy in load order decides. The `COED` column keeps the num
 | `deleted` | `plugin_facts.deleted_refs` (placed objects), `deleted_navm` |
 | `missing_masters` | `plugin_facts.missing_masters`; view `missing_masters` (`plugin_no`, `plugin`, `master_no`, `master`, `file_exists`) |
 | `invalid_refs` | `invalid_refs` (`form_key`, `plugin_no`, `ref_key`, `path_id`, `reason`, `holder_referenced`, `holder_parent`): references to forms no plugin defines. `plugin_facts.invalid_refs` counts only those held by a form another form references; `invalid_refs_all` counts all |
-| `asset_refs` | `asset_refs` (`form_key`, `plugin_no`, `path`, `path_id`): every file a form names (models, textures, sounds, music, VMAD scripts as `scripts\<name>.pex`), normalized exactly like the asset database's paths, so `ATTACH 'assets.db'` and join on `path` to find a form's files or a file's users. Sound fields name `.wav`; the game also plays `.xwm` / `.fuz`. On a 192-plugin load order: 150,946 references from 141 fields, of which 95-99.9% resolve to existing files |
+| `asset_refs` | `asset_refs`: every file a form names (models, textures, sounds, music, VMAD scripts as `scripts\<name>.pex`), one row per name, with the plain file name in `name` ([Asset file names](#asset-file-names)). `path` is normalized exactly like the asset database's paths, so `ATTACH 'assets.db'` and join on `path` to find a form's files or a file's users. On a 192-plugin load order: 150,946 references from 141 fields, of which 95-99.9% resolve to existing files |
 | `itm` | **off by default** (`--with itm`): `itm_forms` (`form_key`, `plugin_no`, `type`), overrides identical to their masters' version; `plugin_facts.itm`. It reads every plugin and its masters, which is why it is off. It is compared the way xEdit's Quick Auto Clean does, without its known false positives (an added INFO PNAM or a DIAL subtype fix is a real change) |
 | indexes | `idx_forms_key`, `idx_forms_plugin`, `idx_forms_type`, `idx_forms_edid`, `idx_forms_parent`, `idx_forms_flags`, `idx_plugin_masters`, `idx_leftovers`, `idx_refs_to`, `idx_asset_refs`; off by default: `idx_persistent_type`, `idx_ref_base` (references by their base object: 221 ms down to 5 ms on a 192-plugin load order) |
 

@@ -4,6 +4,52 @@ User-facing changes per release. Downloads: [Nexus Mods](https://www.nexusmods.c
 and the [releases page](https://github.com/cecell/skyrim-query-engine/releases); the full notes are in the
 repository's `release_notes` folder.
 
+## Unreleased (next release)
+
+Not released yet: what the next release brings, from the repository's `release_notes\next.md`.
+
+**Rebuild your databases** (plugin schema 20, asset schema 7). `db sync`, `db add`, `db drop` and the dbq questions
+refuse a schema 19 plugin database with "rebuild it"; dbq refuses a schema 6 asset database, and `assets sync` builds
+one fresh.
+
+- **skqeedit is now skqe-w** (skqe reads, skqe-w writes). The program is `skqe-w.exe`, the reference is
+  `SKQE_W_REFERENCE.md`, the variables are `SKQE_W_JOURNAL` and `SKQE_W_JOURNAL_RECORDS` (the `SKQEEDIT_` names
+  still work for at least one release; the new name wins), and the journal folder is `%LOCALAPPDATA%\skqe-w\journal`
+  (an old `skqeedit\journal` is used while it is the only one; nothing is moved). Rule IDs and the journal format are
+  unchanged ([[skqe-w Overview|skqe-w-Overview]]).
+- **skqe-w in the downloads, on Windows and Linux,** with NIF support on both (nif-ffi 1.5.0 from
+  [nif-rs](https://github.com/cecell/nif-rs)): `skqe-w --version` names the library ([[Installation]], [[Linux]]).
+- **New: [[skqe-w check-assets|skqe-w-check-assets]]** finds asset files Skyrim SE cannot use: Skyrim LE meshes
+  (triangle strips) and 32-bit Havok files, meshes and Havok files the game cannot load, skinned meshes still in the LE
+  layout, damaged textures and formats Direct3D 11 does not have, on four tiers. Give it folders, files, archives or
+  plugins; or give it a plugin database and an asset database of one snapshot (`--plugin-db`, `--assets-db`, or
+  `--build`) and it reports only the files the game provably loads, with the chain that loads each one (`via`).
+- **Plugin database schema 20** ([[Plugin Database Schema|Plugin-Database-Schema#asset-file-names]]): `asset_refs`
+  has one plain file name per row (`form_id`, `idx`, `kind`, `raw`, `name`, `alt`), so "which records name
+  sword.nif" is `WHERE name = 'sword.nif'`; debris models, lens flares and a few world and ragdoll fields are read
+  now. New tables `stat_mnam` (a static's LOD meshes) and `vmad_scripts` (every record's script names), and the
+  dictionary table `st_asset_columns` (the plain columns that hold one file name).
+- **Asset database schema 7** ([[skqe build-assets|skqe-build-assets#what-is-in-it-schema-version-7]]):
+  `nif_textures` gains `raw` and `name` and reads sky shaders, `NiSourceTexture` and the `.btr` / `.bto` LOD meshes;
+  new tables `nif_refs` (other files a mesh names), `hkx_refs` (project, character and behaviour links between Havok
+  files), `pex_form_refs` and `pex_lookups` (the forms and plugins a compiled script fetches); `pex.parent_path`.
+- **Counted lists never outgrow their count:** no op leaves a list longer than its count can say (a leveled list over
+  255 entries, `IDLA`, `DSTD`, `XLRM`, an MGEF's `ESCE` over 32767), forced or not (`count_overflow`). `check` reports
+  a plugin that already has one (`R-SHARED-002`, an error); such a list may only shrink. A leveled list whose
+  entries are not in level order can need more than 255 slots in the game, whose count byte then wraps; `check`
+  counts the slots and says which entries the Creation Kit would keep, and notes an unsorted list (`C-LVLI-006`).
+  Every op that leaves an over-long list warns; `apply` lists the ones it did not change under `plugin_warnings`
+  ([[check and rules|skqe-w-check]]).
+- **ECZN max level:** an op that writes a max level on an encounter zone below form version 39 (where the game reads it
+  as 0) raises that record to form version 44 (43 in an HEDR 0.94 plugin), with a warning; `check` warns about such a
+  zone (`B-ECZN-004`).
+- **finalize-navmesh** takes the cell or world a copied door or navmesh needs from its winning copy, as the Creation
+  Kit does, and refuses a winner that cannot be read (`parent_unreadable`) or deletes it (`parent_deleted`)
+  ([[Navmesh|skqe-w-Navmesh]]).
+- **restore** no longer reads freed memory in a rollback plan that changes and removes records of one group.
+- **Building:** `SKQE_EMBED_DATA_FILES` chooses which data files a build with `SKQE_EMBED_DATA=ON` holds
+  ([[Building from Source|Building-from-Source]]).
+
 ## 0.98.1
 
 **Rebuild your plugin databases** (dml 11): a few decoded values change.
